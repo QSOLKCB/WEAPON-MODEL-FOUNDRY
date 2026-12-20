@@ -151,6 +151,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
     def heron(tag):
         return inspect_family(tag,'Heron','Beacon','Fork','Sled','Shield',
                               ('4,600','4,664','4,500','4,436'),'Heron-H8-Fork-Sled-Lichen.glb')
+    def puffin(tag):
+        return inspect_family(tag,'Puffin','Lantern','Reed','Bail','Float',
+                              ('3,884','3,764','3,548','3,668'),'Puffin-P6-Reed-Bail-Lichen.glb')
     def osprey(tag):
         return inspect_family(tag,'Osprey','Crown','Notch','Arc','Mantle',
                               ('3,256','3,264','3,100','3,092'),'Osprey-R7-Notch-Arc-Lichen.glb')
@@ -166,6 +169,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served_swift=swift("served")
         served_heron=heron("served")
         served_osprey=osprey("served")
+        served_puffin=puffin("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
             page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -200,6 +204,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=osprey('offline')
         assert downloaded==served_osprey==(out/'expected-osprey.glb').read_bytes()
         (out/'browser-osprey.glb').write_bytes(downloaded)
+        downloaded=puffin('offline')
+        assert downloaded==served_puffin==(out/'expected-puffin.glb').read_bytes()
+        (out/'browser-puffin.glb').write_bytes(downloaded)
         page.set_viewport_size({'width':390,'height':844})
         capture('mobile')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
@@ -212,7 +219,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         capture('mobile-heron')
         select('families','Osprey')
         capture('mobile-osprey')
-        for w in (320,390,396,397,550,650,651,781,960,961,1160,1161,1360,1361):
+        select('families','Puffin')
+        capture('mobile-puffin')
+        for w in (320,390,396,397,550,650,651,780,781,960,961,1100,1101,1290,1291,1530,1531):
             page.set_viewport_size({'width':w,'height':844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors

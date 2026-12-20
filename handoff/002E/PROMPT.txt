@@ -1,0 +1,11 @@
+WMF-002E — PUFFIN P6 / THE TIDE LANTERN
+
+Act as lead hard-surface game artist for QSOL-IMC. Extract WMF-002E-Antigravity.zip into a fresh directory. Verify SHA256SUMS and read START.md. Work offline with Python 3.10+ and its standard library. Keep every supplied file unchanged. No GitHub, Blender or downloads are needed.
+
+Design our sixth original first-person game prop. A rescue crew uses the Puffin P6 to mark evacuation paths in a flooded ferry terminal. Make it unmistakable at thumbnail size. Give it a compact buoy-like silhouette, a faceted ceramic shell around one vermilion lamp ring, a dark inset and a short tail. Aim for the material quality of the five supplied family renders. Design the fictional exterior only. Avoid real products, branding, functional internals and engineering plans.
+
+Run python3 proof.py and inspect the starter. Create two genuinely different studies in study-a.json and study-b.json. Try a deep enclosed buoy versus a suspended lamp with a crescent opening. Run python3 compare.py study-a.json study-b.json and visually compare both sheets. Refine the winner into candidate.json. Preserve the seven-part wmf-art/1 contract. Make Reed and Lantern distinct above the body and Bail and Float distinct at the rear. Aim below 2,400 raw triangles per pairing.
+
+Run python3 audit.py candidate.json and python3 proof.py candidate.json. Inspect all ten proof sheets, especially the new perspective eye views at 100% and 65%. Keep the centre clear, the white index visible below the gold cross and the orange lamp ring readable from the side. Fix hidden details, detached shapes and blocked openings. Compare the final candidate against both studies.
+
+Write REPORT.md with your decision, measured results, originality and limitations. Run sha256sum -c SHA256SUMS, python3 bundle.py and python3 verify_return.py. Deliver only WMF-002E-Return.zip under 1,000,000 bytes. Report its exact size and SHA-256. If delivery fails, paste candidate.json and REPORT.md in full.

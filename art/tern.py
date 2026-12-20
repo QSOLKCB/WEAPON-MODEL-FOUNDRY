@@ -12,7 +12,7 @@ from model import read,parts,colours,job
 if not bpy.app.background:
     raise RuntimeError('Run in a new background Blender process')
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-profiles={'--swift':'002B','--heron':'002C','--osprey':'002D'}
+profiles={'--swift':'002B','--heron':'002C','--osprey':'002D','--puffin':'002E'}
 if args and args[0] in profiles:
     job=json.loads((root/'handoff'/profiles[args[0]]/'job.json').read_text())
     args=args[1:]

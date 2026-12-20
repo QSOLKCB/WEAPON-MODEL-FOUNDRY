@@ -1,0 +1,8 @@
+{
+  "job": "WMF-002E",
+  "model": "Puffin P6",
+  "source": "puffin.json",
+  "common": ["Body", "Grip", "Lamp"],
+  "upper": ["Reed", "Lantern"],
+  "rear": ["Bail", "Float"]
+}
