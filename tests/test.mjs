@@ -103,6 +103,25 @@ function rescue(family,defaults,base,optics,profiles,counts){
         const ray=new T.Raycaster();
         ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
         assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
+        if(family==='Kingfisher'){
+          ray.setFromCamera(new T.Vector2(),camera('Hip',aspect));
+          assert.equal(ray.intersectObjects(visible,true).length,0,'Hip centre');
+          const eye=camera('ADS',aspect).position;
+          ray.set(eye,new T.Vector3(0,.0835,-.157).sub(eye).normalize());
+          const index=ray.intersectObjects(visible,true)[0]?.object;
+          assert.equal(index?.parent.name,'Fork');
+          assert.equal(index.material.name,'white',optic+' index');
+          for(const sign of [-1,1]){
+            const side=(y,z)=>{
+              ray.set(new T.Vector3(sign,y,z),new T.Vector3(-sign,0,0));
+              return ray.intersectObjects(visible,true)[0]?.object;
+            };
+            for(const y of [-.042,.042])assert.equal(side(y,-.27)?.material.name,'signal');
+            for(const y of [-.012,0,.012])for(let z=-.3;z<-.204;z+=.005)
+              assert.equal(side(y,z),undefined,'Open echo fork');
+            assert.equal(side(0,.115)?.parent.name,front==='Stirrup'?undefined:'Pod');
+          }
+        }
         if(family==='Puffin'){
           const eye=camera('ADS',aspect).position;
           ray.set(eye,new T.Vector3(0,.0835,-.159).sub(eye).normalize());
@@ -160,12 +179,14 @@ rescue('Osprey','Osprey-R7-Crown-Arc-Porcelain.glb',['Spine','Grip','Bow'],['Not
   {NotchArc:3092,NotchMantle:3100,CrownArc:3256,CrownMantle:3264});
 rescue('Puffin','Puffin-P6-Lantern-Bail-Porcelain.glb',['Body','Grip','Lamp'],['Reed','Lantern'],['Bail','Float'],
   {ReedBail:3668,ReedFloat:3548,LanternBail:3884,LanternFloat:3764});
-const puffin=app.root;
+rescue('Kingfisher','Kingfisher-K7-Vault-Stirrup-Porcelain.glb',['Chassis','Grip','Fork'],['Skim','Vault'],['Stirrup','Pod'],
+  {SkimStirrup:3512,SkimPod:3400,VaultStirrup:3728,VaultPod:3616});
+const kingfisher=app.root;
 choose('Kestrel');
-assert(!app.scene.children.includes(puffin));
+assert(!app.scene.children.includes(kingfisher));
 assert.equal(filename(),'Kestrel-C9-Field-Reflex-Short-Dune.glb');
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 assert.deepEqual(pack(),kestrel);
-assert.equal(tested,140);
-console.log('140 configurations, six families, clear Tern, Swift, Heron, Osprey and Puffin reticles and exact Kestrel round trip');
+assert.equal(tested,160);
+console.log('160 configurations, seven families, clear Tern, Swift, Heron, Osprey, Puffin and Kingfisher reticles and exact Kestrel round trip');
