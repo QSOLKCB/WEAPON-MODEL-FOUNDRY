@@ -59,59 +59,67 @@ console.log({tested,min,max});
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 const kestrel=pack();
-choose('Tern');
-assert(!('stock' in state));
-assert.equal(filename(),'Tern-P4-Halo-Sweep-Porcelain.glb');
-assert(!app.scene.children.includes(root));
-const tern=app.root;
-const counts={LowStub:4152,LowSweep:4632,HaloStub:4420,HaloSweep:4900};
-for(const optic of ['Low','Halo'])for(const front of ['Stub','Sweep'])for(const swatches of Object.keys(app.finishes)){
-  Object.assign(state,{optic,front,swatches});
-  const count=setModel(),bytes=pack(),v=new DataView(bytes.buffer);
-  const size=v.getUint32(12,true);
-  const doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+size)));
-  assert.equal(count,counts[optic+front]);
-  assert.equal(v.getUint32(8,true),bytes.length);
-  assert.equal(doc.buffers[0].byteLength+28+size,bytes.length);
-  assert.equal(doc.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+doc.accessors[p.indices].count/3,0),count);
-  assert.deepEqual(doc.nodes.map(n=>n.name).sort(),['Frame','Grip','Shell',optic,front].sort());
-  assert.deepEqual(doc.materials.map(m=>m.name).sort(),['coat','dark','edge','ink','rubber','signal','steel','white']);
-  for(const b of doc.bufferViews){
-    assert.equal(b.byteOffset%4,0);
-    assert(b.byteOffset+b.byteLength<=doc.buffers[0].byteLength);
-  }
-  for(const [i,role] of ['coat','edge'].entries()){
-    const rgb=doc.materials.find(m=>m.name===role).pbrMetallicRoughness.baseColorFactor.slice(0,3);
-    assert.deepEqual(app.materials.find(m=>m.name===role).color.toArray(),rgb);
-    if(swatches!=='Porcelain')assert.equal(new T.Color(...rgb).getHexString(),app.finishes[swatches][i].slice(1));
-  }
-  if(swatches==='Porcelain'){
-    fs.writeFileSync(dir+'/'+optic+front+'.glb',bytes);
-    const visible=tern.children.filter(g=>g.visible);
-    for(const aspect of [.7,1.42,1.81]){
-      for(const mode of ['Orbit','Side']){
-        const cam=camera(mode,aspect);
-        for(const g of visible)for(const m of g.children){
-          const pos=m.geometry.attributes.position;
-          for(let i=0;i<pos.count;i++){
-            const p=new T.Vector3().fromBufferAttribute(pos,i).project(cam);
-            assert(Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1,mode+' '+aspect);
+function rescue(family,defaults,base,optics,profiles,counts){
+  const previous=app.root;
+  choose(family);
+  assert(!('stock' in state));
+  assert.equal(filename(),defaults);
+  assert(!app.scene.children.includes(previous));
+  assert.equal(Object.keys(app.finishes).length,5);
+  for(const optic of optics)for(const front of profiles)for(const swatches of Object.keys(app.finishes)){
+    Object.assign(state,{optic,front,swatches});
+    const count=setModel(),bytes=pack(),v=new DataView(bytes.buffer);
+    const size=v.getUint32(12,true);
+    const doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+size)));
+    assert.equal(count,counts[optic+front]);
+    assert.equal(v.getUint32(8,true),bytes.length);
+    assert.equal(doc.buffers[0].byteLength+28+size,bytes.length);
+    assert.equal(doc.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+doc.accessors[p.indices].count/3,0),count);
+    assert.deepEqual(doc.nodes.map(n=>n.name).sort(),[...base,optic,front].sort());
+    assert.deepEqual(doc.materials.map(m=>m.name).sort(),['coat','dark','edge','ink','rubber','signal','steel','white']);
+    for(const b of doc.bufferViews){
+      assert.equal(b.byteOffset%4,0);
+      assert(b.byteOffset+b.byteLength<=doc.buffers[0].byteLength);
+    }
+    for(const [i,role] of ['coat','edge'].entries()){
+      const rgb=doc.materials.find(m=>m.name===role).pbrMetallicRoughness.baseColorFactor.slice(0,3);
+      assert.deepEqual(app.materials.find(m=>m.name===role).color.toArray(),rgb);
+      if(swatches!=='Porcelain')assert.equal(new T.Color(...rgb).getHexString(),app.finishes[swatches][i].slice(1));
+    }
+    if(swatches==='Porcelain'){
+      fs.writeFileSync(dir+'/'+optic+front+'.glb',bytes);
+      const visible=app.root.children.filter(g=>g.visible);
+      for(const aspect of [.7,1.42,1.81]){
+        for(const mode of ['Orbit','Side']){
+          const cam=camera(mode,aspect);
+          for(const g of visible)for(const m of g.children){
+            const pos=m.geometry.attributes.position;
+            for(let i=0;i<pos.count;i++){
+              const p=new T.Vector3().fromBufferAttribute(pos,i).project(cam);
+              assert(Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1,mode+' '+aspect);
+            }
           }
         }
+        const ray=new T.Raycaster();
+        ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
+        assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
       }
-      const ray=new T.Raycaster();
-      ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
-      assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
     }
+    if(optic===optics[0]&&front===profiles[0]&&swatches==='Lichen')
+      fs.writeFileSync('build/expected-'+family.toLowerCase()+'.glb',bytes);
+    tested++;
   }
-  if(optic==='Low'&&front==='Stub'&&swatches==='Lichen')fs.writeFileSync('build/expected-tern.glb',bytes);
-  tested++;
 }
+rescue('Tern','Tern-P4-Halo-Sweep-Porcelain.glb',['Frame','Grip','Shell'],['Low','Halo'],['Stub','Sweep'],
+  {LowStub:4152,LowSweep:4632,HaloStub:4420,HaloSweep:4900});
+rescue('Swift','Swift-S6-Arch-Loop-Porcelain.glb',['Hull','Grip','Spine'],['Blade','Arch'],['Loop','Fin'],
+  {BladeLoop:4428,BladeFin:4436,ArchLoop:4472,ArchFin:4480});
+const swift=app.root;
 choose('Kestrel');
-assert(!app.scene.children.includes(tern));
+assert(!app.scene.children.includes(swift));
 assert.equal(filename(),'Kestrel-C9-Field-Reflex-Short-Dune.glb');
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 assert.deepEqual(pack(),kestrel);
-assert.equal(tested,60);
-console.log('60 configurations, two families, clear Tern reticles and exact Kestrel round trip');
+assert.equal(tested,80);
+console.log('80 configurations, three families, clear Tern and Swift reticles and exact Kestrel round trip');

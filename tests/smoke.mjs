@@ -45,7 +45,18 @@ for(let i=0;i<3;i++){
   assert.equal(els.family.textContent,'TERN');
   assert.equal(els.finish.textContent,'Porcelain');
   assert(els.stats.textContent.includes('4,900 triangles · 5 meshes'));
+  els.families.buttons[2].click();next(271);
+  assert.equal(els.variant.textContent,'Arch  /  Loop');
+  assert.equal(els.profileLabel.textContent,'Rear brace');
+  assert.equal(els.stockRow.hidden,true);
+  els.optic.buttons[0].click();els.front.buttons[1].click();next(272);
+  assert.equal(els.variant.textContent,'Blade  /  Fin');
+  assert(els.stats.textContent.includes('4,436 triangles · 5 meshes'));
+  els.reset.click();next(275);
+  assert.equal(els.family.textContent,'SWIFT');
+  assert(els.stats.textContent.includes('4,472 triangles · 5 meshes'));
   els.families.buttons[0].click();next(280);
+  assert.equal(els.profileLabel.textContent,'Front profile');
   assert.equal(els.stockRow.hidden,false);
   assert.equal(els.variant.textContent,'Field  /  Reflex  /  Short');
   assert.equal(els.finish.textContent,'Dune');
