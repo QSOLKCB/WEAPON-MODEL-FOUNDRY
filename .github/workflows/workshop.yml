@@ -19,24 +19,32 @@ jobs:
           echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/test.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/smoke.mjs
-      - name: Get Blender 4.3.2 and check the vendor digest
-        working-directory: ${{ runner.temp }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install pinned Blender Python and browser tools
+        run: python -m pip install --only-binary=:all: -r requirements-ci.txt
+      - name: Repack the published model and render the original for comparison
         run: |
-          url=https://download.blender.org/release/Blender4.3
-          name=blender-4.3.2-linux-x64
-          curl -fsSLO --retry 3 "$url/blender-4.3.2.sha256"
-          curl -fsSLO --retry 3 "$url/$name.tar.xz"
-          grep -F "$name.tar.xz" blender-4.3.2.sha256 | sha256sum -c -
-          tar -xf "$name.tar.xz"
-          echo "$PWD/$name" >> "$GITHUB_PATH"
-      - name: Rebuild assets and re-import eight silhouettes
-        run: bash check.sh
+          python tests/repack.py
+          (cd handoff/001A && sha256sum -c SHA256SUMS)
+          mkdir -p build/original
+          cp handoff/001A/kestrel.py build/original/
+          python build/original/kestrel.py
+          python build.py --baseline
       - name: Chrome WebGL 2 offline and under project prefix
+        run: python tests/browser.py
+      - name: Re-import the published exports and the Chrome download
+        run: python art/verify.py --browser
+      - name: Rebuild from source with bpy and check every variant again
         run: |
-          python3 -m venv "$RUNNER_TEMP/browser"
-          "$RUNNER_TEMP/browser/bin/python" -m pip install playwright==1.56.0
-          "$RUNNER_TEMP/browser/bin/python" tests/browser.py
-          blender -b -t 4 --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
+          python art/kestrel.py
+          python -c "from build import assemble,build; assemble(build/'kestrel.glb',build/'rebuilt.html')"
+          bun tests/test.mjs build/rebuilt.html
+          python art/verify.py
+          python art/tern.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:

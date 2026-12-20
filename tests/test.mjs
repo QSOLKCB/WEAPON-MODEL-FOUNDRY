@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {load} from './load.mjs';
-const src=fs.readFileSync('index.html','utf8').split('<script type="module">')[1].split('</script>')[0];
+const src=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script type="module">')[1].split('</script>')[0];
 let out=src.split('// UI')[0]+String.raw`
 export {setModel,pack,state,camera,root,finishes,T,materials};
 `;

@@ -63,6 +63,6 @@ The uploaded ZIP and text edition were matching starter materials. This reposito
 
 ## Isolated artwork
 
-[WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code.
+[WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The new [WMF-002A Tern P4 study](handoff/002A/START.md) uses a JSON-only art return. It is an independent study for the future catalogue. Kestrel is the sole model in the current workshop.
 
 Original artwork and code © QSOL-IMC, Apache-2.0. The geometry workflow builds on [PhaseOne](https://github.com/QSOLKCB/PhaseOne). [Three.js r169](vendor/three.module.min.js) retains its [MIT licence](vendor/three-LICENSE.txt).

@@ -1,0 +1,68 @@
+"""Build an isolated Tern P4 art sample from reviewed JSON with Blender 4.3.2."""
+from pathlib import Path
+import sys
+import bpy
+import bmesh
+
+root=Path(__file__).resolve().parents[1]
+kit=root/'handoff/002A'
+sys.path.insert(0,str(kit))
+from model import read,common,variants,colours
+
+if not bpy.app.background:
+    raise RuntimeError('Run in a new background Blender process')
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if len(args)>1:
+    raise SystemExit('Pass one path to a JSON art file')
+meshes=read(args[0] if args else kit/'tern.json')
+out=root/'build/tern'
+out.mkdir(parents=True,exist_ok=True)
+for pair in variants:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    palette={}
+    for role,value in colours.items():
+        mat=bpy.data.materials.new(role)
+        mat.use_nodes=True
+        slots=mat.node_tree.nodes['Principled BSDF'].inputs
+        slots['Base Color'].default_value=[(c/255)**2.2 for c in bytes.fromhex(value)]+[1]
+        slots['Metallic'].default_value=.72 if role=='steel' else .14
+        slots['Roughness'].default_value=.73 if role=='rubber' else .45
+        palette[role]=mat
+    for name in common+pair:
+        verts,faces,roles=[],[],[]
+        for role,(left,right) in meshes[name]:
+            n=len(left)
+            a=list(range(len(verts),len(verts)+n))
+            b=[i+n for i in a]
+            verts.extend((-.1*z,-.1*x,.1*y) for x,y,z in left+right)
+            faces.extend([a[::-1],b])
+            faces.extend([a[i-1],a[i],b[i],b[i-1]] for i in range(n))
+            roles.extend([role]*(n+2))
+        mesh=bpy.data.meshes.new(name)
+        mesh.from_pydata(verts,[],faces)
+        used=list(dict.fromkeys(roles))
+        for role in used:mesh.materials.append(palette[role])
+        for p,key in zip(mesh.polygons,roles):p.material_index=used.index(key)
+        obj=bpy.data.objects.new(name,mesh)
+        bpy.context.collection.objects.link(obj)
+        bpy.context.view_layer.objects.active=obj
+        bevel=obj.modifiers.new('Edge light','BEVEL')
+        bevel.width=.001
+        bevel.segments=1
+        bevel.limit_method='ANGLE'
+        bpy.ops.object.modifier_apply(modifier=bevel.name)
+        bm=bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0000003)
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+        bm.to_mesh(mesh)
+        bm.free()
+    path=out/('Tern-P4-'+'-'.join(pair)+'.glb')
+    bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_apply=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    objs=list(bpy.context.scene.objects)
+    assert len(objs)==5 and {o.name for o in objs}==set(common+pair)
+    tris=[p for o in objs for p in o.data.polygons]
+    assert tris and all(len(p.vertices)==3 and p.area>=1e-14 for p in tris)
+    print('Tern audit',path.name,len(tris),'triangles')
