@@ -19,6 +19,14 @@ const catalogue={
     defaults:{optic:'Halo',front:'Sweep',swatches:'Porcelain'},
     hip:[[-.105,.164,.385],[-.043,.115,-.24]],ads:{Halo:.116,Low:.096},eye:.386,
     pivot:-.022,fit:.55
+  },
+  Swift:{
+    series:'S6',category:'03 / Flood rescue',profile:'Rear brace',base:['Hull','Grip','Spine'],
+    choices:{optic:{Blade:'Blade',Arch:'Arch'},front:{Loop:'Loop',Fin:'Fin'}},
+    finishes:{Porcelain:['#e3dfcc','#84959b'],...shared},roles:['coat','edge'],
+    defaults:{optic:'Arch',front:'Loop',swatches:'Porcelain'},
+    hip:[[-.116,.176,.401],[-.044,.126,-.25]],ads:{Arch:.120,Blade:.101},eye:.402,
+    pivot:-.023,fit:.56
   }
 };
 const state={},scene=new T.Scene();
@@ -34,7 +42,7 @@ function pigment(m){
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002A · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002B · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];
@@ -186,6 +194,7 @@ function configure(){
   $('category').textContent=spec.category;
   $('family').textContent=family.toUpperCase();
   $('series').textContent=spec.series;
+  $('profileLabel').textContent=spec.profile||'Front profile';
   $('stockRow').hidden=!spec.choices.stock;
   for(const b of $('families').querySelectorAll('button')){
     b.setAttribute('aria-pressed',b.dataset.id===family);

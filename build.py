@@ -10,12 +10,13 @@ build.mkdir(exist_ok=True)
 def encode(path):
     return base64.b64encode(path.read_bytes()).decode('ascii')
 
-def assemble(model, target, tern=build/'tern.glb'):
+def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb'):
     html = (root / 'studio.html').read_text()
     for token, value in [
         ('THREEMODULE', 'data:text/javascript;base64,' + encode(root / 'vendor/three.module.min.js')),
         ('MODELBASE', encode(model)),
         ('TERNBASE', encode(tern)),
+        ('SWIFTBASE', encode(swift)),
         ('/* MODEL */', (root / 'app.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),

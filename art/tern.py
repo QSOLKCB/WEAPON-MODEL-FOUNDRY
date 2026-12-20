@@ -1,21 +1,26 @@
-"""Build the Tern P4 workshop master and variant proofs from reviewed JSON with Blender 4.3.2."""
+"""Build a Tern P4 or Swift S6 workshop master and variant proofs from reviewed JSON with Blender 4.3.2."""
 from pathlib import Path
-import sys
+import sys, json
 import bpy
 import bmesh
 
 root=Path(__file__).resolve().parents[1]
 kit=root/'handoff/002A'
 sys.path.insert(0,str(kit))
-from model import read,common,variants,colours,names
+from model import read,parts,colours,job
 
 if not bpy.app.background:
     raise RuntimeError('Run in a new background Blender process')
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if args[:1]==['--swift']:
+    job=json.loads((root/'handoff/002B/job.json').read_text())
+    args=args[1:]
+common,variants,names=parts(job)
+family=Path(job['source']).stem
 if len(args)>1:
     raise SystemExit('Pass one path to a JSON art file')
-meshes=read(args[0] if args else root/'art/tern.json')
-out=root/'build/tern'
+meshes=read(args[0] if args else root/'art'/job['source'],job)
+out=root/'build'/family
 out.mkdir(parents=True,exist_ok=True)
 for pair in [*variants, names[len(common):]]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -59,9 +64,9 @@ for pair in [*variants, names[len(common):]]:
         bm.free()
     if len(pair)>2:
         # Scratch submissions must never overwrite the reviewed workshop master.
-        path=out/'candidate.glb' if args else root/'build/tern.glb'
+        path=out/'candidate.glb' if args else root/'build'/(family+'.glb')
     else:
-        path=out/('Tern-P4-'+'-'.join(pair)+'.glb')
+        path=out/(job['model'].replace(' ','-')+'-'+'-'.join(pair)+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_apply=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path))
@@ -69,4 +74,4 @@ for pair in [*variants, names[len(common):]]:
     assert len(objs)==len(common+pair) and {o.name for o in objs}==set(common+pair)
     tris=[p for o in objs for p in o.data.polygons]
     assert tris and all(len(p.vertices)==3 and p.area>=1e-14 for p in tris)
-    print('Tern audit',path.name,len(tris),'triangles')
+    print(job['model'],'audit',path.name,len(tris),'triangles')

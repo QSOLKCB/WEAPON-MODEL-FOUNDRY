@@ -76,6 +76,41 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.inner_text('#finish')=='Dune'
         assert '21,624' in page.inner_text('#stats')
         return data
+    def swift(tag):
+        select('families','Swift')
+        assert page.is_hidden('#stockRow')
+        assert page.text_content('#profileLabel')=='Rear brace'
+        assert '4,472' in page.inner_text('#stats')
+        assert page.inner_text('#finish')=='Porcelain'
+        capture(tag+'-swift')
+        page.click('#swap')
+        for mode in ('Side','Hip','ADS'):
+            select('modes',mode)
+            capture(tag+'-swift-'+mode)
+        page.click('#eco')
+        select('front','Fin')
+        select('modes','Side')
+        assert '4,480' in page.inner_text('#stats')
+        capture(tag+'-swift-fin-65')
+        select('optic','Blade')
+        assert '4,436' in page.inner_text('#stats')
+        select('modes','ADS')
+        capture(tag+'-swift-blade-65')
+        select('front','Loop')
+        select('swatches','Lichen')
+        assert '4,428' in page.inner_text('#stats')
+        with page.expect_download() as event:
+            page.click('#save')
+        assert event.value.suggested_filename=='Swift-S6-Blade-Loop-Lichen.glb'
+        data=event.value.path().read_bytes()
+        page.click('#reset')
+        assert '4,472' in page.inner_text('#stats')
+        assert page.inner_text('#finish')=='Porcelain'
+        assert page.get_attribute('#eco','aria-pressed')=='false'
+        select('families','Kestrel')
+        assert page.is_visible('#stockRow')
+        assert page.text_content('#profileLabel')=='Front profile'
+        return data
     try:
         page.goto(site)
         page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -85,6 +120,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         page.context.set_offline(True)
         served=export()
         served_tern=tern("served")
+        served_swift=swift("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
             page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -110,12 +146,20 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=tern('offline')
         assert downloaded==served_tern==(out/'expected-tern.glb').read_bytes()
         (out/'browser-tern.glb').write_bytes(downloaded)
+        downloaded=swift('offline')
+        assert downloaded==served_swift==(out/'expected-swift.glb').read_bytes()
+        (out/'browser-swift.glb').write_bytes(downloaded)
         page.set_viewport_size({'width':390,'height':844})
         capture('mobile')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
         select('families','Tern')
         capture('mobile-tern')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
+        select('families','Swift')
+        capture('mobile-swift')
+        for w in (320,390,781,960,1211):
+            page.set_viewport_size({'width':w,'height':844})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors
         assert requests==[site],requests
         print('Both scales rendered. Project, file and CLI exports identical.',len(actual))

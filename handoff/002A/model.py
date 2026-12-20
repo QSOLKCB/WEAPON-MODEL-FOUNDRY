@@ -10,9 +10,13 @@ job=json.loads(profile.read_text(encoding='utf8')) if profile.exists() else {
     'job':'WMF-002A','model':'Tern P4','source':'tern.json',
     'common':['Frame','Grip','Shell'],'upper':['Low','Halo'],'rear':['Stub','Sweep']
 }
-common=tuple(job['common'])
-variants=[(a,b) for a in job['upper'] for b in job['rear']]
-names=common+tuple(job['upper'])+tuple(job['rear'])
+def parts(spec):
+    common=tuple(spec['common'])
+    variants=[(a,b) for a in spec['upper'] for b in spec['rear']]
+    names=common+tuple(spec['upper'])+tuple(spec['rear'])
+    return common,variants,names
+
+common,variants,names=parts(job)
 
 def unique(pairs):
     if len(dict(pairs)) != len(pairs):
@@ -62,12 +66,13 @@ def parse(row):
     for center in ([z,-z] if z else [0]):
         yield role, [[(x,y,center+t*d) for x,y in pts] for t in (-.5,.5)]
 
-def read(path):
+def read(path,spec=job):
+    common,variants,names=parts(spec)
     data=Path(path).read_bytes()
     if len(data)>60000:
         raise ValueError('Keep JSON under 60 KB')
     doc=json.loads(data.decode('utf8'),object_pairs_hook=unique)
-    if set(doc)!={'model','format','parts'} or doc['model']!=job['model'] or doc['format']!='wmf-art/1':
+    if set(doc)!={'model','format','parts'} or doc['model']!=spec['model'] or doc['format']!='wmf-art/1':
         raise ValueError('Wrong model or format')
     if set(doc['parts'])!=set(names):
         raise ValueError('Preserve seven part names')

@@ -36,6 +36,7 @@ jobs:
           cp handoff/001A/kestrel.py build/original/
           python build/original/kestrel.py
           python art/tern.py
+          python art/tern.py -- --swift
           python build.py --baseline
       - name: Chrome WebGL 2 offline and under project prefix
         run: python tests/browser.py
