@@ -1,4 +1,4 @@
-"""Read back the exact WMF-002C payload and compare it with the local files."""
+"""Read back the exact WMF payload and compare it with the local files."""
 from pathlib import Path
 from hashlib import sha256
 from zipfile import ZipFile

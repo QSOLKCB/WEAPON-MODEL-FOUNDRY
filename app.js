@@ -35,6 +35,14 @@ const catalogue={
     defaults:{optic:'Beacon',front:'Sled',swatches:'Porcelain'},
     hip:[[-.124,.181,.424],[-.046,.126,-.27]],ads:{Beacon:.114,Fork:.099},eye:.415,
     pivot:-.023,fit:.56
+  },
+  Osprey:{
+    series:'R7',category:'05 / Signal survey',profile:'Rear brace',base:['Spine','Grip','Bow'],
+    choices:{optic:{Notch:'Notch',Crown:'Crown'},front:{Arc:'Arc',Mantle:'Mantle'}},
+    finishes:{Porcelain:['#e3dfcc','#84959b'],...shared},roles:['coat','edge'],
+    defaults:{optic:'Crown',front:'Arc',swatches:'Porcelain'},
+    hip:[[-.12,.177,.42],[-.048,.122,-.26]],ads:{Crown:.114,Notch:.098},eye:.413,
+    pivot:-.023,fit:.55
   }
 };
 const state={},scene=new T.Scene();
@@ -50,7 +58,7 @@ function pigment(m){
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002C · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002D · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];

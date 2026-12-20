@@ -27,10 +27,13 @@ def exercise(code,source):
     archive=dest/f'WMF-{code}-Antigravity.zip'
     files=[tools/f for f in ('LICENSE','model.py','proof.py','bundle.py')]
     files+=[kit/f for f in ('START.md','PROMPT.txt',source)]+[root/'docs/Kestrel.jpg']
-    if code in ('002B','002C'):
+    if code in ('002B','002C','002D'):
         files+=[kit/'job.json',root/'docs/Tern.jpg']
-    if code=='002C':
-        files+=[kit/'audit.py',kit/'verify_return.py',root/'docs/Swift.jpg']
+    if code in ('002C','002D'):
+        checks=root/'handoff/002C'
+        files+=[checks/'audit.py',checks/'verify_return.py',root/'docs/Swift.jpg']
+        if code=='002D':
+            files+=[kit/'compare.py',root/'docs/Heron.jpg']
         files.sort(key=lambda p:p.name)
     with ZipFile(archive,'w') as z:
         lines=''
@@ -63,17 +66,21 @@ def exercise(code,source):
         views=['side','rear']
         if code!='002A':
             views.append('end')
-        if code=='002C':
+        if code in ('002C','002D'):
             views.append('top')
             candidate.write_bytes((root/'art'/source).read_bytes())
-            (path/'REPORT.md').write_text('Round-trip test of the reviewed Heron artwork.')
+            (path/'REPORT.md').write_text('Round-trip test of the reviewed artwork.')
+            if code=='002D':
+                run('compare.py','candidate.json')
+                for view in ('profile','quarter'):
+                    assert (path/f'compare-{view}.png').read_bytes().startswith(b'\x89PNG')
             summary=run('audit.py')
             assert summary.count(b'detached [] | window contacts [] | missing colours [] | buried inside []')==4
         else:
             row[1]='signal'
             save()
         run('bundle.py')
-        if code=='002C':
+        if code in ('002C','002D'):
             run('verify_return.py')
         images={f'proof/{v}-{n}.png' for v in views for n in [100,65]}
         returned=path/f'WMF-{code}-Return.zip'
@@ -86,3 +93,4 @@ def exercise(code,source):
 exercise('002A','tern.json')
 exercise('002B','swift.json')
 exercise('002C','heron.json')
+exercise('002D','osprey.json')
