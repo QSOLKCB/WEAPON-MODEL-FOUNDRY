@@ -1,0 +1,11 @@
+WMF-002F — KINGFISHER K7 / THE ECHO FORK
+
+You are the lead hard-surface game artist for QSOL-IMC. Extract WMF-002F-Antigravity.zip into a clean folder, verify SHA256SUMS and read START.md. Work offline with Python 3.10+ and its standard library. Leave the supplied files intact. You need no Blender, downloads or GitHub access.
+
+Design model seven for the Armoury. The Kingfisher K7 is a fictional hand-held echo scanner for a rescue crew searching a silent, flooded railway station. Give it an unmistakable split ceramic head, two vermilion signal tips and an open gap between the tips that reads even at thumbnail size. Make the rear view as considered as the side profile. The artist should recognise the tool at a glance in a first-person game. Design original exterior artwork only. Avoid real products, logos, working mechanisms and engineering plans.
+
+Inspect all six reference renders and run python3 proof.py. Make two genuinely different silhouette studies in study-a.json and study-b.json. Try long swept wings versus a compact, deep wave-cut profile. Compare them with python3 compare.py study-a.json study-b.json. Pick the stronger silhouette and refine it into candidate.json. Preserve the seven-part contract. Distinguish Skim from Vault and Stirrup from Pod. Aim below 2,400 raw triangles per pairing.
+
+Run python3 audit.py candidate.json, python3 proof.py candidate.json, python3 finishes.py candidate.json and python3 compare.py study-a.json study-b.json candidate.json. Inspect the actual images. Fix obscured details, weak silhouettes, unwanted contacts, flicker risks and disconnected parts. Keep the gold centre clear and the white index visible below it. Check the hip view and dark finishes at small size.
+
+Write REPORT.md with decisions, measurements, limitations and originality. Verify the original SHA256SUMS, run python3 bundle.py then python3 verify_return.py. Deliver only WMF-002F-Return.zip under 1,000,000 bytes. State its byte count and SHA-256. If file transfer fails, paste candidate.json and REPORT.md in full.

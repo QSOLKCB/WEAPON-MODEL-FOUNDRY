@@ -8,6 +8,7 @@ shots={
     'Swift':('ArchLoop',(-1.03,.46,.31),(0,.057,-.025),51),
     'Heron':('BeaconSled',(-.90,.424,.309),(0,.055,-.02),55),
     'Osprey':('CrownArc',(-.935,.425,.29),(0,.056,-.023),55),
+    'Kingfisher':('VaultStirrup',(-.957,.416,.286),(0,.065,-.021),55),
     'Puffin':('LanternBail',(-.96,.433,.285),(0,.055,-.024),55),
 }
 family=next((key for key in shots if '--'+key.lower() in sys.argv),'Kestrel')

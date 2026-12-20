@@ -40,6 +40,7 @@ jobs:
           python art/tern.py -- --heron
           python art/tern.py -- --osprey
           python art/tern.py -- --puffin
+          python art/tern.py -- --kingfisher
           python build.py --baseline
       - name: Chrome WebGL 2 offline and under project prefix
         run: python tests/browser.py

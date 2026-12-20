@@ -51,6 +51,14 @@ const catalogue={
     defaults:{optic:'Lantern',front:'Bail',swatches:'Porcelain'},
     hip:[[-.122,.18,.415],[-.044,.118,-.26]],ads:{Lantern:.114,Reed:.098},eye:.410,
     pivot:-.021,fit:.56
+  },
+  Kingfisher:{
+    series:'K7',category:'07 / Echo scanner',profile:'Rear brace',base:['Chassis','Grip','Fork'],
+    choices:{optic:{Skim:'Skim',Vault:'Vault'},front:{Stirrup:'Stirrup',Pod:'Pod'}},
+    finishes:{Porcelain:['#e3dfcc','#84959b'],...shared},roles:['coat','edge'],
+    defaults:{optic:'Vault',front:'Stirrup',swatches:'Porcelain'},
+    hip:[[-.124,.18,.420],[-.046,.117,-.26]],ads:{Vault:.114,Skim:.098},eye:.410,
+    pivot:-.021,fit:.56
   }
 };
 const state={},scene=new T.Scene();
@@ -66,7 +74,7 @@ function pigment(m){
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002E · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002F · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];

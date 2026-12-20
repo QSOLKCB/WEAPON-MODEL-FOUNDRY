@@ -151,6 +151,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
     def heron(tag):
         return inspect_family(tag,'Heron','Beacon','Fork','Sled','Shield',
                               ('4,600','4,664','4,500','4,436'),'Heron-H8-Fork-Sled-Lichen.glb')
+    def kingfisher(tag):
+        return inspect_family(tag,'Kingfisher','Vault','Skim','Stirrup','Pod',
+                              ('3,728','3,616','3,400','3,512'),'Kingfisher-K7-Skim-Stirrup-Lichen.glb')
     def puffin(tag):
         return inspect_family(tag,'Puffin','Lantern','Reed','Bail','Float',
                               ('3,884','3,764','3,548','3,668'),'Puffin-P6-Reed-Bail-Lichen.glb')
@@ -170,6 +173,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served_heron=heron("served")
         served_osprey=osprey("served")
         served_puffin=puffin("served")
+        served_kingfisher=kingfisher("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
             page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -207,6 +211,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=puffin('offline')
         assert downloaded==served_puffin==(out/'expected-puffin.glb').read_bytes()
         (out/'browser-puffin.glb').write_bytes(downloaded)
+        downloaded=kingfisher('offline')
+        assert downloaded==served_kingfisher==(out/'expected-kingfisher.glb').read_bytes()
+        (out/'browser-kingfisher.glb').write_bytes(downloaded)
         page.set_viewport_size({'width':390,'height':844})
         capture('mobile')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
@@ -221,7 +228,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         capture('mobile-osprey')
         select('families','Puffin')
         capture('mobile-puffin')
-        for w in (320,390,396,397,550,650,651,780,781,960,961,1100,1101,1290,1291,1530,1531):
+        select('families','Kingfisher')
+        capture('mobile-kingfisher')
+        for w in (320,390,480,481,550,650,780,781,968,969,1100,1220,1221,1440,1441,1710,1711):
             page.set_viewport_size({'width':w,'height':844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors
