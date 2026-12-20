@@ -49,7 +49,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         return event.value.path().read_bytes()
     try:
         page.goto(site)
-        page.wait_for_function("document.querySelector('#status').innerText.includes('WebGL 2')")
+        page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
         print(page.evaluate("""()=>{let gl=document.createElement('canvas').getContext('webgl2');
           let ext=gl.getExtension('WEBGL_debug_renderer_info');
           return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}"""))
@@ -57,7 +57,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served=export()
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
-            page.wait_for_function("document.querySelector('#status').innerText.includes('WebGL 2')")
+            page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
             capture(name+'-orbit')
             page.click('#swap')
             for scale in (100,65):

@@ -8,8 +8,8 @@ The goal is a library of **100 original FPS game props** that artists can inspec
 
 | Mission | Status | Outcome |
 | --- | --- | --- |
-| WMF-001 · The Model Foundry | Prototype available | Configure and export the Kestrel C9 |
-| WMF-001A · Surface Study | Handoff kit ready | Refine the Kestrel exterior and compare it with the baseline |
+| WMF-001 · The Model Foundry | Offline workshop | Configure and export the Kestrel C9 |
+| WMF-001A · Surface Study | Local revision ready | Refine the Kestrel exterior and compare it with the baseline |
 | WMF-002 · The Armoury | Planned | Choose from several original model families |
 | WMF-003 · The Material Laboratory | Planned | Distinguish metal, polymer and worn surfaces under different lighting |
 | WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
@@ -25,7 +25,7 @@ The prototype establishes the baseline for future comparisons. It contains one m
 - [x] Generate named meshes with Blender Python and embed the asset and Three.js in a standalone HTML file.
 - [x] Provide Orbit, Side, Hip, ADS and Spin views, lighting controls and a 65% render scale.
 - [x] Check all 40 configurations and re-import all eight Dune variants in Blender.
-- [ ] Publish the source, build instructions and standalone download together with SHA-256 checksums.
+- [x] Publish the source, build instructions and standalone download together with SHA-256 checksums.
 - [ ] Verify the workshop on real WebGL 2 hardware with networking disabled. Record browser, GPU, viewport, build revision and results at both render scales.
 - [ ] Publish a GitHub Pages demo and compare its exported model with the offline build.
 
@@ -38,14 +38,14 @@ Improve the surfaces closest to the first-person camera. Start with the stock co
 - [x] Package editable source, a Blender reference render and a Python preview tool in a handoff ZIP under 1,000,000 bytes.
 - [x] Test the ZIP and plain-text fallback through preview generation and return packaging.
 - [ ] Review the returned artwork and source diff. Preserve the 11 source mesh names, material roles and interchangeable parts.
-- [ ] Regenerate the Blender assets and compare triangle counts, collapsed faces and sight clearance with WMF-001.
+- [x] Regenerate the Blender assets and compare triangle counts, collapsed faces and sight clearance with WMF-001.
 - [ ] Capture matching before-and-after views at full and reduced resolution. Document any increase in geometry cost.
 
-**Ready for review when** both stock designs are easy to distinguish at reduced resolution, the reflex view stays clear and the exported variants pass the existing checks. The handoff test used the baseline source. The art revision remains open.
+**Ready for review when** both stock designs are easy to distinguish at reduced resolution, the reflex view stays clear and the exported variants pass the existing checks. The two starter uploads were identical in content. The local revision reduces default geometry by 5,976 triangles. Review of a separate Antigravity return remains open.
 
 ## WMF-002 · The Armoury
 
-Add original pistol, submachine gun, rifle and shotgun families. Move model-specific part lists, camera positions and default finishes into a catalogue so a new model can share the editor.
+The Tern P4 handoff is an early art study. Catalogue integration remains open. Add original pistol, submachine gun, rifle and shotgun families. Move model-specific part lists, camera positions and default finishes into a catalogue so a new model can share the editor.
 
 **Acceptance test** — Switch between families, reset each to its own defaults and export one of each. Check that the previous model's parts, camera offsets and materials do not carry over.
 
