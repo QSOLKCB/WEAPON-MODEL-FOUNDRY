@@ -25,10 +25,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-ci.txt
       - name: Install pinned Blender Python and browser tools
-        run: python -m pip install --only-binary=:all: -r requirements-ci.txt
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-ci.txt
       - name: Repack the published model and render the original for comparison
         run: |
           python tests/repack.py
+          python tests/handoff.py
           (cd handoff/001A && sha256sum -c SHA256SUMS)
           mkdir -p build/original
           cp handoff/001A/kestrel.py build/original/
@@ -52,6 +54,7 @@ jobs:
           path: |
             build/screens/
             build/browser.glb
+            build/WMF-002A-Antigravity.zip
             index.html
             SHA256SUMS
             vendor/

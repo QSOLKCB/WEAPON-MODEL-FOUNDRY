@@ -49,7 +49,7 @@ uv run --no-project --with playwright==1.56.0 python tests/browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 
-The [workflow](.github/workflows/workshop.yml) saves the images under `build/screens/` in its review artifact. Chrome uses software WebGL 2 in these checks. Physical GPU review and production Pages deployment are separate steps.
+The [workflow](.github/workflows/workshop.yml) saves the images under `build/screens/` in its review artifact. CI uses Python 3.11 with bpy 4.3.0 for a second geometry build and Chrome with software WebGL 2. The exact file checksum applies to the local Blender 4.3.2 build. Physical GPU review and production Pages deployment are separate steps.
 
 ## Surface study
 
@@ -64,5 +64,7 @@ The uploaded ZIP and text edition were matching starter materials. This reposito
 ## Isolated artwork
 
 [WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The new [WMF-002A Tern P4 study](handoff/002A/START.md) uses a JSON-only art return. It is an independent study for the future catalogue. Kestrel is the sole model in the current workshop.
+
+Run `python3 tests/handoff.py` to create the starter ZIP under `build/` and exercise an isolated round trip. Use [the prompt](handoff/002A/PROMPT.txt) with this ZIP. For returned artwork, inspect the JSON and report, use the repository's own scripts, and keep untrusted files outside the code tree. Run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- /path/to/candidate.json` to generate and re-import four trial GLBs under `build/tern/`. Omit the final two arguments to test the starter.
 
 Original artwork and code © QSOL-IMC, Apache-2.0. The geometry workflow builds on [PhaseOne](https://github.com/QSOLKCB/PhaseOne). [Three.js r169](vendor/three.module.min.js) retains its [MIT licence](vendor/three-LICENSE.txt).
