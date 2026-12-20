@@ -103,6 +103,36 @@ function rescue(family,defaults,base,optics,profiles,counts){
         const ray=new T.Raycaster();
         ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
         assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
+        if(family==='Peregrine'){
+          ray.setFromCamera(new T.Vector2(),camera('Hip',aspect));
+          assert.equal(ray.intersectObjects(visible,true).length,0,'Peregrine Hip centre');
+          const eye=camera('ADS',aspect).position;
+          const mark=optic==='Meridian'?[0,.0685,.0645]:[0,.0545,.044];
+          ray.set(eye,new T.Vector3(...mark).sub(eye).normalize());
+          const index=ray.intersectObjects(visible,true)[0]?.object;
+          assert.equal(index?.parent.name,optic);
+          assert.equal(index.material.name,'white',optic+' lower index');
+          // The optic must surround an open centre even after the bevel pass.
+          for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+            let edge;
+            for(let i=0;i<=40;i++){
+              ray.set(eye,new T.Vector3(i*.002*dx,i*.002*dy,-1).normalize());
+              if(ray.intersectObjects(visible,true)[0]?.object.parent.name===optic){
+                edge=i;break;
+              }
+            }
+            assert(edge>=12,optic+' window clipped or unframed');
+          }
+          for(const sign of [-1,1]){
+            const side=(y,z)=>{
+              ray.set(new T.Vector3(sign,y,z),new T.Vector3(-sign,0,0));
+              return ray.intersectObjects(visible,true)[0]?.object;
+            };
+            assert.equal(side(0,-.305)?.material.name,'signal');
+            for(const y of [-.012,-.009,-.006])for(const z of [.125,.139,.152])
+              assert.equal(side(y,z)?.parent.name,front==='Truss'?undefined:'Glacier');
+          }
+        }
         if(family==='Ibis'){
           ray.setFromCamera(new T.Vector2(),camera('Hip',aspect));
           assert.equal(ray.intersectObjects(visible,true).length,0,'Hip centre');
@@ -204,12 +234,14 @@ rescue('Kingfisher','Kingfisher-K7-Vault-Stirrup-Porcelain.glb',['Chassis','Grip
   {SkimStirrup:3512,SkimPod:3400,VaultStirrup:3728,VaultPod:3616});
 rescue('Ibis','Ibis-I8-Canopy-Kite-Porcelain.glb',['Shell','Grip','Vanes'],['Sill','Canopy'],['Kite','Keel'],
   {SillKite:3016,SillKeel:2940,CanopyKite:3272,CanopyKeel:3196});
-const ibis=app.root;
+rescue('Peregrine','Peregrine-S9-Meridian-Truss-Porcelain.glb',['Chassis','Grip','Shroud'],['Prism','Meridian'],['Truss','Glacier'],
+  {PrismTruss:2680,PrismGlacier:2632,MeridianTruss:2944,MeridianGlacier:2896});
+const peregrine=app.root;
 choose('Kestrel');
-assert(!app.scene.children.includes(ibis));
+assert(!app.scene.children.includes(peregrine));
 assert.equal(filename(),'Kestrel-C9-Field-Reflex-Short-Dune.glb');
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 assert.deepEqual(pack(),kestrel);
-assert.equal(tested,180);
-console.log('180 configurations, eight families, clear Tern, Swift, Heron, Osprey, Puffin, Kingfisher and Ibis reticles and exact Kestrel round trip');
+assert.equal(tested,200);
+console.log('200 configurations, nine families, clear Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine reticles and exact Kestrel round trip');

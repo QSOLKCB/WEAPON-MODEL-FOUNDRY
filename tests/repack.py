@@ -13,6 +13,6 @@ def extract(name):
     path.write_bytes(base64.b64decode(data,validate=True))
     return path
 
-assemble(extract('Kestrel'),build/'repacked.html',extract('Tern'),extract('Swift'),extract('Heron'),extract('Osprey'),extract('Puffin'),extract('Kingfisher'),extract('Ibis'))
+assemble(extract('Kestrel'),build/'repacked.html',extract('Tern'),extract('Swift'),extract('Heron'),extract('Osprey'),extract('Puffin'),extract('Kingfisher'),extract('Ibis'),extract('Peregrine'))
 assert target.read_bytes()==(build/'repacked.html').read_bytes()
 print('Published file matches template, editor and dependency')

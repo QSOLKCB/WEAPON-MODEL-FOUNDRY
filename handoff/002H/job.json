@@ -1,0 +1,8 @@
+{
+  "job": "WMF-002H",
+  "model": "Peregrine S9",
+  "source": "peregrine.json",
+  "common": ["Chassis", "Grip", "Shroud"],
+  "upper": ["Prism", "Meridian"],
+  "rear": ["Truss", "Glacier"]
+}

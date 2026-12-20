@@ -67,6 +67,14 @@ const catalogue={
     defaults:{optic:'Canopy',front:'Kite',swatches:'Porcelain'},
     hip:[[-.124,.18,.420],[-.046,.117,-.26]],ads:{Canopy:.114,Sill:.098},eye:.410,
     pivot:-.024,fit:.56
+  },
+  Peregrine:{
+    series:'S9',category:'09 / Alpine sniper rifle',profile:'Stock',base:['Chassis','Grip','Shroud'],
+    choices:{optic:{Prism:'Prism',Meridian:'Meridian'},front:{Truss:'Truss',Glacier:'Glacier'}},
+    finishes:{Porcelain:['#e3dfcc','#84959b'],...shared},roles:['coat','edge'],
+    defaults:{optic:'Meridian',front:'Truss',swatches:'Porcelain'},
+    hip:[[-.124,.18,.420],[-.046,.117,-.26]],ads:{Meridian:.085,Prism:.070},eye:.410,
+    pivot:.005,fit:.49
   }
 };
 const state={},scene=new T.Scene();
@@ -82,7 +90,7 @@ function pigment(m){
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002G · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002H · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];

@@ -12,7 +12,7 @@ def encode(path):
 
 def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', heron=build/'heron.glb',
              osprey=build/'osprey.glb', puffin=build/'puffin.glb', kingfisher=build/'kingfisher.glb',
-             ibis=build/'ibis.glb'):
+             ibis=build/'ibis.glb', peregrine=build/'peregrine.glb'):
     html = (root / 'studio.html').read_text()
     for token, value in [
         ('THREEMODULE', 'data:text/javascript;base64,' + encode(root / 'vendor/three.module.min.js')),
@@ -24,6 +24,7 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('PUFFINBASE', encode(puffin)),
         ('KINGFISHERBASE', encode(kingfisher)),
         ('IBISBASE', encode(ibis)),
+        ('PEREGRINEBASE', encode(peregrine)),
         ('/* MODEL */', (root / 'app.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),

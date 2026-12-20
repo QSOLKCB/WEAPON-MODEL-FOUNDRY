@@ -111,12 +111,12 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.is_visible('#stockRow')
         assert page.text_content('#profileLabel')=='Front profile'
         return data
-    def inspect_family(tag,family,high,low,open_brace,closed_brace,counts,filename):
+    def inspect_family(tag,family,high,low,open_brace,closed_brace,counts,filename,label='Rear brace'):
         default,closed,alternate,export_count=counts
         prefix=tag+'-'+family.lower()
         select('families',family)
         assert page.is_hidden('#stockRow')
-        assert page.text_content('#profileLabel')=='Rear brace'
+        assert page.text_content('#profileLabel')==label
         assert page.text_content('#variant')==f'{high}  /  {open_brace}'
         assert default in page.inner_text('#stats')
         capture(prefix)
@@ -151,6 +151,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
     def heron(tag):
         return inspect_family(tag,'Heron','Beacon','Fork','Sled','Shield',
                               ('4,600','4,664','4,500','4,436'),'Heron-H8-Fork-Sled-Lichen.glb')
+    def peregrine(tag):
+        return inspect_family(tag,'Peregrine','Meridian','Prism','Truss','Glacier',
+                              ('2,944','2,896','2,632','2,680'),'Peregrine-S9-Prism-Truss-Lichen.glb','Stock')
     def ibis(tag):
         return inspect_family(tag,'Ibis','Canopy','Sill','Kite','Keel',
                               ('3,272','3,196','2,940','3,016'),'Ibis-I8-Sill-Kite-Lichen.glb')
@@ -176,6 +179,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served_heron=heron("served")
         served_osprey=osprey("served")
         served_puffin=puffin("served")
+        served_peregrine=peregrine("served")
         served_ibis=ibis("served")
         served_kingfisher=kingfisher("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
@@ -215,6 +219,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=puffin('offline')
         assert downloaded==served_puffin==(out/'expected-puffin.glb').read_bytes()
         (out/'browser-puffin.glb').write_bytes(downloaded)
+        downloaded=peregrine('offline')
+        assert downloaded==served_peregrine==(out/'expected-peregrine.glb').read_bytes()
+        (out/'browser-peregrine.glb').write_bytes(downloaded)
         downloaded=ibis('offline')
         assert downloaded==served_ibis==(out/'expected-ibis.glb').read_bytes()
         (out/'browser-ibis.glb').write_bytes(downloaded)
@@ -239,7 +246,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         capture('mobile-kingfisher')
         select('families','Ibis')
         capture('mobile-ibis')
-        for w in (320,390,480,481,550,615,616,780,781,1060,1061,1280,1320,1321,1570,1571,1820,1821):
+        select('families','Peregrine')
+        capture('mobile-peregrine')
+        for w in (320,370,371,390,430,431,540,541,780,781,1200,1201,1280,1470,1471,1730,1731,1990,1991):
             page.set_viewport_size({'width':w,'height':844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors

@@ -14,6 +14,7 @@ blend art/tern.py -- --osprey > build/osprey.log
 blend art/tern.py -- --puffin > build/puffin.log
 blend art/tern.py -- --kingfisher > build/kingfisher.log
 blend art/tern.py -- --ibis > build/ibis.log
+blend art/tern.py -- --peregrine > build/peregrine.log
 blend build/original/kestrel.py > build/original.log
 python3 build.py --baseline
 blend art/kestrel.py > build/art.log
