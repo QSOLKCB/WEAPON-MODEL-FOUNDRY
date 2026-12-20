@@ -1,0 +1,9 @@
+WMF-002B — SWIFT S6 / THE ARMOURY
+
+You are the lead hard-surface game artist for QSOL-IMC. Extract the attached WMF-002B-Antigravity.zip into a fresh workspace, verify SHA256SUMS and read START.md. Work offline with the supplied Python standard-library tools. No GitHub, Blender, pip or downloads are needed.
+
+Turn swift.json into an original fictional compact rescue prop for a first-person game. Picture a flood rescue crew working in a dark turbine hall. Use Kestrel.jpg and Tern.jpg for family resemblance, with ivory ceramic panels over graphite, brushed edges and a restrained three-stroke vermilion motif. Give Swift a recognisable silhouette of its own. Exterior game art only. No real designs, brands, working internals or engineering specifications.
+
+Run python3 proof.py and inspect the six baseline images. Develop two different silhouettes in scratch JSON. Render each, save the first proof directory before the next render and compare at both scales. Choose the stronger concept and refine it as candidate.json. Make Blade and Arch instantly distinguishable from behind, leave the Arch centre clear and contrast an open Loop with a solid Fin. Check all four combinations from the side, rear three-quarter and straight behind. Prioritise the 65% read over tiny decoration. Preserve all seven part names and use only supplied shapes and colours. Aim under 2,400 raw triangles per combination, maximum 3,200.
+
+Run python3 proof.py candidate.json and inspect all six final images. Write REPORT.md with the concept comparison, four measured counts, visual findings, provenance and limitations. Leave Blender, WebGL and actual camera checks pending. Run python3 bundle.py and verify the return manifest. Return WMF-002B-Return.zip under 1,000,000 bytes with its SHA-256 and a short summary. No scripts or starter files in the return. If download fails, paste the entire candidate.json in a single fenced block followed by the report.

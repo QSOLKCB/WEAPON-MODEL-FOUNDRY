@@ -2,15 +2,17 @@
 
 [Back to the workshop](README.md)
 
-The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. The Kestrel C9 counts as one design.
+The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. Kestrel C9 and Tern P4 count as two designs.
 
 ## Where the project stands
 
 | Mission | Status | Outcome |
 | --- | --- | --- |
 | WMF-001 · The Model Foundry | Offline workshop | Configure and export the Kestrel C9 |
-| WMF-001A · Surface Study | Local revision ready | Refine the Kestrel exterior and compare it with the baseline |
-| WMF-002 · The Armoury | Planned | Choose from several original model families |
+| WMF-001A · Surface Study | Integrated | Refine the Kestrel exterior and compare it with the baseline |
+| WMF-002 · The Armoury | In progress | Choose from several original model families |
+| WMF-002A · Tern P4 | Implemented | Select, reset, preview and export either family |
+| WMF-002B · Swift S6 | Art handoff | Review four silhouettes for a compact rescue prop |
 | WMF-003 · The Material Laboratory | Planned | Distinguish metal, polymer and worn surfaces under different lighting |
 | WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
 | WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
@@ -45,7 +47,7 @@ Improve the surfaces closest to the first-person camera. Start with the stock co
 
 ## WMF-002 · The Armoury
 
-The Tern P4 handoff is an early art study. Catalogue integration remains open. Add original pistol, submachine gun, rifle and shotgun families. Move model-specific part lists, camera positions and default finishes into a catalogue so a new model can share the editor.
+The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9 and Tern P4 are integrated. The next [Swift S6 brief](handoff/002B/START.md) explores a third silhouette family. Further rifle and shotgun families remain open.
 
 **Acceptance test** — Switch between families, reset each to its own defaults and export one of each. Check that the previous model's parts, camera offsets and materials do not carry over.
 

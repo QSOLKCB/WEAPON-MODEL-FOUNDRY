@@ -4,9 +4,15 @@ import json, math
 
 colours = dict(coat='e3dfcc', edge='84959b', ink='303d48', dark='101821',
                steel='bccdd1', signal='ff5829', rubber='20282e', white='ffffff')
-common = ('Frame', 'Grip', 'Shell')
-variants = [(a,b) for a in ('Low','Halo') for b in ('Stub','Sweep')]
-names = common + ('Low','Halo','Stub','Sweep')
+# The original standalone Tern kit needs no profile. Later kits supply job.json.
+profile=Path(__file__).with_name('job.json')
+job=json.loads(profile.read_text(encoding='utf8')) if profile.exists() else {
+    'job':'WMF-002A','model':'Tern P4','source':'tern.json',
+    'common':['Frame','Grip','Shell'],'upper':['Low','Halo'],'rear':['Stub','Sweep']
+}
+common=tuple(job['common'])
+variants=[(a,b) for a in job['upper'] for b in job['rear']]
+names=common+tuple(job['upper'])+tuple(job['rear'])
 
 def unique(pairs):
     if len(dict(pairs)) != len(pairs):
@@ -61,7 +67,7 @@ def read(path):
     if len(data)>60000:
         raise ValueError('Keep JSON under 60 KB')
     doc=json.loads(data.decode('utf8'),object_pairs_hook=unique)
-    if set(doc)!={'model','format','parts'} or doc['model']!='Tern P4' or doc['format']!='wmf-art/1':
+    if set(doc)!={'model','format','parts'} or doc['model']!=job['model'] or doc['format']!='wmf-art/1':
         raise ValueError('Wrong model or format')
     if set(doc['parts'])!=set(names):
         raise ValueError('Preserve seven part names')
