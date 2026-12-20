@@ -1,4 +1,4 @@
-"""WMF-002C. Check raw silhouette connectivity and central negative space."""
+"""WMF-002C and WMF-002D. Check raw silhouette connectivity and central negative space."""
 from pathlib import Path
 import sys
 from model import common, variants, read, colours
@@ -44,7 +44,7 @@ def audit(file):
                     seen.add(i)
                     todo.append(i)
         detached=[tag for i,(tag,_) in enumerate(solids) if i not in seen]
-        lo,hi=(.95,1.33) if upper=='Beacon' else (.90,1.06)
+        lo,hi=(.95,1.33) if upper in ('Beacon','Crown') else (.90,1.06)
         window=[[(x,y,z) for x,y in ((-4,lo),(3,lo),(3,hi),(-4,hi))]
                 for z in (-.16,.16)]
         blocked=[tag for tag,rings in solids if touches(window,rings)]

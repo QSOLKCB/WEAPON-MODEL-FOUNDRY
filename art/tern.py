@@ -1,4 +1,4 @@
-"""Build a Tern P4, Swift S6 or Heron H8 workshop master and variant proofs from reviewed JSON with Blender 4.3.2."""
+"""Build a WMF-002 workshop master and variant proofs from reviewed JSON with Blender 4.3.2."""
 from pathlib import Path
 import sys, json
 import bpy
@@ -12,7 +12,7 @@ from model import read,parts,colours,job
 if not bpy.app.background:
     raise RuntimeError('Run in a new background Blender process')
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-profiles={'--swift':'002B','--heron':'002C'}
+profiles={'--swift':'002B','--heron':'002C','--osprey':'002D'}
 if args and args[0] in profiles:
     job=json.loads((root/'handoff'/profiles[args[0]]/'job.json').read_text())
     args=args[1:]

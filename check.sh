@@ -10,6 +10,7 @@ cp handoff/001A/kestrel.py build/original/
 blend art/tern.py > build/tern.log
 blend art/tern.py -- --swift > build/swift.log
 blend art/tern.py -- --heron > build/heron.log
+blend art/tern.py -- --osprey > build/osprey.log
 blend build/original/kestrel.py > build/original.log
 python3 build.py --baseline
 blend art/kestrel.py > build/art.log

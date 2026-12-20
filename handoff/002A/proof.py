@@ -6,9 +6,9 @@ import argparse,zlib
 from model import read,common,variants,colours,job
 
 views=[('side',0,0),('rear',.82,.31)]
-if job['job'] in ('WMF-002B','WMF-002C'):
+if job['job'] in ('WMF-002B','WMF-002C','WMF-002D'):
     views.append(('end',1.5707963267948966,0))
-if job['job']=='WMF-002C':
+if job['job'] in ('WMF-002C','WMF-002D'):
     views.append(('top',0,1.5707963267948966))
 
 def png(path,w,h,buf):

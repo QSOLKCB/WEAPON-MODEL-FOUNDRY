@@ -1,0 +1,8 @@
+{
+  "job": "WMF-002D",
+  "model": "Osprey R7",
+  "source": "osprey.json",
+  "common": ["Spine", "Grip", "Bow"],
+  "upper": ["Notch", "Crown"],
+  "rear": ["Arc", "Mantle"]
+}

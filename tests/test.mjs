@@ -103,6 +103,21 @@ function rescue(family,defaults,base,optics,profiles,counts){
         const ray=new T.Raycaster();
         ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
         assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
+        if(family==='Osprey'){
+          // The white index on the bow must be visible through both frames.
+          const eye=camera('ADS',aspect).position;
+          ray.set(eye,new T.Vector3(0,.081,-.221).sub(eye).normalize());
+          const hit=ray.intersectObjects(visible,true)[0]?.object;
+          assert.equal(hit?.parent.name,'Bow');
+          assert.equal(hit.material.name,'white',optic+' index must be visible');
+          // Keep the open bridge and the difference between rear silhouettes.
+          const sideHit=(y,z)=>{
+            ray.set(new T.Vector3(-1,y,z),new T.Vector3(1,0,0));
+            return ray.intersectObjects(visible,true)[0]?.object.parent.name;
+          };
+          assert.equal(sideHit(-.025,-.19),undefined);
+          assert.equal(sideHit(0,.15),front==='Arc'?undefined:'Mantle');
+        }
         if(family==='Heron'){
           // The submitted orange accent was entirely inside its dark housing.
           // Look from the actual camera to the marker in the cowl channel.
@@ -125,12 +140,14 @@ rescue('Swift','Swift-S6-Arch-Loop-Porcelain.glb',['Hull','Grip','Spine'],['Blad
   {BladeLoop:4428,BladeFin:4436,ArchLoop:4472,ArchFin:4480});
 rescue('Heron','Heron-H8-Beacon-Sled-Porcelain.glb',['Keel','Grip','Cowl'],['Fork','Beacon'],['Sled','Shield'],
   {ForkSled:4436,ForkShield:4500,BeaconSled:4600,BeaconShield:4664});
-const heron=app.root;
+rescue('Osprey','Osprey-R7-Crown-Arc-Porcelain.glb',['Spine','Grip','Bow'],['Notch','Crown'],['Arc','Mantle'],
+  {NotchArc:3092,NotchMantle:3100,CrownArc:3256,CrownMantle:3264});
+const osprey=app.root;
 choose('Kestrel');
-assert(!app.scene.children.includes(heron));
+assert(!app.scene.children.includes(osprey));
 assert.equal(filename(),'Kestrel-C9-Field-Reflex-Short-Dune.glb');
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 assert.deepEqual(pack(),kestrel);
-assert.equal(tested,100);
-console.log('100 configurations, four families, clear Tern, Swift and Heron reticles and exact Kestrel round trip');
+assert.equal(tested,120);
+console.log('120 configurations, five families, clear Tern, Swift, Heron and Osprey reticles and exact Kestrel round trip');

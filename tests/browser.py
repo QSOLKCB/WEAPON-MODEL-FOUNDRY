@@ -111,41 +111,49 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.is_visible('#stockRow')
         assert page.text_content('#profileLabel')=='Front profile'
         return data
-    def heron(tag):
-        select('families','Heron')
+    def inspect_family(tag,family,high,low,open_brace,closed_brace,counts,filename):
+        default,closed,alternate,export_count=counts
+        prefix=tag+'-'+family.lower()
+        select('families',family)
         assert page.is_hidden('#stockRow')
         assert page.text_content('#profileLabel')=='Rear brace'
-        assert page.text_content('#variant')=='Beacon  /  Sled'
-        assert '4,600' in page.inner_text('#stats')
-        capture(tag+'-heron')
+        assert page.text_content('#variant')==f'{high}  /  {open_brace}'
+        assert default in page.inner_text('#stats')
+        capture(prefix)
         page.click('#swap')
         for mode in ('Side','Hip','ADS'):
             select('modes',mode)
-            capture(tag+'-heron-'+mode)
+            capture(prefix+'-'+mode)
         page.click('#eco')
-        select('front','Shield')
+        select('front',closed_brace)
         select('modes','Side')
-        assert '4,664' in page.inner_text('#stats')
-        capture(tag+'-heron-shield-65')
-        select('optic','Fork')
+        assert closed in page.inner_text('#stats')
+        capture(prefix+'-'+closed_brace.lower()+'-65')
+        select('optic',low)
         select('modes','ADS')
-        assert '4,500' in page.inner_text('#stats')
-        capture(tag+'-heron-fork-65')
-        select('front','Sled')
+        assert alternate in page.inner_text('#stats')
+        capture(prefix+'-'+low.lower()+'-65')
+        select('front',open_brace)
         select('swatches','Lichen')
-        assert '4,436' in page.inner_text('#stats')
+        assert export_count in page.inner_text('#stats')
         with page.expect_download() as event:
             page.click('#save')
-        assert event.value.suggested_filename=='Heron-H8-Fork-Sled-Lichen.glb'
+        assert event.value.suggested_filename==filename
         data=event.value.path().read_bytes()
         page.click('#reset')
-        assert page.text_content('#variant')=='Beacon  /  Sled'
+        assert page.text_content('#variant')==f'{high}  /  {open_brace}'
         assert page.inner_text('#finish')=='Porcelain'
         assert page.get_attribute('#eco','aria-pressed')=='false'
         select('families','Kestrel')
         assert page.is_visible('#stockRow')
         assert page.inner_text('#finish')=='Dune'
         return data
+    def heron(tag):
+        return inspect_family(tag,'Heron','Beacon','Fork','Sled','Shield',
+                              ('4,600','4,664','4,500','4,436'),'Heron-H8-Fork-Sled-Lichen.glb')
+    def osprey(tag):
+        return inspect_family(tag,'Osprey','Crown','Notch','Arc','Mantle',
+                              ('3,256','3,264','3,100','3,092'),'Osprey-R7-Notch-Arc-Lichen.glb')
     try:
         page.goto(site)
         page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -157,6 +165,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served_tern=tern("served")
         served_swift=swift("served")
         served_heron=heron("served")
+        served_osprey=osprey("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
             page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -188,6 +197,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=heron('offline')
         assert downloaded==served_heron==(out/'expected-heron.glb').read_bytes()
         (out/'browser-heron.glb').write_bytes(downloaded)
+        downloaded=osprey('offline')
+        assert downloaded==served_osprey==(out/'expected-osprey.glb').read_bytes()
+        (out/'browser-osprey.glb').write_bytes(downloaded)
         page.set_viewport_size({'width':390,'height':844})
         capture('mobile')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
@@ -198,7 +210,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         capture('mobile-swift')
         select('families','Heron')
         capture('mobile-heron')
-        for w in (320,390,550,551,781,921,960,1051,1211,1231):
+        select('families','Osprey')
+        capture('mobile-osprey')
+        for w in (320,390,396,397,550,650,651,781,960,961,1160,1161,1360,1361):
             page.set_viewport_size({'width':w,'height':844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors

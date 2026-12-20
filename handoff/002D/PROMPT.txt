@@ -1,0 +1,11 @@
+WMF-002D — OSPREY R7 / THE SIGNAL BRIDGE
+
+Act as lead hard-surface game artist for QSOL-IMC. Extract WMF-002D-Antigravity.zip into a clean folder, verify SHA256SUMS, and read START.md. Work offline using Python 3.10+ and its standard library. No Blender, GitHub, downloads, external assets or packages are needed.
+
+Design an original static first-person game prop. The survey crew at a drowned turbine station carries the Osprey R7 to trace evacuation paths through blackout fog. It should read as a long, agile survey instrument with a rifle-like outline. A negative-space opening below the forward bridge, a ceramic shoulder and a single vermilion identifier should make it recognisable from across a room. Avoid Heron's heavy twin pontoons. Use the four supplied renders as family references. Invent the exterior only. No real brands, product replicas, functional mechanisms or engineering plans.
+
+Render the blockout. Build two clearly different studies in separate JSON files. Explore a straight suspended bridge and a swept, gull-wing arch. Run the silhouette comparison and inspect both images. Select the stronger outline, refine its joins, then check that Notch versus Crown and Arc versus Mantle are clearly distinct at 65% scale. Preserve the seven-part contract. Keep all four pairings below the 3,200 raw triangle cap, aiming below 2,400.
+
+Run python3 audit.py candidate.json and python3 proof.py candidate.json. Fix disconnected solids, blocked openings, missing colours and buried details. Inspect all eight PNG sheets. Write REPORT.md with the design decision, checks and measured counts for all four combinations, limitations and provenance. Leave final Blender and WebGL verification to the maintainer.
+
+Run python3 bundle.py and python3 verify_return.py. Deliver ONLY WMF-002D-Return.zip with the exact byte count and SHA-256 in your reply. Confirm the archive contains candidate.json and REPORT.md. Never return the starter archive. If downloads fail, paste the complete candidate.json and REPORT.md in separate fenced blocks.
