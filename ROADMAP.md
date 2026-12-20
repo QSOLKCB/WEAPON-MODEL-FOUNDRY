@@ -1,0 +1,90 @@
+# Weapon Model Foundry roadmap
+
+[Back to the workshop](README.md)
+
+The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. The Kestrel C9 counts as one design.
+
+## Where the project stands
+
+| Mission | Status | Outcome |
+| --- | --- | --- |
+| WMF-001 · The Model Foundry | Prototype available | Configure and export the Kestrel C9 |
+| WMF-001A · Surface Study | Handoff kit ready | Refine the Kestrel exterior and compare it with the baseline |
+| WMF-002 · The Armoury | Planned | Choose from several original model families |
+| WMF-003 · The Material Laboratory | Planned | Distinguish metal, polymer and worn surfaces under different lighting |
+| WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
+| WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
+| WMF-006 · The Optimiser | Planned | Generate and measure lower-detail models |
+| WMF-007 · The Arsenal | Planned | Search a growing offline library |
+| WMF-008 · The Integration Engine | Planned | Test exported assets in independent game clients |
+
+## WMF-001 · The Model Foundry
+
+The prototype establishes the baseline for future comparisons. It contains one model, eight geometry variants and five finishes. The default Field / Reflex / Short / Dune export has 27,600 triangles.
+
+- [x] Generate named meshes with Blender Python and embed the asset and Three.js in a standalone HTML file.
+- [x] Provide Orbit, Side, Hip, ADS and Spin views, lighting controls and a 65% render scale.
+- [x] Check all 40 configurations and re-import all eight Dune variants in Blender.
+- [ ] Publish the source, build instructions and standalone download together with SHA-256 checksums.
+- [ ] Verify the workshop on real WebGL 2 hardware with networking disabled. Record browser, GPU, viewport, build revision and results at both render scales.
+- [ ] Publish a GitHub Pages demo and compare its exported model with the offline build.
+
+**Ready for release when** a user can open the published HTML offline, change parts, export a non-default configuration and re-import it with the expected geometry and finish.
+
+## WMF-001A · Surface Study
+
+Improve the surfaces closest to the first-person camera. Start with the stock contours, panel edges and sight housing. Compare the same views under the same lighting so that the effect of the geometry edits is visible.
+
+- [x] Package editable source, a Blender reference render and a Python preview tool in a handoff ZIP under 1,000,000 bytes.
+- [x] Test the ZIP and plain-text fallback through preview generation and return packaging.
+- [ ] Review the returned artwork and source diff. Preserve the 11 source mesh names, material roles and interchangeable parts.
+- [ ] Regenerate the Blender assets and compare triangle counts, collapsed faces and sight clearance with WMF-001.
+- [ ] Capture matching before-and-after views at full and reduced resolution. Document any increase in geometry cost.
+
+**Ready for review when** both stock designs are easy to distinguish at reduced resolution, the reflex view stays clear and the exported variants pass the existing checks. The handoff test used the baseline source. The art revision remains open.
+
+## WMF-002 · The Armoury
+
+Add original pistol, submachine gun, rifle and shotgun families. Move model-specific part lists, camera positions and default finishes into a catalogue so a new model can share the editor.
+
+**Acceptance test** — Switch between families, reset each to its own defaults and export one of each. Check that the previous model's parts, camera offsets and materials do not carry over.
+
+## WMF-003 · The Material Laboratory
+
+Introduce surface grain, roughness variation, optional wear and original markings. Provide neutral, warm and cool lighting presets for review. Keep a lightweight finish available for smaller offline builds.
+
+**Acceptance test** — Compare a clean and worn finish under all three lights. Re-open each export in an independent viewer, confirm all required textures are embedded and record the added file size.
+
+## WMF-004 · The Animator
+
+Create named idle, equip, inspect and reload clips with optional first-person hand poses. Keep a static export option for games that animate props themselves.
+
+**Acceptance test** — Scrub each clip, check transitions for visible clipping and replay the exported animation in a second viewer. Confirm the static option still exports a usable model.
+
+## WMF-005 · The Workshop
+
+Add compatible cosmetic parts, undo and redo, side-by-side comparisons and portable JSON presets. Store stable part identifiers and a format version so older presets can be recognised.
+
+**Acceptance test** — Save a preset, open it in a fresh offline session and reproduce the same visible parts and finish. Loading an unknown part should explain the issue and preserve the current design.
+
+## WMF-006 · The Optimiser
+
+Generate separate close-up, world and distant levels of detail. Protect contours and sight openings during simplification. Measure triangles, draw calls, file size and frame time on named test systems.
+
+**Acceptance test** — Compare all levels at their intended distances and both render scales. Publish the measurements alongside matching screenshots. Establish performance budgets from those results.
+
+## WMF-007 · The Arsenal
+
+Build a searchable offline catalogue with thumbnails, tags, authorship, licence records, favourites and batch export. Grow towards 100 distinct designs while tracking variants separately.
+
+**Acceptance test** — With networking disabled, filter the catalogue, select several designs and export a pack. Verify that every asset has a matching preview, licence entry and checksum.
+
+## WMF-008 · The Integration Engine
+
+Provide small example clients for Three.js, FPSJS and native WebGL 2. Document orientation, pivots, material names, animation clips and the boundary between a visual asset and game logic.
+
+**Acceptance test** — Load the same model in each example, compare orientation and first-person framing, then switch models repeatedly and check that GPU resources are released. Keep each example runnable offline.
+
+## Evidence for each release
+
+Record the exact commit and package SHA-256, tool versions, tests run and any unverified behaviour. For visible changes, include matching before-and-after captures. Keep automated results, browser observations and maintainer approval separate so readers can tell what was actually checked.
