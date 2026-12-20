@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weapon Model Foundry · Kestrel C9</title>
+<style>
+*{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
+header,footer,.row,nav,.rail{display:flex;align-items:center;gap:12px}header,footer{padding:0 3vw;justify-content:space-between}header{height:75px;border-bottom:1px solid var(--b)}
+.brand{font-weight:800;letter-spacing:1.7px;text-transform:uppercase;font-size:15px}.mark{width:29px;height:24px;background:repeating-linear-gradient(90deg,var(--a) 0 7px, transparent 7px 11px);transform:skew(-20deg);margin-right:4px}
+small,label,footer,.mono,#stats,.rail{font:12px 'Courier New',monospace;letter-spacing:1px;color:var(--mut);text-transform:uppercase}small{color:var(--a);font-weight:bold}
+button{cursor:pointer;border:1px solid var(--b);color:#c9d3d6;background:#192025;border-radius:5px;font:600 13px Arial;padding:11px 14px;transition:background .15s}
+button:hover{background:#34434a;color:white}button:focus-visible{outline:2px solid #ffd39e;outline-offset:3px}
+button[aria-pressed=true]{color:#fff;border-color:#778890;background:#334249}button.primary{background:var(--a);color:#171516;border:none;padding:13px 21px}button.primary:hover{background:#ff9469}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:max(670px,calc(100dvh - 120px))}
+section{position:relative;background:radial-gradient(ellipse at 48% 43%,#52636c,#263136 54%,#141b20 90%);isolation:isolate;overflow:hidden}
+section:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#ffffff1c 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(black,transparent 42%,transparent 58%,black);z-index:-1}
+#title{position:absolute;top:36px;left:3vw;pointer-events:none}h1{font-size:clamp(32px,4.1vw,72px);letter-spacing:-2px;line-height:1;margin:9px 0 6px}h1 span{color:#acc0ca;font-weight:400}h2{margin:0;font-size:19px}aside{background:#151b1e;border-left:1px solid var(--b);padding:27px 23px;display:flex;flex-direction:column;gap:21px}
+.row{justify-content:space-between}aside label{display:block;margin-bottom:10px}aside .row button{flex:1}
+#swatches{display:flex;gap:10px}#swatches button{border-radius:50%;height:34px;width:34px;border:3px solid #151b1e;background:var(--sw)}#swatches button[aria-pressed=true]{outline:1px solid white}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}#actions{position:absolute;right:3vw;top:36px;display:flex;gap:7px}
+.rail{position:absolute;bottom:99px;left:0;right:0;justify-content:center;font-size:11px}
+nav{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);padding:5px;gap:4px;background:#11181dea;border:1px solid #445057;border-radius:8px;white-space:nowrap}
+nav button{border:1px solid transparent;background:transparent}nav button[aria-pressed=true]{color:var(--a);background:#30251f;border-color:#824831}
+#mini{position:relative;aspect-ratio:1.81;overflow:hidden;background:radial-gradient(ellipse at 45% 45%,#707f85,#273236);border:1px solid #4a5459;border-radius:5px}
+#mini canvas{width:100%;height:100%;display:block}#mini button{position:absolute;top:9px;left:9px;padding:6px 9px;font:11px monospace}
+#mini:after,#dot{content:'';display:block;width:4px;height:4px;background:#fff5bc;box-shadow:0 0 4px #000;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+#dot[hidden]{display:none}#stats{font-size:11px;border-top:1px solid var(--b);padding-top:18px;margin-top:auto;line-height:1.7}
+#status{color:#a2ddcc}footer{height:45px;border-top:1px solid var(--b);font-size:11px}input{accent-color:var(--a);width:100%}#finish{color:#faf1df;float:right;text-transform:none}
+@media(max-width:1000px){#actions{top:auto;bottom:125px;right:16px}main{grid-template-columns:minmax(0,1fr) 286px}#title{top:20px}nav button{padding:10px}}
+@media(max-width:780px){main{display:block}section{height:62dvh;min-height:390px}aside{display:grid;grid-template-columns:1fr 1fr;border:0;padding:21px 5vw}aside h2,#stats{grid-column:1/-1}header{height:64px}.brand{font-size:12px;letter-spacing:.6px}header .mono,footer span:last-child{display:none}button.primary{padding:11px 12px}nav{bottom:12px}nav button{padding:10px 8px;font-size:12px}.rail{bottom:73px;font-size:10px}#actions{bottom:94px}#actions button{font-size:11px;padding:7px}aside .row{gap:6px}aside button{padding:10px 6px}}
+@media(max-width:540px){aside{display:flex}header .mark{width:18px}h1{font-size:30px}.brand{max-width:165px}.row.brand{gap:6px}}
+#variant{font-size:11px;letter-spacing:1.5px;color:#cedde3;margin-top:12px}
+#swatches button[aria-pressed=true]{box-shadow:0 0 0 3px #151b1e,0 0 0 4px var(--a)}
+#mini canvas{position:absolute;inset:0}
+@media(max-width:1000px){#actions{bottom:auto;top:20px}}
+@media(max-width:540px){#actions{top:16px;right:10px}#title{top:16px}#title small,#variant{font-size:9px;letter-spacing:.8px}#variant{margin-top:8px}#title h1{font-size:26px}nav button{padding:9px 6px}.rail{letter-spacing:0}}
+@media(max-width:360px){#actions{flex-direction:column}#actions button{padding:5px}nav{gap:0}}
+</style></head>
+<body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–001A</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+<main><section><canvas id="stage" aria-label="Interactive carbine model"></canvas><div id="title"><small>01 &nbsp; / &nbsp; Compact carbine</small><h1>KESTREL <span>C9</span></h1><div class="mono" id="variant"></div></div>
+<div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
+<i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
+<nav id="modes" aria-label="Camera"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
+<aside><h2>Configuration</h2>
+<div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
+<div><label>Finish <span id="finish"></span></label><div id="swatches"></div></div>
+<div><label>Stock</label><div class="row" id="stock"><button data-id="Field">Field</button><button data-id="PDW">Compact</button></div></div>
+<div><label>Sight</label><div class="row" id="optic"><button data-id="Reflex">Reflex</button><button data-id="Irons">Open</button></div></div>
+<div><label>Front profile</label><div class="row" id="front"><button data-id="Short">Short</button><button data-id="Sleeve">Sleeved</button></div></div>
+<div><label for="sun">Studio light</label><input type="range" min="-160" max="160" value="-36" id="sun"></div>
+<div id="stats" aria-live="polite">Loading model…</div></aside></main>
+<footer><span id="status">Offline &nbsp; / &nbsp; Preparing scene</span><span>Blender · Three.js &nbsp; / &nbsp; Game art</span></footer>
+<script type="module">
+import * as T from 'THREEMODULE';
+const data=Uint8Array.from(atob('MODELBASE'),c=>c.charCodeAt(0));
+/* MODEL */
+</script>
+</body></html>

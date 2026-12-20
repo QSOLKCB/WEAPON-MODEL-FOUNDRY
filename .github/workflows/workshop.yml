@@ -1,0 +1,49 @@
+name: Foundry checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  workshop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check published HTML and all configurations with Bun
+        run: |
+          sha256sum -c SHA256SUMS
+          curl -fsSL --retry 3 https://github.com/oven-sh/bun/releases/download/bun-v1.3.5/bun-linux-x64.zip -o "$RUNNER_TEMP/bun.zip"
+          unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/test.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/smoke.mjs
+      - name: Get Blender 4.3.2 and check the vendor digest
+        working-directory: ${{ runner.temp }}
+        run: |
+          url=https://download.blender.org/release/Blender4.3
+          name=blender-4.3.2-linux-x64
+          curl -fsSLO --retry 3 "$url/blender-4.3.2.sha256"
+          curl -fsSLO --retry 3 "$url/$name.tar.xz"
+          grep -F "$name.tar.xz" blender-4.3.2.sha256 | sha256sum -c -
+          tar -xf "$name.tar.xz"
+          echo "$PWD/$name" >> "$GITHUB_PATH"
+      - name: Rebuild assets and re-import eight silhouettes
+        run: bash check.sh
+      - name: Chrome WebGL 2 offline and under project prefix
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/python" -m pip install playwright==1.56.0
+          "$RUNNER_TEMP/browser/bin/python" tests/browser.py
+          blender -b -t 4 --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kestrel-review
+          path: |
+            build/screens/
+            build/browser.glb
+            index.html
+            SHA256SUMS
+            vendor/

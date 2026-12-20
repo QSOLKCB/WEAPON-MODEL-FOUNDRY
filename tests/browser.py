@@ -1,0 +1,93 @@
+"""Exercise the served project path and standalone file using real WebGL 2."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+out = root/'build'
+shots = out/'screens'
+shots.mkdir(exist_ok=True)
+with sync_playwright() as p, TemporaryDirectory() as directory:
+    folder = Path(directory)/'WEAPON-MODEL-FOUNDRY'
+    folder.mkdir()
+    shutil.copy(root/'index.html',folder)
+    server = ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=directory))
+    Thread(target=server.serve_forever,daemon=True).start()
+    site = f'http://127.0.0.1:{server.server_port}/{folder.name}/'
+    browser = p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),
+                                args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    print('Chrome',browser.version)
+    page = browser.new_page(viewport={'width':1280,'height':800})
+    errors, requests = [], []
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('request',lambda r:requests.append(r.url) if r.url.startswith('http') else None)
+    page.set_default_timeout(20000)
+    def painted():
+        page.evaluate('() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+        assert page.evaluate("""() => ['stage','preview'].every(id=>{
+          const c=document.getElementById(id), pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+          let count=0;
+          for(let i=3;i<pixels.length;i+=128)if(pixels[i])count++;
+          return count>c.width*c.height/6400;
+        })""")
+    def select(group,name):
+        page.click(f'#{group} [data-id="{name}"]')
+    def capture(tag):
+        painted()
+        page.screenshot(path=shots/(tag+'.png'),full_page=True)
+    def export():
+        for k,v in [('stock','PDW'),('optic','Irons'),('front','Sleeve'),('swatches','Oxide')]:
+            select(k,v)
+        painted()
+        with page.expect_download() as event:
+            page.click('#save')
+        assert event.value.suggested_filename=='Kestrel-C9-PDW-Irons-Sleeve-Oxide.glb'
+        return event.value.path().read_bytes()
+    try:
+        page.goto(site)
+        page.wait_for_function("document.querySelector('#status').innerText.includes('WebGL 2')")
+        print(page.evaluate("""()=>{let gl=document.createElement('canvas').getContext('webgl2');
+          let ext=gl.getExtension('WEBGL_debug_renderer_info');
+          return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}"""))
+        page.context.set_offline(True)
+        served=export()
+        for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
+            page.goto(path.as_uri())
+            page.wait_for_function("document.querySelector('#status').innerText.includes('WebGL 2')")
+            capture(name+'-orbit')
+            page.click('#swap')
+            for scale in (100,65):
+                if scale==65:
+                    page.click('#eco')
+                for mode in ('Side','Hip','ADS'):
+                    select('modes',mode)
+                    capture(f'{name}-{mode}-{scale}')
+                assert page.evaluate("s=>['stage','preview'].every(id=>{const c=document.getElementById(id);return c.width===Math.round(c.clientWidth*s/100)})",scale)
+                select('stock','PDW')
+                select('modes','Side')
+                capture(f'{name}-compact-{scale}')
+                select('stock','Field')
+        page.click('#reset')
+        assert '21,624' in page.inner_text('#stats')
+        assert page.get_attribute('#eco','aria-pressed')=='false'
+        actual=export()
+        assert actual==served==(out/'expected.glb').read_bytes()
+        (out/'browser.glb').write_bytes(actual)
+        page.set_viewport_size({'width':390,'height':844})
+        capture('mobile')
+        assert page.evaluate("document.documentElement.scrollWidth<=390")
+        assert not errors,errors
+        assert requests==[site],requests
+        print('Both scales rendered. Project, file and CLI exports identical.',len(actual))
+    except Exception:
+        print(errors,requests)
+        page.screenshot(path=shots/'failure.png')
+        raise
+    finally:
+        browser.close()
+        server.shutdown()
+        server.server_close()
