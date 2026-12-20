@@ -79,7 +79,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
     def swift(tag):
         select('families','Swift')
         assert page.is_hidden('#stockRow')
-        assert page.inner_text('#profileLabel')=='Rear brace'
+        assert page.text_content('#profileLabel')=='Rear brace'
         assert '4,472' in page.inner_text('#stats')
         assert page.inner_text('#finish')=='Porcelain'
         capture(tag+'-swift')
@@ -109,7 +109,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.get_attribute('#eco','aria-pressed')=='false'
         select('families','Kestrel')
         assert page.is_visible('#stockRow')
-        assert page.inner_text('#profileLabel')=='Front profile'
+        assert page.text_content('#profileLabel')=='Front profile'
         return data
     try:
         page.goto(site)
