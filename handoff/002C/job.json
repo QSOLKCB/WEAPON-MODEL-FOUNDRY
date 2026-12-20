@@ -1,0 +1,8 @@
+{
+  "job": "WMF-002C",
+  "model": "Heron H8",
+  "source": "heron.json",
+  "common": ["Keel", "Grip", "Cowl"],
+  "upper": ["Fork", "Beacon"],
+  "rear": ["Sled", "Shield"]
+}

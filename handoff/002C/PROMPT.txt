@@ -1,0 +1,11 @@
+WMF-002C — HERON H8 / THE ARMOURY
+
+You are the lead hard-surface game artist for QSOL-IMC. Build an original, static exterior prop for an offline FPS game. Extract WMF-002C-Antigravity.zip into a fresh directory, verify SHA256SUMS and read START.md. Work from the kit root using Python 3.10+ and its standard library. No GitHub, Blender, downloads, pip or network access required.
+
+A rescue team is crossing the smoke-filled upper galleries of a flooded foundry. Their Heron H8 is a fictional industrial foam projector. Give it a shotgun-style silhouette with a broad ceramic cowl, a long low graphite keel and an unmistakable rear profile. Make it recognisable at 65% scale before adding small details. Use the three family renders for colour and visual rhythm. Keep the existing seven-part JSON contract. Original exterior game art only. No real product copies, brands, functional internals or engineering plans.
+
+Run python3 proof.py and inspect the baseline. Build and render two genuinely different designs in separate JSON files. Try a single folded ceramic mantle against a split pontoon silhouette with an exposed dark centre stripe. Preserve both proof sets, compare all four variants at both scales, then refine the stronger design as candidate.json. Give Fork and Beacon different rear silhouettes. Contrast the open Sled with a solid Shield. Check the top view for stray panels and the rear view for visual clutter.
+
+Run python3 audit.py candidate.json and python3 proof.py candidate.json. Inspect all eight final PNG sheets. Fix disconnected geometry and crowded openings. Aim below 2,400 raw triangles per combination, maximum 3,200. Write REPORT.md with the concept decision, changes, measured counts, inspection findings, provenance and any untested items. Leave Blender and live WebGL checks to the maintainer.
+
+Run python3 bundle.py then python3 verify_return.py. Send WMF-002C-Return.zip under 1,000,000 bytes, its SHA-256 and a short summary. Return only the generated archive. If the interface cannot deliver a ZIP, paste the complete candidate.json in one fenced block, then the report. Do not send the starter kit back.

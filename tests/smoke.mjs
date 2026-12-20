@@ -55,6 +55,18 @@ for(let i=0;i<3;i++){
   els.reset.click();next(275);
   assert.equal(els.family.textContent,'SWIFT');
   assert(els.stats.textContent.includes('4,472 triangles · 5 meshes'));
+  els.families.buttons[3].click();next(276);
+  assert.equal(els.variant.textContent,'Beacon  /  Sled');
+  assert.equal(els.profileLabel.textContent,'Rear brace');
+  assert.equal(els.stockRow.hidden,true);
+  els.optic.buttons[0].click();els.front.buttons[1].click();els.swatches.buttons[1].click();next(277);
+  assert.equal(els.variant.textContent,'Fork  /  Shield');
+  assert(els.stats.textContent.includes('4,500 triangles · 5 meshes'));
+  els.reset.click();next(278);
+  assert.equal(els.family.textContent,'HERON');
+  assert.equal(els.finish.textContent,'Porcelain');
+  assert.equal(els.variant.textContent,'Beacon  /  Sled');
+  assert(els.stats.textContent.includes('4,600 triangles · 5 meshes'));
   els.families.buttons[0].click();next(280);
   assert.equal(els.profileLabel.textContent,'Front profile');
   assert.equal(els.stockRow.hidden,false);

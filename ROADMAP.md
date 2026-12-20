@@ -2,7 +2,7 @@
 
 [Back to the workshop](README.md)
 
-The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4 and Swift S6 count as three designs.
+The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4, Swift S6 and Heron H8 count as four designs.
 
 ## Where the project stands
 
@@ -13,6 +13,7 @@ The goal is a library of **100 original FPS game props** that artists can inspec
 | WMF-002 · The Armoury | In progress | Choose from several original model families |
 | WMF-002A · Tern P4 | Implemented | Select, reset, preview and export either family |
 | WMF-002B · Swift S6 | Implemented | Compare Blade and Arch with Loop and Fin across five finishes |
+| WMF-002C · Heron H8 | Implemented | Inspect the twin cowl and export Fork or Beacon with Sled or Shield in five finishes |
 | WMF-003 · The Material Laboratory | Planned | Distinguish metal, polymer and worn surfaces under different lighting |
 | WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
 | WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
@@ -47,7 +48,7 @@ Improve the surfaces closest to the first-person camera. Start with the stock co
 
 ## WMF-002 · The Armoury
 
-The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9, Tern P4 and [Swift S6](art/swift.json) offer 16 silhouettes and 80 configurations. The [Swift S6 brief](handoff/002B/START.md) records the starting constraints. Further rifle and shotgun families remain open.
+The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9, Tern P4, [Swift S6](art/swift.json) and [Heron H8](art/heron.json) offer 20 silhouettes and 100 configurations. The [Heron H8 brief](handoff/002C/START.md) describes the rescue-foam prop. Its review added a check for fully buried decoration and a camera test for the orange cowl marker.
 
 **Acceptance test** — Switch between families, reset each to its own defaults and export one of each. Check that the previous model's parts, camera offsets and materials do not carry over.
 

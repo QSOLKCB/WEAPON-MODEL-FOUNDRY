@@ -111,6 +111,41 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.is_visible('#stockRow')
         assert page.text_content('#profileLabel')=='Front profile'
         return data
+    def heron(tag):
+        select('families','Heron')
+        assert page.is_hidden('#stockRow')
+        assert page.text_content('#profileLabel')=='Rear brace'
+        assert page.text_content('#variant')=='Beacon  /  Sled'
+        assert '4,600' in page.inner_text('#stats')
+        capture(tag+'-heron')
+        page.click('#swap')
+        for mode in ('Side','Hip','ADS'):
+            select('modes',mode)
+            capture(tag+'-heron-'+mode)
+        page.click('#eco')
+        select('front','Shield')
+        select('modes','Side')
+        assert '4,664' in page.inner_text('#stats')
+        capture(tag+'-heron-shield-65')
+        select('optic','Fork')
+        select('modes','ADS')
+        assert '4,500' in page.inner_text('#stats')
+        capture(tag+'-heron-fork-65')
+        select('front','Sled')
+        select('swatches','Lichen')
+        assert '4,436' in page.inner_text('#stats')
+        with page.expect_download() as event:
+            page.click('#save')
+        assert event.value.suggested_filename=='Heron-H8-Fork-Sled-Lichen.glb'
+        data=event.value.path().read_bytes()
+        page.click('#reset')
+        assert page.text_content('#variant')=='Beacon  /  Sled'
+        assert page.inner_text('#finish')=='Porcelain'
+        assert page.get_attribute('#eco','aria-pressed')=='false'
+        select('families','Kestrel')
+        assert page.is_visible('#stockRow')
+        assert page.inner_text('#finish')=='Dune'
+        return data
     try:
         page.goto(site)
         page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -121,6 +156,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served=export()
         served_tern=tern("served")
         served_swift=swift("served")
+        served_heron=heron("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
             page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -149,6 +185,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=swift('offline')
         assert downloaded==served_swift==(out/'expected-swift.glb').read_bytes()
         (out/'browser-swift.glb').write_bytes(downloaded)
+        downloaded=heron('offline')
+        assert downloaded==served_heron==(out/'expected-heron.glb').read_bytes()
+        (out/'browser-heron.glb').write_bytes(downloaded)
         page.set_viewport_size({'width':390,'height':844})
         capture('mobile')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
@@ -157,7 +196,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.evaluate("document.documentElement.scrollWidth<=390")
         select('families','Swift')
         capture('mobile-swift')
-        for w in (320,390,781,960,1211):
+        select('families','Heron')
+        capture('mobile-heron')
+        for w in (320,390,550,551,781,921,960,1051,1211,1231):
             page.set_viewport_size({'width':w,'height':844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors

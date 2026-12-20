@@ -103,6 +103,15 @@ function rescue(family,defaults,base,optics,profiles,counts){
         const ray=new T.Raycaster();
         ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
         assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
+        if(family==='Heron'){
+          // The submitted orange accent was entirely inside its dark housing.
+          // Look from the actual camera to the marker in the cowl channel.
+          const eye=camera('ADS',aspect).position;
+          ray.set(eye,new T.Vector3(0,.078,-.2634).sub(eye).normalize());
+          const hit=ray.intersectObjects(visible,true)[0]?.object;
+          assert.equal(hit?.parent.name,'Cowl');
+          assert.equal(hit.material.name,'signal',optic+' marker must be visible');
+        }
       }
     }
     if(optic===optics[0]&&front===profiles[0]&&swatches==='Lichen')
@@ -114,12 +123,14 @@ rescue('Tern','Tern-P4-Halo-Sweep-Porcelain.glb',['Frame','Grip','Shell'],['Low'
   {LowStub:4152,LowSweep:4632,HaloStub:4420,HaloSweep:4900});
 rescue('Swift','Swift-S6-Arch-Loop-Porcelain.glb',['Hull','Grip','Spine'],['Blade','Arch'],['Loop','Fin'],
   {BladeLoop:4428,BladeFin:4436,ArchLoop:4472,ArchFin:4480});
-const swift=app.root;
+rescue('Heron','Heron-H8-Beacon-Sled-Porcelain.glb',['Keel','Grip','Cowl'],['Fork','Beacon'],['Sled','Shield'],
+  {ForkSled:4436,ForkShield:4500,BeaconSled:4600,BeaconShield:4664});
+const heron=app.root;
 choose('Kestrel');
-assert(!app.scene.children.includes(swift));
+assert(!app.scene.children.includes(heron));
 assert.equal(filename(),'Kestrel-C9-Field-Reflex-Short-Dune.glb');
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 assert.deepEqual(pack(),kestrel);
-assert.equal(tested,80);
-console.log('80 configurations, three families, clear Tern and Swift reticles and exact Kestrel round trip');
+assert.equal(tested,100);
+console.log('100 configurations, four families, clear Tern, Swift and Heron reticles and exact Kestrel round trip');
