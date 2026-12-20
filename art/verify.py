@@ -27,13 +27,17 @@ for pair,expected_count in zip(itertools.product(('Low','Halo'),('Stub','Sweep')
 swift={'Hull','Grip','Spine'}
 for pair,expected_count in zip(itertools.product(('Blade','Arch'),('Loop','Fin')),(4428,4436,4472,4480)):
     assert verify(out/'check'/(''.join(pair)+'.glb'),pair,swift)==expected_count
+heron={'Keel','Grip','Cowl'}
+for pair,expected_count in zip(itertools.product(('Fork','Beacon'),('Sled','Shield')),(4436,4500,4600,4664)):
+    assert verify(out/'check'/(''.join(pair)+'.glb'),pair,heron)==expected_count
 if '--browser' in __import__('sys').argv:
     assert verify(out/'browser.glb', ['PDW','Irons','Sleeve']) == 19436
     colour = bpy.data.materials['Cerakote'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
     expected = [((n/255+.055)/1.055)**2.4 for n in (182,82,50)]
     assert max(abs(a-b) for a,b in zip(colour, expected)) < .00001
 
-    for family,choices,base,count in [('tern',['Low','Stub'],tern,4152),('swift',['Blade','Loop'],swift,4428)]:
+    for family,choices,base,count in [('tern',['Low','Stub'],tern,4152),('swift',['Blade','Loop'],swift,4428),
+                                       ('heron',['Fork','Sled'],heron,4436)]:
         assert verify(out/f'browser-{family}.glb',choices,base)==count
         colour=bpy.data.materials['coat'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
         expected=[((n/255+.055)/1.055)**2.4 for n in (129,132,100)]

@@ -4,11 +4,12 @@ cd "$(dirname "$0")"
 mkdir -p build/original build/proof
 runtime=${JS_RUNTIME:-bun}
 if ! command -v "$runtime" >/dev/null; then runtime=node; fi
-blend() { blender -b -t 4 --factory-startup --python-exit-code 1 -P "$1"; }
+blend() { blender -b -t 4 --factory-startup --python-exit-code 1 -P "$@"; }
 (cd handoff/001A && sha256sum -c SHA256SUMS)
 cp handoff/001A/kestrel.py build/original/
 blend art/tern.py > build/tern.log
-blender -b -t 4 --factory-startup --python-exit-code 1 -P art/tern.py -- --swift > build/swift.log
+blend art/tern.py -- --swift > build/swift.log
+blend art/tern.py -- --heron > build/heron.log
 blend build/original/kestrel.py > build/original.log
 python3 build.py --baseline
 blend art/kestrel.py > build/art.log

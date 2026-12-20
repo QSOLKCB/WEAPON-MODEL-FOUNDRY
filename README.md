@@ -1,10 +1,10 @@
 # Weapon Model Foundry
 
-**WMF-002B · The Armoury** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4 and Swift S6. The three families offer 16 silhouettes and 80 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-002C · The Armoury** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6 and Heron H8. The four families offer 20 silhouettes and 100 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
 
-![Swift S6 with Arch and Loop in Porcelain, rendered in Blender](docs/Swift.jpg)
+![Heron H8 with Beacon and Sled in Porcelain, rendered in Blender](docs/Heron.jpg)
 
 ## Open the workshop
 
@@ -14,7 +14,24 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** to save the current variant. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
 
+## Heron H8 · Rescue foam
+
+Choose **04 · Heron H8** and switch to **Side**. Compare the open Sled with the solid Shield rear brace. Orbit above the model to see the two porcelain shells and the dark channel between them. Select **ADS**, switch between Fork and Beacon and try **65% scale**. A small orange marker should remain visible below the reticle.
+
+**Reset** restores Beacon / Sled / Porcelain. The default download is `Heron-H8-Beacon-Sled-Porcelain.glb`. Every export includes Keel, Grip, Cowl, one sight and one brace. The five finishes use the same coat and edge roles as Tern and Swift.
+
+| Heron silhouette | Before bevels | Exported triangles |
+| --- | ---: | ---: |
+| Fork / Sled | 1,300 | 4,436 |
+| Fork / Shield | 1,332 | 4,500 |
+| Beacon / Sled | 1,336 | 4,600 |
+| Beacon / Shield | 1,368 | 4,664 |
+
+The [reviewed model](art/heron.json) comes from the [WMF-002C study](handoff/002C/START.md). The original return ZIP reproduced byte for byte, including its eight proof images. Its candidate SHA-256 was `48eb96bd0ce4da044d59c8644351883c2284254498936578c54f7b840e10a1c8`. One marker was completely inside the dark housing. Its X coordinate changed from −2.7 to −2.634 in the artwork. All four Blender 4.3.2 re-import counts stayed the same. The reviewed JSON SHA-256 is `0a34394314fef398e4a2a178f881e9a50f0dbad275ca6b3ab5a62d374d9aa03e`.
+
 ## Swift S6 · Flood rescue
+
+![Swift S6 with Arch and Loop in Porcelain, rendered in Blender](docs/Swift.jpg)
 
 Choose **03 · Swift S6** and **Side** to see the swept canopy. Switch the rear brace from **Loop** to **Fin** to replace the open frame with a solid porcelain panel. In **ADS**, toggle between the low **Blade** and the taller **Arch**. Try **65% scale** to check how well the three vermilion marks read at reduced resolution.
 
@@ -57,7 +74,7 @@ Choose Low or Halo and Stub or Sweep. The default Halo / Sweep / Porcelain keeps
 
 The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb`. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
 
-All three models are static exterior props. Your game supplies poses, animations and behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for Kestrel and seven each for Tern and Swift. Use the editor export for games.
+All four models are static exterior props. Your game supplies poses, animations and behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for Kestrel and seven each for Tern, Swift and Heron. Use the editor export for games.
 
 ## Rebuild and test
 
@@ -69,14 +86,14 @@ bash check.sh
 git diff --exit-code -- index.html
 ```
 
-- `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern and Swift from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and eight Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb` and `build/swift.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
-- `bun tests/test.mjs` checks 80 configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
-- To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern or `-- --swift` for Swift. The original PNG appears in `build/`.
+- `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift and Heron from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and twelve Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
+- `studio.html` and `app.js` define the UI and exporter. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb` and `build/heron.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `bun tests/test.mjs` checks 100 configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
+- To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift or `-- --heron` for Heron. The original PNG appears in `build/`.
 
 ### Browser checks
 
-With Chrome installed, run these after the build. The browser test captures the same views of both revisions at full and 65% scale, checks a mobile viewport, and compares the Kestrel Compact / Open / Sleeved / Oxide, Tern Low / Stub / Lichen and Swift Blade / Loop / Lichen downloads from a local project URL with both the offline and command-line exports.
+With Chrome installed, run these after the build. The browser test captures the same views of both revisions at full and 65% scale, checks a mobile viewport, and compares the Kestrel Compact / Open / Sleeved / Oxide, Tern Low / Stub / Lichen, Swift Blade / Loop / Lichen and Heron Fork / Sled / Lichen downloads from a local project URL with both the offline and command-line exports.
 
 ```sh
 uv run --no-project --with playwright==1.56.0 python tests/browser.py
@@ -97,10 +114,10 @@ The uploaded ZIP and text edition were matching starter materials. This reposito
 
 ## Isolated artwork
 
-[WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The [Tern P4 study](handoff/002A/START.md) and [Swift S6 study](handoff/002B/START.md) use data-only returns.
+[WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The [Tern P4 study](handoff/002A/START.md), [Swift S6 study](handoff/002B/START.md) and [Heron H8 study](handoff/002C/START.md) use data-only returns.
 
-Run `python3 tests/handoff.py` to build both ZIPs under `build/` and exercise isolated round trips. The packer includes the common proof tools from 002A, the matching brief and reference art. The handoff folders retain the initial blockouts for comparison. Active models come from the reviewed files under `art/`.
+Run `python3 tests/handoff.py` to build all three JSON handoff ZIPs under `build/` and exercise isolated round trips. The packer includes the common proof tools from 002A, the matching brief and reference art. The handoff folders retain the initial blockouts for comparison. Active models come from the reviewed files under `art/`.
 
-Inspect any returned JSON and report outside the checkout. Use trusted repository scripts for validation. For a **Tern** trial, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- /path/to/candidate.json`. For **Swift**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --swift /path/to/candidate.json`. Each trial master goes to its family folder under `build/` as `candidate.glb`. Omit the JSON path to rebuild the reviewed master.
+Inspect any returned JSON and report outside the checkout. Use trusted repository scripts for validation. For a **Tern** trial, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- /path/to/candidate.json`. For **Swift**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --swift /path/to/candidate.json`. For **Heron**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --heron /path/to/candidate.json`. Each trial master goes to its family folder under `build/` as `candidate.glb`. Omit the JSON path to rebuild the reviewed master.
 
 Original artwork and code © QSOL-IMC, Apache-2.0. The geometry workflow builds on [PhaseOne](https://github.com/QSOLKCB/PhaseOne). [Three.js r169](vendor/three.module.min.js) retains its [MIT licence](vendor/three-LICENSE.txt).

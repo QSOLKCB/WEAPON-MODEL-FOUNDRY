@@ -27,8 +27,11 @@ def exercise(code,source):
     archive=dest/f'WMF-{code}-Antigravity.zip'
     files=[tools/f for f in ('LICENSE','model.py','proof.py','bundle.py')]
     files+=[kit/f for f in ('START.md','PROMPT.txt',source)]+[root/'docs/Kestrel.jpg']
-    if code=='002B':
+    if code in ('002B','002C'):
         files+=[kit/'job.json',root/'docs/Tern.jpg']
+    if code=='002C':
+        files+=[kit/'audit.py',kit/'verify_return.py',root/'docs/Swift.jpg']
+        files.sort(key=lambda p:p.name)
     with ZipFile(archive,'w') as z:
         lines=''
         for p in files:
@@ -42,8 +45,9 @@ def exercise(code,source):
         path=Path(folder)
         with ZipFile(archive) as z:z.extractall(path)
         def run(*args,valid=True):
-            result=subprocess.run([sys.executable,'-S',*args],cwd=folder,stderr=subprocess.PIPE)
+            result=subprocess.run([sys.executable,'-S',*args],cwd=folder,capture_output=True)
             assert (result.returncode==0)==valid,result.stderr
+            return result.stdout
         run('proof.py')
         data=json.loads((path/source).read_bytes())
         candidate=path/'candidate.json'
@@ -56,10 +60,21 @@ def exercise(code,source):
             row[1]=wrong
             save()
             run('proof.py','candidate.json',valid=False)
-        row[1]='signal'
-        save()
+        views=['side','rear']
+        if code!='002A':
+            views.append('end')
+        if code=='002C':
+            views.append('top')
+            candidate.write_bytes((root/'art'/source).read_bytes())
+            (path/'REPORT.md').write_text('Round-trip test of the reviewed Heron artwork.')
+            summary=run('audit.py')
+            assert summary.count(b'detached [] | window contacts [] | missing colours [] | buried inside []')==4
+        else:
+            row[1]='signal'
+            save()
         run('bundle.py')
-        views=['side','rear','end'] if code=='002B' else ['side','rear']
+        if code=='002C':
+            run('verify_return.py')
         images={f'proof/{v}-{n}.png' for v in views for n in [100,65]}
         returned=path/f'WMF-{code}-Return.zip'
         assert verified(returned)==images|{'candidate.json','REPORT.md','SHA256SUMS'}
@@ -70,3 +85,4 @@ def exercise(code,source):
 
 exercise('002A','tern.json')
 exercise('002B','swift.json')
+exercise('002C','heron.json')

@@ -27,6 +27,14 @@ const catalogue={
     defaults:{optic:'Arch',front:'Loop',swatches:'Porcelain'},
     hip:[[-.116,.176,.401],[-.044,.126,-.25]],ads:{Arch:.120,Blade:.101},eye:.402,
     pivot:-.023,fit:.56
+  },
+  Heron:{
+    series:'H8',category:'04 / Rescue foam',profile:'Rear brace',base:['Keel','Grip','Cowl'],
+    choices:{optic:{Fork:'Fork',Beacon:'Beacon'},front:{Sled:'Sled',Shield:'Shield'}},
+    finishes:{Porcelain:['#e3dfcc','#84959b'],...shared},roles:['coat','edge'],
+    defaults:{optic:'Beacon',front:'Sled',swatches:'Porcelain'},
+    hip:[[-.124,.181,.424],[-.046,.126,-.27]],ads:{Beacon:.114,Fork:.099},eye:.415,
+    pivot:-.023,fit:.56
   }
 };
 const state={},scene=new T.Scene();
@@ -42,7 +50,7 @@ function pigment(m){
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002B · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002C · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];
