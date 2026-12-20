@@ -39,6 +39,9 @@ for pair,expected_count in zip(itertools.product(('Reed','Lantern'),('Bail','Flo
 kingfisher={'Chassis','Grip','Fork'}
 for pair,expected_count in zip(itertools.product(('Skim','Vault'),('Stirrup','Pod')),(3512,3400,3728,3616)):
     assert verify(out/'check'/(''.join(pair)+'.glb'),pair,kingfisher)==expected_count
+ibis={'Shell','Grip','Vanes'}
+for pair,expected_count in zip(itertools.product(('Sill','Canopy'),('Kite','Keel')),(3016,2940,3272,3196)):
+    assert verify(out/'check'/(''.join(pair)+'.glb'),pair,ibis)==expected_count
 if '--browser' in __import__('sys').argv:
     assert verify(out/'browser.glb', ['PDW','Irons','Sleeve']) == 19436
     colour = bpy.data.materials['Cerakote'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
@@ -48,7 +51,8 @@ if '--browser' in __import__('sys').argv:
     for family,choices,base,count in [('tern',['Low','Stub'],tern,4152),('swift',['Blade','Loop'],swift,4428),
                                        ('heron',['Fork','Sled'],heron,4436),('osprey',['Notch','Arc'],osprey,3092),
                                        ('puffin',['Reed','Bail'],puffin,3668),
-                                       ('kingfisher',['Skim','Stirrup'],kingfisher,3512)]:
+                                       ('kingfisher',['Skim','Stirrup'],kingfisher,3512),
+                                       ('ibis',['Sill','Kite'],ibis,3016)]:
         assert verify(out/f'browser-{family}.glb',choices,base)==count
         colour=bpy.data.materials['coat'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
         expected=[((n/255+.055)/1.055)**2.4 for n in (129,132,100)]

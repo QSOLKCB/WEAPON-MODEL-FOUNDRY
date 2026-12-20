@@ -37,16 +37,16 @@ nav button{border:1px solid transparent;background:transparent}nav button[aria-p
 #families button[aria-pressed=true]{color:#ffd3bf;border-color:#93482e;background:#38271f}
 #families button:hover{color:#fff}
 #stockRow[hidden]{display:none}
-@media(max-width:1710px){header .mono{display:none}}
-@media(min-width:1221px) and (max-width:1440px){.brand{font-size:12px;letter-spacing:.5px}#families button{padding:10px 6px}}
-@media(max-width:1220px){header .mono{display:none}header{height:auto;flex-wrap:wrap;gap:8px;padding:12px 4vw}#families{order:3;width:100%}#families button{flex:1;padding:8px 6px}}
-@media(max-width:968px){#families{display:grid;grid-template-columns:repeat(3,1fr)}#families button{padding:9px 2px;font-size:12px}}
-@media(max-width:480px){#families{grid-template-columns:repeat(2,1fr)}#families button:last-child{grid-column:1/-1}}
+@media(max-width:1820px){header .mono{display:none}}
+@media(min-width:1321px) and (max-width:1570px){.brand{font-size:12px;letter-spacing:.5px}#families button{padding:10px 6px}}
+@media(max-width:1320px){header .mono{display:none}header{height:auto;flex-wrap:wrap;gap:8px;padding:12px 4vw}#families{order:3;width:100%}#families button{flex:1;padding:8px 6px}}
+@media(max-width:1060px){#families{display:grid;grid-template-columns:repeat(4,1fr)}#families button{padding:9px 2px;font-size:12px}}
+@media(max-width:615px){#families{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
-<button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–002F</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+<button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–002G</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <main><section><canvas id="stage" aria-label="Interactive game model"></canvas><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
@@ -65,6 +65,7 @@ import * as T from 'THREEMODULE';
 const models={
   Kestrel:Uint8Array.from(atob('MODELBASE'),c=>c.charCodeAt(0)),
   Swift:Uint8Array.from(atob('SWIFTBASE'),c=>c.charCodeAt(0)),
+  Ibis:Uint8Array.from(atob('IBISBASE'),c=>c.charCodeAt(0)),
   Kingfisher:Uint8Array.from(atob('KINGFISHERBASE'),c=>c.charCodeAt(0)),
   Puffin:Uint8Array.from(atob('PUFFINBASE'),c=>c.charCodeAt(0)),
   Osprey:Uint8Array.from(atob('OSPREYBASE'),c=>c.charCodeAt(0)),

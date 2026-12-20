@@ -1,20 +1,37 @@
 # Weapon Model Foundry
 
-**WMF-002F · The Armoury** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6 and Kingfisher K7. The seven families offer 32 silhouettes and 160 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-002G · The Armoury** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7 and Ibis I8. The eight families offer 36 silhouettes and 180 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
 
-![Kingfisher K7 with Vault and Stirrup in Porcelain, rendered in Blender](docs/Kingfisher.jpg)
+![Ibis I8 with Canopy and Kite in Porcelain, rendered in Blender](docs/Ibis.jpg)
 
 ## Open the workshop
 
-Download the repository and open **index.html** in a browser with WebGL 2. Alternatively open the [file on GitHub](index.html), use **Download raw file** and open the download. The HTML embeds Three.js and all seven models. There are no runtime downloads, accounts or servers. The root also supports GitHub Pages from main at the repository root.
+Download the repository and open **index.html** in a browser with WebGL 2. Alternatively open the [file on GitHub](index.html), use **Download raw file** and open the download. The HTML embeds Three.js and all eight models. There are no runtime downloads, accounts or servers. The root also supports GitHub Pages from main at the repository root.
 
-1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6** or **Kingfisher K7** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
+1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7** or **Ibis I8** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** to save the current variant. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
 
+## Ibis I8 · The Wind Harp
+
+Choose **08 · Ibis I8** to inspect the cableway rescue crew’s wind reader. In **Side**, look for three vermilion tips separated by two open slots. Swap the triangular **Kite** for the solid **Keel**. In **ADS**, switch between the low shoulders of **Sill** and the framed window of **Canopy**. The white index sits just below the centre in both views.
+
+**Reset** restores Canopy / Kite / Porcelain. The default export is `Ibis-I8-Canopy-Kite-Porcelain.glb`. Each export includes Shell, Grip, Vanes, one upper and one rear brace.
+
+| Ibis silhouette | Before bevels | Exported triangles |
+| --- | ---: | ---: |
+| Sill / Kite | 872 | 3,016 |
+| Sill / Keel | 860 | 2,940 |
+| Canopy / Kite | 936 | 3,272 |
+| Canopy / Keel | 924 | 3,196 |
+
+The [reviewed JSON](art/ibis.json) matches the [WMF-002G](handoff/002G/START.md) return byte for byte. Its SHA-256 is `6086d83eeb659a7c6fb46a4f35563a05430198b444b4db82a4c4af9954e2158f`. All twelve proofs reproduced exactly. The thumbnail test counts three separate caps at 120 and 240 pixels in each pairing. Three.js checks both sides of the bevelled model for the caps, slots and rear opening. It also checks the white index and both first-person centres.
+
 ## Kingfisher K7 · The Echo Fork
+
+![Kingfisher K7 with Vault and Stirrup in Porcelain, rendered in Blender](docs/Kingfisher.jpg)
 
 Select **07 · Kingfisher K7** for the flooded station rescue crew’s echo scanner. In **Side**, look between the two vermilion tips. The background should show through the open fork. Switch from **Stirrup** to **Pod** to close the cutout at the rear. In **ADS**, compare the open shoulders of **Skim** with the high window of **Vault**. Both leave the centre clear with a white index just below it.
 
@@ -125,7 +142,7 @@ Choose Low or Halo and Stub or Sweep. The default Halo / Sweep / Porcelain keeps
 
 The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb`. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
 
-All seven models are static exterior props. Your game supplies poses, animations and behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for Kestrel and seven each for Tern, Swift, Heron, Osprey, Puffin and Kingfisher. Use the editor export for games.
+All eight models are static exterior props. Your game supplies poses, animations and behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for Kestrel and seven each for Tern, Swift, Heron, Osprey, Puffin, Kingfisher and Ibis. Use the editor export for games.
 
 ## Rebuild and test
 
@@ -137,14 +154,14 @@ bash check.sh
 git diff --exit-code -- index.html
 ```
 
-- `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin and Kingfisher from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and twenty-four Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb` and `build/kingfisher.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
-- `bun tests/test.mjs` checks 160 configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
-- To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin or `-- --kingfisher` for Kingfisher. The original PNG appears in `build/`.
+- `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin, Kingfisher and Ibis from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and twenty-eight Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
+- `studio.html` and `app.js` define the UI and exporter. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb` and `build/ibis.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `bun tests/test.mjs` checks 180 configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
+- To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher or `-- --ibis` for Ibis. The original PNG appears in `build/`.
 
 ### Browser checks
 
-With Chrome installed, run these after the build. The browser test captures the same views of both revisions at full and 65% scale, checks a mobile viewport, and compares the Kestrel Compact / Open / Sleeved / Oxide, Tern Low / Stub / Lichen, Swift Blade / Loop / Lichen, Heron Fork / Sled / Lichen, Osprey Notch / Arc / Lichen, Puffin Reed / Bail / Lichen and Kingfisher Skim / Stirrup / Lichen downloads from a local project URL with both the offline and command-line exports.
+With Chrome installed, run these after the build. The browser test captures the same views of both revisions at full and 65% scale, checks a mobile viewport, and compares the Kestrel Compact / Open / Sleeved / Oxide, Tern Low / Stub / Lichen, Swift Blade / Loop / Lichen, Heron Fork / Sled / Lichen, Osprey Notch / Arc / Lichen, Puffin Reed / Bail / Lichen, Kingfisher Skim / Stirrup / Lichen and Ibis Sill / Kite / Lichen downloads from a local project URL with both the offline and command-line exports.
 
 ```sh
 uv run --no-project --with playwright==1.56.0 python tests/browser.py
@@ -165,10 +182,10 @@ The uploaded ZIP and text edition were matching starter materials. This reposito
 
 ## Isolated artwork
 
-[WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The [Tern P4 study](handoff/002A/START.md), [Swift S6 study](handoff/002B/START.md), [Heron H8 study](handoff/002C/START.md), [Osprey R7 study](handoff/002D/START.md), [Puffin P6 study](handoff/002E/START.md) and [Kingfisher K7 study](handoff/002F/START.md) use data-only returns.
+[WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The [Tern P4 study](handoff/002A/START.md), [Swift S6 study](handoff/002B/START.md), [Heron H8 study](handoff/002C/START.md), [Osprey R7 study](handoff/002D/START.md), [Puffin P6 study](handoff/002E/START.md), [Kingfisher K7 study](handoff/002F/START.md) and [Ibis I8 study](handoff/002G/START.md) use data-only returns.
 
-Run `python3 tests/handoff.py` to build all six JSON handoff ZIPs under `build/` and exercise isolated round trips. The packer combines shared tools with the matching brief and reference art. Puffin adds its own perspective proof and clearance checks. Kingfisher adds a Hip view, fork clearance check and twenty-variant finish sheet. Its kit uses reduced copies of the six earlier renders in `handoff/references/`. The handoff folders retain the initial blockouts for comparison. Active models come from the reviewed files under `art/`.
+Run `python3 tests/handoff.py` to build all seven JSON handoff ZIPs under `build/` and exercise isolated round trips. The packer combines shared tools with the matching brief and reference art. Puffin adds its own perspective proof and clearance checks. Kingfisher adds a Hip view, fork clearance check and twenty-variant finish sheet. Ibis adds the two slot checks and inventory thumbnails. Both kits use reduced copies of earlier renders in `handoff/references/`. The handoff folders retain the initial blockouts for comparison. Active models come from the reviewed files under `art/`.
 
-Inspect any returned JSON and report outside the checkout. Use trusted repository scripts for validation. For a **Tern** trial, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- /path/to/candidate.json`. For **Swift**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --swift /path/to/candidate.json`. For **Heron**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --heron /path/to/candidate.json`. For **Osprey**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --osprey /path/to/candidate.json`. For **Puffin**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --puffin /path/to/candidate.json`. For **Kingfisher**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --kingfisher /path/to/candidate.json`. Each trial master goes to its family folder under `build/` as `candidate.glb`. Omit the JSON path to rebuild the reviewed master.
+Inspect any returned JSON and report outside the checkout. Use trusted repository scripts for validation. For a **Tern** trial, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- /path/to/candidate.json`. For **Swift**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --swift /path/to/candidate.json`. For **Heron**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --heron /path/to/candidate.json`. For **Osprey**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --osprey /path/to/candidate.json`. For **Puffin**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --puffin /path/to/candidate.json`. For **Kingfisher**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --kingfisher /path/to/candidate.json`. For **Ibis**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --ibis /path/to/candidate.json`. Each trial master goes to its family folder under `build/` as `candidate.glb`. Omit the JSON path to rebuild the reviewed master.
 
 Original artwork and code © QSOL-IMC, Apache-2.0. The geometry workflow builds on [PhaseOne](https://github.com/QSOLKCB/PhaseOne). [Three.js r169](vendor/three.module.min.js) retains its [MIT licence](vendor/three-LICENSE.txt).
