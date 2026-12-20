@@ -3,7 +3,11 @@ from pathlib import Path
 from math import cos,sin,ceil,floor,dist
 from struct import pack
 import argparse,zlib
-from model import read,common,variants,colours
+from model import read,common,variants,colours,job
+
+views=[('side',0,0),('rear',.82,.31)]
+if job['job']=='WMF-002B':
+    views.append(('end',1.5707963267948966,0))
 
 def png(path,w,h,buf):
     def chunk(k,b):
@@ -64,7 +68,7 @@ def proof(source,out):
     out.mkdir(exist_ok=True)
     for scale in (100,65):
         w,h=720*scale//100,520*scale//100
-        for name,ang,pitch in [('side',0,0),('rear',.82,.31)]:
+        for name,ang,pitch in views:
             buf=bytearray(w*h*12)
             for index,pair in enumerate(variants):
                 solids=[s for p in common+pair for s in models[p]]
@@ -78,6 +82,6 @@ def proof(source,out):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('file',nargs='?',default='tern.json')
+    parser.add_argument('file',nargs='?',default=job['source'])
     args=parser.parse_args()
-    proof(args.file,Path('proof' if args.file!='tern.json' else 'baseline'))
+    proof(args.file,Path('proof' if args.file!=job['source'] else 'baseline'))

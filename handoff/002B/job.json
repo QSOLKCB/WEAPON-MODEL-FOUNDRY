@@ -1,0 +1,8 @@
+{
+  "job": "WMF-002B",
+  "model": "Swift S6",
+  "source": "swift.json",
+  "common": ["Hull", "Grip", "Spine"],
+  "upper": ["Blade", "Arch"],
+  "rear": ["Loop", "Fin"]
+}

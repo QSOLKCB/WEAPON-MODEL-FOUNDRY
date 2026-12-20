@@ -1,4 +1,4 @@
-"""Build an isolated Tern P4 art sample from reviewed JSON with Blender 4.3.2."""
+"""Build the Tern P4 workshop master and variant proofs from reviewed JSON with Blender 4.3.2."""
 from pathlib import Path
 import sys
 import bpy
@@ -7,17 +7,17 @@ import bmesh
 root=Path(__file__).resolve().parents[1]
 kit=root/'handoff/002A'
 sys.path.insert(0,str(kit))
-from model import read,common,variants,colours
+from model import read,common,variants,colours,names
 
 if not bpy.app.background:
     raise RuntimeError('Run in a new background Blender process')
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 if len(args)>1:
     raise SystemExit('Pass one path to a JSON art file')
-meshes=read(args[0] if args else kit/'tern.json')
+meshes=read(args[0] if args else root/'art/tern.json')
 out=root/'build/tern'
 out.mkdir(parents=True,exist_ok=True)
-for pair in variants:
+for pair in [*variants, names[len(common):]]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     palette={}
     for role,value in colours.items():
@@ -57,12 +57,16 @@ for pair in variants:
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
         bm.to_mesh(mesh)
         bm.free()
-    path=out/('Tern-P4-'+'-'.join(pair)+'.glb')
+    if len(pair)>2:
+        # Scratch submissions must never overwrite the reviewed workshop master.
+        path=out/'candidate.glb' if args else root/'build/tern.glb'
+    else:
+        path=out/('Tern-P4-'+'-'.join(pair)+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_apply=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path))
     objs=list(bpy.context.scene.objects)
-    assert len(objs)==5 and {o.name for o in objs}==set(common+pair)
+    assert len(objs)==len(common+pair) and {o.name for o in objs}==set(common+pair)
     tris=[p for o in objs for p in o.data.polygons]
     assert tris and all(len(p.vertices)==3 and p.area>=1e-14 for p in tris)
     print('Tern audit',path.name,len(tris),'triangles')

@@ -47,6 +47,35 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
             page.click('#save')
         assert event.value.suggested_filename=='Kestrel-C9-PDW-Irons-Sleeve-Oxide.glb'
         return event.value.path().read_bytes()
+    def tern(tag):
+        select('families','Tern')
+        assert page.is_hidden('#stockRow')
+        assert page.inner_text('#finish')=='Porcelain'
+        assert '4,900' in page.inner_text('#stats')
+        capture(tag+'-tern')
+        page.click('#swap')
+        for mode in ('Side','Hip','ADS'):
+            select('modes',mode)
+            capture(tag+'-tern-'+mode)
+        page.click('#eco')
+        select('optic','Low')
+        select('front','Stub')
+        select('swatches','Lichen')
+        capture(tag+'-tern-low-65')
+        select('modes','Side')
+        capture(tag+'-tern-side-65')
+        with page.expect_download() as event:
+            page.click('#save')
+        assert event.value.suggested_filename=='Tern-P4-Low-Stub-Lichen.glb'
+        data=event.value.path().read_bytes()
+        page.click('#reset')
+        assert page.inner_text('#finish')=='Porcelain'
+        assert '4,900' in page.inner_text('#stats')
+        select('families','Kestrel')
+        assert page.is_visible('#stockRow')
+        assert page.inner_text('#finish')=='Dune'
+        assert '21,624' in page.inner_text('#stats')
+        return data
     try:
         page.goto(site)
         page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -55,6 +84,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
           return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}"""))
         page.context.set_offline(True)
         served=export()
+        served_tern=tern("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
             page.wait_for_function("document.querySelector('#status').textContent.includes('WebGL 2  /')")
@@ -77,8 +107,14 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         actual=export()
         assert actual==served==(out/'expected.glb').read_bytes()
         (out/'browser.glb').write_bytes(actual)
+        downloaded=tern('offline')
+        assert downloaded==served_tern==(out/'expected-tern.glb').read_bytes()
+        (out/'browser-tern.glb').write_bytes(downloaded)
         page.set_viewport_size({'width':390,'height':844})
         capture('mobile')
+        assert page.evaluate("document.documentElement.scrollWidth<=390")
+        select('families','Tern')
+        capture('mobile-tern')
         assert page.evaluate("document.documentElement.scrollWidth<=390")
         assert not errors,errors
         assert requests==[site],requests
