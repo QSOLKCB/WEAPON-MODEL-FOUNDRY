@@ -151,6 +151,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
     def heron(tag):
         return inspect_family(tag,'Heron','Beacon','Fork','Sled','Shield',
                               ('4,600','4,664','4,500','4,436'),'Heron-H8-Fork-Sled-Lichen.glb')
+    def ibis(tag):
+        return inspect_family(tag,'Ibis','Canopy','Sill','Kite','Keel',
+                              ('3,272','3,196','2,940','3,016'),'Ibis-I8-Sill-Kite-Lichen.glb')
     def kingfisher(tag):
         return inspect_family(tag,'Kingfisher','Vault','Skim','Stirrup','Pod',
                               ('3,728','3,616','3,400','3,512'),'Kingfisher-K7-Skim-Stirrup-Lichen.glb')
@@ -173,6 +176,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         served_heron=heron("served")
         served_osprey=osprey("served")
         served_puffin=puffin("served")
+        served_ibis=ibis("served")
         served_kingfisher=kingfisher("served")
         for name,path in [('before',out/'baseline.html'),('after',root/'index.html')]:
             page.goto(path.as_uri())
@@ -211,6 +215,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         downloaded=puffin('offline')
         assert downloaded==served_puffin==(out/'expected-puffin.glb').read_bytes()
         (out/'browser-puffin.glb').write_bytes(downloaded)
+        downloaded=ibis('offline')
+        assert downloaded==served_ibis==(out/'expected-ibis.glb').read_bytes()
+        (out/'browser-ibis.glb').write_bytes(downloaded)
         downloaded=kingfisher('offline')
         assert downloaded==served_kingfisher==(out/'expected-kingfisher.glb').read_bytes()
         (out/'browser-kingfisher.glb').write_bytes(downloaded)
@@ -230,7 +237,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         capture('mobile-puffin')
         select('families','Kingfisher')
         capture('mobile-kingfisher')
-        for w in (320,390,480,481,550,650,780,781,968,969,1100,1220,1221,1440,1441,1710,1711):
+        select('families','Ibis')
+        capture('mobile-ibis')
+        for w in (320,390,480,481,550,615,616,780,781,1060,1061,1280,1320,1321,1570,1571,1820,1821):
             page.set_viewport_size({'width':w,'height':844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
         assert not errors,errors

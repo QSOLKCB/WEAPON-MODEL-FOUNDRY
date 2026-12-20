@@ -25,22 +25,25 @@ def verified(path):
 def exercise(code,source):
     kit=root/'handoff'/code
     archive=dest/f'WMF-{code}-Antigravity.zip'
-    perspective=code in ('002E','002F')
-    references=root/'handoff/references' if code=='002F' else root/'docs'
+    hip=code in ('002F','002G')
+    perspective=code=='002E' or hip
+    references=root/'handoff/references' if hip else root/'docs'
     proof_tools=kit if perspective else tools
     files=[tools/'LICENSE',tools/'model.py',proof_tools/'proof.py',tools/'bundle.py']
     files+=[kit/f for f in ('START.md','PROMPT.txt',source)]+[references/'Kestrel.jpg']
-    if code in ('002B','002C','002D','002E','002F'):
+    if code!='002A':
         files+=[kit/'job.json',references/'Tern.jpg']
-    if code in ('002C','002D','002E','002F'):
+    if code not in ('002A','002B'):
         checks=root/'handoff/002C'
         files+=[(kit if perspective else checks)/'audit.py',checks/'verify_return.py',references/'Swift.jpg']
-        if code in ('002D','002E','002F'):
+        if code=='002D' or perspective:
             files+=[root/'handoff/002D/compare.py',references/'Heron.jpg']
         if perspective:
             files.append(references/'Osprey.jpg')
-        if code=='002F':
-            files+=[references/'Puffin.jpg',kit/'finishes.py']
+        if hip:
+            files+=[references/'Puffin.jpg',root/'handoff/002F/finishes.py']
+        if code=='002G':
+            files+=[references/'Kingfisher.jpg',kit/'thumbnail.py']
         files.sort(key=lambda p:p.name)
     with ZipFile(archive,'w') as z:
         lines=''
@@ -76,21 +79,30 @@ def exercise(code,source):
         views=['side','rear']
         if code!='002A':
             views.append('end')
-        if code in ('002C','002D','002E','002F'):
+        if code not in ('002A','002B'):
             views.append('top')
             if perspective:
                 views.append('eye')
-            if code=='002F':
+            if hip:
                 views.append('hip')
             candidate.write_bytes((root/'art'/source).read_bytes())
             (path/'REPORT.md').write_text('Round-trip test of the reviewed artwork.')
-            if code in ('002D','002E','002F'):
+            if code=='002D' or perspective:
                 run('compare.py','candidate.json')
                 for view in ('profile','quarter'):
                     assert (path/f'compare-{view}.png').read_bytes().startswith(b'\x89PNG')
             summary=run('audit.py')
-            if code=='002F':
-                assert summary.count(b'fork gap contacts []')==4
+            if hip:
+                if code=='002G':
+                    for slot in (1,2):
+                        assert summary.count(f'slot {slot} contacts []'.encode())==4
+                    icons=run('thumbnail.py','candidate.json').splitlines()
+                    for width in (120,240):
+                        assert sum(line.startswith(f'{width} '.encode()) and
+                                   b'visible signal patches 3 pixel areas' in line for line in icons)==4
+                        assert (path/f'thumbnail-{width}.png').read_bytes().startswith(b'\x89PNG')
+                else:
+                    assert summary.count(b'fork gap contacts []')==4
                 run('finishes.py','candidate.json')
                 assert (path/'finishes.png').read_bytes().startswith(b'\x89PNG')
             assert summary.count(b'detached [] | window contacts [] | missing colours [] | buried inside []')==4
@@ -101,9 +113,9 @@ def exercise(code,source):
         if perspective:
             eyes=[line for line in proof.splitlines() if b'eye centre' in line]
             assert len(eyes)==8 and all(b'eye centre clear' in line and int(line.split()[-1])>0 for line in eyes)
-        if code in ('002C','002D','002E','002F'):
+        if code not in ('002A','002B'):
             run('verify_return.py')
-        if code=='002F':
+        if hip:
             hips=[line for line in proof.splitlines() if b'hip centre' in line]
             assert len(hips)==8 and all(b'hip centre clear' in line and int(line.split()[-1])>0 for line in hips)
         images={f'proof/{v}-{n}.png' for v in views for n in [100,65]}
@@ -120,3 +132,4 @@ exercise('002C','heron.json')
 exercise('002D','osprey.json')
 exercise('002E','puffin.json')
 exercise('002F','kingfisher.json')
+exercise('002G','ibis.json')

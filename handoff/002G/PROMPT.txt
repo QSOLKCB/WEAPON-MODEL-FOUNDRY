@@ -1,0 +1,11 @@
+WMF-002G — IBIS I8 / THE WIND HARP
+
+You are the lead hard-surface game artist for QSOL-IMC. Extract WMF-002G-Antigravity.zip in a clean directory, verify SHA256SUMS and read START.md. Work offline with Python 3.10+ and the standard library. No downloads, GitHub or Blender required. Keep supplied files unchanged.
+
+Design the eighth original Armoury prop. The Ibis I8 is a fictional handheld wind reader for a rescue crew crossing a broken cableway above a cloud-filled gorge. Give it a distinctive rising rhythm of three swept ceramic vanes with three isolated vermilion caps. Leave daylight in both slots. I want to recognise this silhouette in a 120-pixel inventory icon and see a carefully designed rear profile in first person. Keep the body quiet enough that the three accents lead the eye. Use original exterior game art only. No real products, trademarks, working internals or construction plans.
+
+Inspect all seven reference renders, then run python3 proof.py and python3 thumbnail.py. Compare a long, wind-swept silhouette against a compact terraced one. Make study-a.json and study-b.json, run python3 compare.py study-a.json study-b.json and inspect the sheets. Refine the stronger study into candidate.json. Rework the starter throughout. Keep all seven part names. Make Sill and Canopy visibly distinct, and contrast the open Kite with the solid Keel. Aim below 2,400 raw triangles per pairing.
+
+Run the audit, proofs, finish sheet, thumbnail check and final comparison described in START.md. Inspect the PNGs, including Hip and Eye at 65%. Refine until both centres are clear, the white index reads below the Eye mark, both slots remain open and three caps survive at both thumbnail sizes. Report measured findings and any limitations in REPORT.md.
+
+Recheck the supplied SHA256SUMS, then run python3 bundle.py and python3 verify_return.py. Deliver only WMF-002G-Return.zip below 1,000,000 bytes. State its byte count and SHA-256. If you cannot attach a ZIP, paste candidate.json and REPORT.md in full.

@@ -1,0 +1,8 @@
+{
+  "job": "WMF-002G",
+  "model": "Ibis I8",
+  "source": "ibis.json",
+  "common": ["Shell", "Grip", "Vanes"],
+  "upper": ["Sill", "Canopy"],
+  "rear": ["Kite", "Keel"]
+}

@@ -103,6 +103,27 @@ function rescue(family,defaults,base,optics,profiles,counts){
         const ray=new T.Raycaster();
         ray.setFromCamera(new T.Vector2(),camera('ADS',aspect));
         assert.equal(ray.intersectObjects(visible,true).length,0,optic+' sight picture');
+        if(family==='Ibis'){
+          ray.setFromCamera(new T.Vector2(),camera('Hip',aspect));
+          assert.equal(ray.intersectObjects(visible,true).length,0,'Hip centre');
+          const eye=camera('ADS',aspect).position;
+          ray.set(eye,new T.Vector3(0,.0835,-.113).sub(eye).normalize());
+          const index=ray.intersectObjects(visible,true)[0]?.object;
+          assert.equal(index?.parent.name,'Vanes');
+          assert.equal(index.material.name,'white',optic+' index');
+          // Probe both sides of each staggered cap and the two open channels after bevels.
+          for(const sign of [-1,1]){
+            const side=(y,z)=>{
+              ray.set(new T.Vector3(sign,y,z),new T.Vector3(-sign,0,0));
+              return ray.intersectObjects(visible,true)[0]?.object;
+            };
+            for(const [y,z] of [[.034,-.283],[.051,-.216],[.068,-.154]])
+              assert.equal(side(y,z)?.material.name,'signal','Ibis cap');
+            for(const y of [-.009,0,.008])for(const z of [-.259,-.254,-.25,-.205,-.2,-.195])
+              assert.equal(side(y,z),undefined,'Open vane slots');
+            assert.equal(side(0,.11)?.parent.name,front==='Kite'?undefined:'Keel');
+          }
+        }
         if(family==='Kingfisher'){
           ray.setFromCamera(new T.Vector2(),camera('Hip',aspect));
           assert.equal(ray.intersectObjects(visible,true).length,0,'Hip centre');
@@ -181,12 +202,14 @@ rescue('Puffin','Puffin-P6-Lantern-Bail-Porcelain.glb',['Body','Grip','Lamp'],['
   {ReedBail:3668,ReedFloat:3548,LanternBail:3884,LanternFloat:3764});
 rescue('Kingfisher','Kingfisher-K7-Vault-Stirrup-Porcelain.glb',['Chassis','Grip','Fork'],['Skim','Vault'],['Stirrup','Pod'],
   {SkimStirrup:3512,SkimPod:3400,VaultStirrup:3728,VaultPod:3616});
-const kingfisher=app.root;
+rescue('Ibis','Ibis-I8-Canopy-Kite-Porcelain.glb',['Shell','Grip','Vanes'],['Sill','Canopy'],['Kite','Keel'],
+  {SillKite:3016,SillKeel:2940,CanopyKite:3272,CanopyKeel:3196});
+const ibis=app.root;
 choose('Kestrel');
-assert(!app.scene.children.includes(kingfisher));
+assert(!app.scene.children.includes(ibis));
 assert.equal(filename(),'Kestrel-C9-Field-Reflex-Short-Dune.glb');
 Object.assign(state,{stock:'PDW',optic:'Irons',front:'Sleeve',swatches:'Oxide'});
 setModel();
 assert.deepEqual(pack(),kestrel);
-assert.equal(tested,160);
-console.log('160 configurations, seven families, clear Tern, Swift, Heron, Osprey, Puffin and Kingfisher reticles and exact Kestrel round trip');
+assert.equal(tested,180);
+console.log('180 configurations, eight families, clear Tern, Swift, Heron, Osprey, Puffin, Kingfisher and Ibis reticles and exact Kestrel round trip');
