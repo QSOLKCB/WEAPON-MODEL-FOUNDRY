@@ -2,7 +2,7 @@
 
 [Back to the workshop](README.md)
 
-The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4, Swift S6, Heron H8 and Osprey R7 count as five designs.
+The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7 and Puffin P6 count as six designs.
 
 ## Where the project stands
 
@@ -15,6 +15,7 @@ The goal is a library of **100 original FPS game props** that artists can inspec
 | WMF-002B · Swift S6 | Implemented | Compare Blade and Arch with Loop and Fin across five finishes |
 | WMF-002C · Heron H8 | Implemented | Inspect the twin cowl and export Fork or Beacon with Sled or Shield in five finishes |
 | WMF-002D · Osprey R7 | Implemented | Compare Notch and Crown, swap Arc for Mantle and export in five finishes |
+| WMF-002E · Puffin P6 | Implemented | Compare Reed and Lantern, swap Bail for Float and inspect the lamp ring in five finishes |
 | WMF-003 · The Material Laboratory | Planned | Distinguish metal, polymer and worn surfaces under different lighting |
 | WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
 | WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
@@ -49,7 +50,7 @@ Improve the surfaces closest to the first-person camera. Start with the stock co
 
 ## WMF-002 · The Armoury
 
-The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9, Tern P4, [Swift S6](art/swift.json), [Heron H8](art/heron.json) and [Osprey R7](art/osprey.json) offer 24 silhouettes and 120 configurations. The [Heron H8 brief](handoff/002C/START.md) describes the rescue-foam prop. Its review added a check for fully buried decoration and a camera test for the orange cowl marker. The [Osprey R7 brief](handoff/002D/START.md) adds a silhouette comparison tool. Camera tests check both sight frames and the open bridge.
+The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9, Tern P4, [Swift S6](art/swift.json), [Heron H8](art/heron.json), [Osprey R7](art/osprey.json) and [Puffin P6](art/puffin.json) offer 28 silhouettes and 140 configurations. The [Heron H8 brief](handoff/002C/START.md) describes the rescue-foam prop. Its review added a check for fully buried decoration and a camera test for the orange cowl marker. The [Osprey R7 brief](handoff/002D/START.md) adds a silhouette comparison tool. Camera tests check both sight frames and the open bridge. The [Puffin P6 brief](handoff/002E/START.md) adds perspective proofs at both preview scales. The editor checks the white index, vermilion ring and crescent opening against the exported geometry.
 
 **Acceptance test** — Switch between families, reset each to its own defaults and export one of each. Check that the previous model's parts, camera offsets and materials do not carry over.
 
