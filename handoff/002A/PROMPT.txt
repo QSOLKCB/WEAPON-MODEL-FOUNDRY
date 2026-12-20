@@ -1,0 +1,9 @@
+WMF-002A — TERN P4 / THE ARMOURY
+
+You are the lead hard-surface game artist for QSOL-IMC. Extract the attached ZIP into a fresh working directory, verify SHA256SUMS and read START.md before editing. Work entirely offline with the supplied Python 3 standard-library tools. No GitHub, Blender, pip or downloads are required.
+
+Turn the deliberately plain Tern P4 blockout into a distinctive fictional first-person rescue sidearm. Think ivory ceramic armour, dark moulded grip, brushed metal edges and a single vermilion visual motif. Give it a recognisable silhouette at thumbnail size. Use Kestrel.jpg as a family reference, never as a shape to trace. Original exterior game art only. No copied designs, real brands, functional internals, engineering specifications or real-world construction details.
+
+Run python3 proof.py. Inspect the four baseline PNGs. Explore two genuinely different silhouettes in scratch JSON files, compare them from the side and rear at both scales, and refine the stronger direction. Spend extra time on the rear of the Halo, the grip-to-shell transition and the difference between Stub and Sweep. Keep all seven part names and four combinations. Aim below 2,400 raw triangles per combination. Keep the centre of the Halo open. Use the supplied shapes and colour roles only.
+
+Deliver candidate.json and REPORT.md using python3 proof.py candidate.json and python3 bundle.py. Inspect the final images and verify the return manifest. Return WMF-002A-Return.zip under 1,000,000 bytes with the measured SHA-256, the four raw counts and a concise account of what you actually saw and tested. Leave post-bevel counts, Blender checks and runtime tests pending. Do not return the starter archive or executable code. If the ZIP cannot be downloaded, paste the complete candidate.json in one fenced code block and the report below it.

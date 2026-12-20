@@ -1,0 +1,486 @@
+WMF-001A / Antigravity text edition
+Save the five marked sections as separate files in one empty directory, excluding the marker lines. Read START.md and complete the assignment. The optional JPEG is omitted. Generate the four SVG references locally using proof.py.
+
+===== BEGIN START.md =====
+# WMF-001A · Kestrel C9 surface study
+
+Work offline in this folder. Refine the exterior of the fictional Kestrel C9 first-person game prop. The player sees the upper edges, rear sight and stock at close range. Make the two stock silhouettes distinct, the moulded panels believable and the materials easy to distinguish under flat light. Favour restrained highlights and broad contours over tiny repeated details. Keep the sight opening clear. Use original game art compatible with Apache-2.0.
+
+## Workflow
+
+1. Read kestrel.py and proof.py. Inspect Kestrel.jpg if supplied. It shows the baseline Field configuration rendered in Blender. No Blender install, GitHub access or additional downloads are needed.
+2. Run `python3 proof.py` with Python 3.10 or later. Look at the four baseline SVGs in the browser and keep them for comparison. These are approximate flat-colour views before bevels. Open the side and angled views at 1100 × 460 and 715 × 299 to check readability. If the ZIP included SHA256SUMS, verify it before starting.
+3. Copy kestrel.py to candidate.py. Change only the exterior art definitions in the copy. Preserve all helper interfaces, material roles, 11 mesh names, coordinate conventions and section markers used by proof.py. Keep the alternative parts interchangeable. Aim to reduce detail where it does not affect the silhouette. The full editor applies five finishes downstream.
+4. Run `python3 proof.py candidate.py` to regenerate all four views. Compare each against the original and iterate. The proof script executes trusted local geometry code. Review any outside edits before running them.
+5. Write REPORT.md with the changes, checks actually performed and limitations. The original default configuration has 27,600 triangles after Blender export. The proof script counts pre-bevel faces only. Leave final triangle counts and live WebGL validation pending if untested.
+6. Run `python3 bundle.py` and return WMF-001A-Return.zip. The script regenerates the candidate proofs and checks the archive size. Do not include GLBs, full-size screenshots or the original working folder. If file delivery fails, paste the complete candidate.py in one fenced code block and summarise the report.
+
+The full editor, source archive and Blender verification remain with the project maintainer.
+===== END START.md =====
+
+===== BEGIN kestrel.py =====
+# QSOL-IMC • Weapon Model Foundry / Apache-2.0
+# Original decorative game mesh. Coordinates in arbitrary art units.
+# Mesh batching and bevel pattern adapted from PhaseOne scripts/art/foundry.py.
+import bpy, bmesh, math
+from math import sin,cos,tau
+from pathlib import Path
+if not bpy.app.background: raise RuntimeError('Use Blender in background mode')
+bpy.ops.wm.read_factory_settings(use_empty=True)
+base=Path(__file__).parent
+def mat(name,c,m,r):
+    a=bpy.data.materials.new(name); a.use_nodes=True
+    s=a.node_tree.nodes['Principled BSDF'].inputs
+    s['Base Color'].default_value=[((c>>k & 255)/255)**2.2 for k in (16,8,0)]+[1]
+    s['Roughness'].default_value=r
+    s['Metallic'].default_value=m
+    return a
+coat=mat('Cerakote',0xb39c77,.34,.49)
+edge=mat('Trim',0x776850,.38,.51)
+ink=mat('Graphite',0x30363b,.63,.38)
+rub=mat('Elastomer',0x202328,.05,.76)
+gap=mat('Recess',0x0c1014,.18,.72)
+steel=mat('Titanium',0x687179,.81,.3)
+gold=mat('Signal',0xff5724,.17,.36)
+white=mat('Stencil',0xe8e3ce,.1,.52)
+v=[]; f=[]; slots=[]; mats=[]
+def prism(a,b,m):
+    i=len(v); n=len(a)
+    if m not in mats:mats.append(m)
+    v.extend((-.1*z,-.1*x,.1*y) for x,y,z in a+b)
+    A=list(range(i,i+n));B=list(range(i+n,i+n+n))
+    f.extend([A,B]);f.extend([A[k-1],A[k],B[k],B[k-1]] for k in range(n))
+    slots.extend([mats.index(m)]*(n+2))
+def side(m,z,d,pts):
+    prism(*[[(x,y,z+t*d) for x,y in pts] for t in (-.5,.5)],m)
+def block(m,x,y,z,w,h,d,c=0,sl=0):
+    X=w/2;Y=h/2;c=min(c,X*.95,Y*.95)
+    pts=[(-X,-Y),(X,-Y),(X,Y),(-X,Y)] if not c else [(-X+c,-Y),(X-c,-Y),(X,-Y+c),(X,Y-c),(X-c,Y),(-X+c,Y),(-X,Y-c),(-X,-Y+c)]
+    side(m,z,d,[(x+u+sl*t,y+t) for u,t in pts])
+def cross(m,x,w,pts):
+    prism(*[[(x+t*w,y,z) for y,z in pts] for t in (-.5,.5)],m)
+def slab(m,x,y,w,h,d,c):
+    Y=h/2;Z=d/2
+    cross(m,x,w,[(y+t,u) for t,u in [(-Y,-Z+c),(-Y,Z-c),(-Y+c,Z),(Y-c,Z),(Y,Z-c),(Y,-Z+c),(Y-c,-Z),(-Y+c,-Z)]])
+def disc(m,x,y,z,d,r,n=12,long=False):
+    def ring(t):
+        return [(x+t*d,y+r*cos(i*tau/n),z+r*sin(i*tau/n)) if long else (x+r*cos(i*tau/n),y+r*sin(i*tau/n),z+t*d) for i in range(n)]
+    prism(ring(-.5),ring(.5),m)
+def stud(x,y,z,r=.049):
+    disc(gap,x,y,z,.024,r);disc(steel,x,y,z,.032,r*.81,8);disc(gap,x,y,z,.036,r*.45,6)
+def finish(name,width=.012):
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],f)
+    for m in mats:mesh.materials.append(m)
+    for face,i in zip(mesh.polygons,slots):face.material_index=i
+    bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(mesh);bm.free()
+    obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new('Highlights','BEVEL');bevel.width=width*.1;bevel.segments=1;bevel.limit_method='ANGLE'
+    # Weld coincident vertices produced where bevels meet on thin details.
+    bpy.context.view_layer.objects.active=obj
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    bm=bmesh.new();bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0000003)
+    bmesh.ops.dissolve_degenerate(bm,edges=bm.edges[:],dist=.0000003)
+    bm.to_mesh(obj.data);bm.free();obj.data.update()
+    for arr in (v,f,slots,mats):arr.clear()
+
+# Silhouette and stepped upper
+slab(ink,.19,.08,2.64,.74,.54,.09)
+slab(coat,.16,.156,2.44,.59,.59,.095)
+side(edge,0,.50,[(-1.09,-.14),(1.36,-.14),(1.36,-.32),(.98,-.47),(.52,-.48),(.34,-.37),(-.19,-.37),(-.28,-.66),(-1.09,-.55)])
+block(ink,-.69,-.57,0,.91,.15,.55,.044,.13)
+block(ink,1.45,.044,0,.25,.81,.6,.07)
+slab(ink,-1.12,.074,.14,.74,.62,.07)
+for s in (-1,1):
+    block(edge,.10,.12,.294*s,2.12,.34,.035,.08)
+    block(ink,.01,.173,.317*s,1.77,.137,.035,.046)
+    block(gap,.025,.176,.337*s,1.57,.077,.012,.032)
+    block(steel,.506,.176,.35*s,.55,.056,.019,.017)
+    block(ink,.66,.173,.405*s,.169,.117,.168,.025)
+    block(steel,.66,.173,.495*s,.128,.076,.016,.016)
+    for x in (-.92,1.18):stud(x,.32,s*.296)
+    for x in (-.94,-.41,.96):stud(x,-.27,s*.257)
+    disc(ink,.55,-.252,s*.266,.075,.098)
+    block(ink,.67,-.249,.31*s,.27,.068,.049,.023)
+    block(gold,.74,-.248,.336*s,.055,.036,.01)
+    for i in range(3):block(gold,-.80+i*.094,-.266,.253*s,.05,.125,.018,0,.38)
+    block(rub,.005,-.105,.299*s,.72,.102,.02,.015)
+    for i in range(12):block(white,-.30+i*.023,-.107,.312*s,.014 if i%3 else .006,.057,.006)
+    for i in range(4):block(steel,.10+.052*i,-.105,.312*s,.028,.034,.006)
+# Narrow rail casts a comb-like highlight
+slab(ink,-.83,.473,4.31,.088,.311,.024)
+for i in range(31):slab(ink,-2.94+i*.14,.545,.089,.068,.33,.022)
+# Negative space below action
+block(ink,.086,-.683,0,.84,.088,.21,.028)
+block(ink,-.25,-.531,0,.08,.32,.206,.01,-.20)
+side(ink,0,.088,[(.142,-.356),(.267,-.356),(.22,-.519),(.13,-.612),(.064,-.614),(.132,-.499)])
+finish('Body',.012)
+block(rub,.862,-1.007,0,.57,1.228,.398,.09,-.326)
+block(ink,.667,-.50,0,.60,.22,.425,.05,-.29)
+block(ink,1.073,-1.602,0,.637,.131,.424,.043,-.16)
+for s in (-1,1):
+    block(ink,.884,-1.049,s*.20,.432,.89,.021,.055,-.326)
+    for i in range(11):block(rub,.768+.023*i,-.694-.071*i,s*.218,.348,.036,.029,.012,-.3)
+    stud(1.028,-1.508,.197*s,.036)
+finish('Grip')
+block(ink,-.821,-1.124,0,.69,1.25,.391,.047,.196)
+block(rub,-.938,-1.728,0,.764,.151,.429,.032,.15)
+for s in (-1,1):
+    for i in range(3):
+        x=-1.015+.184*i
+        block(rub,x,-1.164,s*.196,.135,.859,.037,.035,.196)
+        block(gap,x,-1.164,s*.217,.083,.758,.013,.026,.196)
+    block(edge,-.837,-1.372,.23*s,.68,.103,.021,0,.196)
+    block(gold,-.60,-1.372,.243*s,.103,.081,.008)
+finish('Magazine',.011)
+# Fore-end
+slab(ink,-2.114,.079,1.91,.688,.492,.102)
+slab(coat,-2.106,.09,1.801,.685,.564,.107)
+slab(ink,-3.036,.076,.112,.72,.58,.099)
+slab(ink,-2.09,-.259,1.67,.086,.35,.029)
+for s in (-1,1):
+    for i in range(6):
+        x=-2.832+i*.277
+        block(edge,x,.215,.28*s,.224,.133,.026,.044)
+        block(gap,x,.215,.295*s,.188,.087,.014,.042)
+    block(ink,-2.111,-.054,s*.29,1.585,.217,.063,.065)
+    for i in range(5):block(gap,-2.703+i*.296,-.054,s*.323,.206,.084,.016,.026)
+    for x in (-2.835,-1.389):stud(x,-.057,s*.321,.042)
+    for x in (-3.041,-1.12):stud(x,.121,s*.302,.043)
+for i in range(11):slab(rub,-2.825+i*.146,-.31,.086,.072,.362,.02)
+for x,d,r,m in [(-3.206,.282,.144,steel),(-3.34,.114,.179,ink),(-3.46,.16,.138,ink),(-3.56,.066,.152,steel)]:
+    disc(m,x,.079,0,d,r,20,True)
+finish('Fore',.009)
+disc(ink,-3.744,.079,0,.345,.155,16,True)
+disc(gap,-3.918,.079,0,.012,.1,16,True)
+for s in (-1,1):
+    for i in range(3):block(gap,-3.835+.086*i,.079,s*.148,.044,.114,.018,.008,.19)
+finish('Short')
+disc(ink,-4.084,.079,0,1.108,.255,24,True)
+for i in range(5):disc(rub,-3.647-i*.17,.079,0,.065,.27,24,True)
+disc(steel,-4.572,.079,0,.05,.262,24,True)
+disc(gap,-4.638,.079,0,.019,.139,24,True)
+finish('Sleeve')
+# Shoulder silhouettes
+slab(ink,1.975,.106,.922,.387,.35,.073)
+slab(steel,1.747,.112,.172,.423,.394,.067)
+for i in range(3):slab(rub,1.641+.064*i,.114,.032,.44,.421,.075)
+finish('Bridge')
+side(coat,0,.466,[(1.958,.278),(2.101,.397),(3.709,.397),(3.90,.244),(3.872,-.206),(2.13,-.206),(1.958,-.098)])
+block(rub,2.947,.393,0,1.552,.122,.491,.052)
+block(ink,3.74,-.306,0,.322,1.417,.463,.069,.05)
+block(rub,3.949,-.302,0,.193,1.505,.486,.067,.054)
+for i in range(10):block(ink,4.035+.006*i,-.906+i*.129,0,.043,.046,.396,.011)
+side(edge,0,.349,[(2.243,-.177),(2.574,-.177),(3.738,-.785),(3.729,-1.002),(3.466,-.933),(2.243,-.335)])
+for s in (-1,1):
+    block(edge,2.91,.077,.237*s,1.303,.232,.04,.071)
+    block(ink,2.933,.084,.26*s,1.07,.098,.016,.042)
+    for x in (2.146,3.744):stud(x,.067,s*.239,.06)
+    block(gold,3.341,.084,.271*s,.145,.062,.016)
+finish('Field',.022)
+slab(ink,2.397,.107,1.034,.363,.403,.077)
+block(rub,2.954,-.216,0,.192,1.094,.429,.066,.049)
+block(edge,2.813,-.185,0,.209,1.037,.37,.035,.054)
+for s in (-1,1):
+    stud(2.81,.085,s*.192,.061)
+    block(gold,2.809,-.49,.192*s,.105,.052,.022)
+finish('PDW')
+# Clear sight frame and low irons
+slab(ink,.341,.649,.855,.168,.456,.05)
+slab(steel,.33,.711,.62,.105,.393,.028)
+for s in (-1,1):
+    block(ink,.275,.931,.196*s,.34,.48,.067,.044,-.306)
+    block(rub,.272,.94,.232*s,.20,.38,.022,.035,-.306)
+    for x in (.02,.633):stud(x,.643,.234*s)
+    disc(ink,.343,.83,.246*s,.117,.097,16)
+    disc(steel,.343,.83,.308*s,.016,.064,16)
+    block(gap,.343,.83,.32*s,.081,.016,.01)
+    block(gold,.46,.971,.194*s,.033,.05,.035)
+slab(ink,.194,1.175,.333,.085,.444,.032)
+block(rub,.185,1.216,0,.197,.034,.237,.01)
+finish('Reflex',.012)
+for x in (-2.794,1.07):slab(ink,x,.644,.254,.155,.374,.048)
+for s in (-1,1):
+    block(ink,1.074,.787,s*.119,.122,.196,.099,.027)
+    block(white,1.138,.834,s*.104,.014,.034,.04)
+block(ink,-2.807,.773,0,.106,.19,.051)
+block(gold,-2.753,.855,0,.016,.044,.046)
+finish('Irons')
+bpy.ops.export_scene.gltf(filepath=str(base/'kestrel.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)
+===== END kestrel.py =====
+
+===== BEGIN proof.py =====
+"""Review the artist-authored exterior before bevels with standard Python."""
+import math,sys
+from pathlib import Path
+src=Path(sys.argv[1] if len(sys.argv)>1 else 'kestrel.py').read_text()
+raw=src[src.index('coat=mat('):src.index('def finish(')]
+parts=src[src.index('# Silhouette'):src.index('bpy.ops.export_scene.gltf(')]
+out={}
+def mat(name,c,*args):return '#%06x'%c
+def finish(name,*args):
+    out[name]=[([tuple(-10*t for t in v[i][:2][::-1])+(10*v[i][2],) for i in face],mats[slot]) for face,slot in zip(f,slots)]
+    for a in (v,f,slots,mats):a.clear()
+from math import cos,sin,tau
+# Run only after reading and trusting the local geometry source.
+exec(raw+parts)
+assert set(out)==set('Body Grip Magazine Fore Bridge Field PDW Reflex Irons Short Sleeve'.split())
+def render(name,parts,angle,pitch):
+    shapes=[]
+    for part in parts:
+        for poly,col in out[part]:
+            pts=[]
+            for x,z,y in poly:
+                xx=x*cos(angle)+z*sin(angle)
+                zz=z*cos(angle)-x*sin(angle)
+                yy=y*cos(pitch)-zz*sin(pitch)
+                pts.append((xx,yy,zz*cos(pitch)+y*sin(pitch)))
+            assert all(math.isfinite(t) for p in pts for t in p)
+            xy=' '.join('%.2f,%.2f'%(560+115*x,212-115*y) for x,y,z in pts)
+            shapes.append((sum(z for x,y,z in pts)/len(pts),f'<polygon points="{xy}" fill="{col}" stroke="#111821" stroke-width=".45"/>'))
+    Path(name+'.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460"><rect width="100%" height="100%" fill="#3f4c54"/>'+''.join(poly for _,poly in sorted(shapes))+'</svg>')
+for name,choice in [('field','Field Reflex Short'),('compact','PDW Irons Sleeve')]:
+    for angle in (0,.43):render(name+('-angle' if angle else '-side'),('Body Grip Magazine Fore Bridge '+choice).split(),angle,.22 if angle else 0)
+print('Pre-bevel faces', {k:len(v) for k,v in out.items()})
+===== END proof.py =====
+
+===== BEGIN bundle.py =====
+"""Build a compact WMF-001A return after reviewing the local candidate."""
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+import subprocess
+import sys
+from zipfile import ZipFile, ZIP_DEFLATED
+
+base = Path(__file__).resolve().parent
+target = base / 'WMF-001A-Return.zip'
+files = ['candidate.py', 'REPORT.md']
+for name in files:
+    if not (base / name).read_bytes().strip():
+        raise SystemExit(f'Empty {name}')
+subprocess.run([sys.executable, 'proof.py', 'candidate.py'], cwd=base, check=True)
+proofs = [f'{part}-{angle}.svg' for part in ('field','compact') for angle in ('side','angle')]
+for names in (files + proofs, files):
+    buf = BytesIO()
+    with ZipFile(buf, 'w', ZIP_DEFLATED, compresslevel=9) as z:
+        sums = []
+        for name in names:
+            data = (base / name).read_bytes()
+            z.writestr(name, data)
+            sums.append(f'{sha256(data).hexdigest()}  {name}\n')
+        z.writestr('SHA256SUMS', ''.join(sums))
+    if len(buf.getvalue()) < 1000000:
+        target.write_bytes(buf.getvalue())
+        if names == files:
+            print('Size limit reached. Proofs omitted. Regenerate them with proof.py.')
+        print(target.name, target.stat().st_size, 'bytes', sha256(buf.getvalue()).hexdigest())
+        break
+else:
+    raise SystemExit('Source and report exceed the limit. Shorten REPORT.md and retry.')
+===== END bundle.py =====
+
+===== BEGIN LICENSE =====
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+===== END LICENSE =====
+
