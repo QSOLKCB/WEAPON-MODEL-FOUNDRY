@@ -25,7 +25,7 @@ def verified(path):
 def exercise(code,source):
     kit=root/'handoff'/code
     archive=dest/f'WMF-{code}-Antigravity.zip'
-    hip=code in ('002F','002G')
+    hip=code in ('002F','002G','002H')
     perspective=code=='002E' or hip
     references=root/'handoff/references' if hip else root/'docs'
     proof_tools=kit if perspective else tools
@@ -42,8 +42,10 @@ def exercise(code,source):
             files.append(references/'Osprey.jpg')
         if hip:
             files+=[references/'Puffin.jpg',root/'handoff/002F/finishes.py']
-        if code=='002G':
+        if code in ('002G','002H'):
             files+=[references/'Kingfisher.jpg',kit/'thumbnail.py']
+        if code=='002H':
+            files+=[references/'Ibis.jpg',kit/'framing.py']
         files.sort(key=lambda p:p.name)
     with ZipFile(archive,'w') as z:
         lines=''
@@ -93,13 +95,25 @@ def exercise(code,source):
                     assert (path/f'compare-{view}.png').read_bytes().startswith(b'\x89PNG')
             summary=run('audit.py')
             if hip:
-                if code=='002G':
-                    for slot in (1,2):
-                        assert summary.count(f'slot {slot} contacts []'.encode())==4
+                if code in ('002G','002H'):
+                    if code=='002G':
+                        for slot in (1,2):
+                            assert summary.count(f'slot {slot} contacts []'.encode())==4
+                    else:
+                        assert summary.count(b'Truss | stock sample [] expected clear')==2
+                        assert summary.count(b"Glacier | stock sample ['Glacier#")==2
+                        frames=run('framing.py','candidate.json').splitlines()
+                        for scale in (100,65):
+                            rows=[r for r in frames if r.startswith(f'{scale} '.encode())]
+                            assert len(rows)==4 and all(b'framed open pixels' in r and
+                                b'nearest edge px' in r and float(r.split()[-1])>=7 for r in rows)
+                            assert (path/f'framing-{scale}.png').read_bytes().startswith(b'\x89PNG')
                     icons=run('thumbnail.py','candidate.json').splitlines()
+                    assert not any(line.startswith(b'Review') for line in icons)
+                    patches=3 if code=='002G' else 1
                     for width in (120,240):
                         assert sum(line.startswith(f'{width} '.encode()) and
-                                   b'visible signal patches 3 pixel areas' in line for line in icons)==4
+                                   f'visible signal patches {patches} pixel areas'.encode() in line for line in icons)==4
                         assert (path/f'thumbnail-{width}.png').read_bytes().startswith(b'\x89PNG')
                 else:
                     assert summary.count(b'fork gap contacts []')==4
@@ -133,3 +147,4 @@ exercise('002D','osprey.json')
 exercise('002E','puffin.json')
 exercise('002F','kingfisher.json')
 exercise('002G','ibis.json')
+exercise('002H','peregrine.json')

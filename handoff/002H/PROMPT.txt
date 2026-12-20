@@ -1,0 +1,11 @@
+WMF-002H — PEREGRINE S9 / THE LONG WATCH
+
+Create the ninth original game prop for QSOL-IMC's Weapon Model Foundry. Extract WMF-002H-Antigravity.zip in a clean folder, check SHA256SUMS and read START.md. Work offline with standard-library Python 3.10+. Leave the supplied files unchanged. No GitHub, Blender or downloads needed.
+
+This time I want an unmistakable sniper rifle for a fictional alpine FPS. Picture a courier on a snowbound observatory roof, the last orange light catching a pale, long, lean silhouette. Put the visual weight in the raised scope, give the front one vermilion band and leave plenty of daylight through the open stock. Make the player's view as interesting as the side profile. Use original static exterior game art only. No real weapon replicas, internals, functional specifications, logos or external assets.
+
+Review the eight reference renders and the starter. Create two genuinely different studies. Try a swept, almost glider-like silhouette against a more angular, stepped polar expedition design. Compare both in monochrome and at 120 pixels. Pick the stronger silhouette and refine it into candidate.json. Redesign all seven parts. Make compact Prism and long Meridian unmistakable, and give Truss and Glacier distinct rear profiles even when seen from behind. Spend detail where the player sees it. Aim below 2,400 raw triangles per pairing.
+
+Run the full START.md review. Inspect the Hip and Eye sheets at both scales, the new framing crops, thumbnails and all twenty finish combinations. Keep both centres clear, the white index visible and each scope window fully framed. Check that the front accent is still visible in Hip. Iterate on any failures and report measurements honestly in REPORT.md.
+
+Recheck SHA256SUMS. Run python3 bundle.py and python3 verify_return.py. Deliver only WMF-002H-Return.zip under 1,000,000 bytes. Give its exact byte count and SHA-256. If ZIP attachment is unavailable, paste candidate.json and REPORT.md completely in separate fenced blocks.
