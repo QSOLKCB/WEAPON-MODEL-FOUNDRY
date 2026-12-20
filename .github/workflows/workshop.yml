@@ -35,6 +35,7 @@ jobs:
           mkdir -p build/original
           cp handoff/001A/kestrel.py build/original/
           python build/original/kestrel.py
+          python art/tern.py
           python build.py --baseline
       - name: Chrome WebGL 2 offline and under project prefix
         run: python tests/browser.py
@@ -46,15 +47,14 @@ jobs:
           python -c "from build import assemble,build; assemble(build/'kestrel.glb',build/'rebuilt.html')"
           bun tests/test.mjs build/rebuilt.html
           python art/verify.py
-          python art/tern.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: kestrel-review
+          name: armoury-review
           path: |
             build/screens/
-            build/browser.glb
-            build/WMF-002A-Antigravity.zip
+            build/browser*.glb
+            build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS
             vendor/

@@ -7,10 +7,10 @@ const html=fs.readFileSync('index.html','utf8');
 const src=html.split('<script type="module">')[1].split('</script>')[0];
 const els={};
 function element(){
-  return {clientWidth:990,clientHeight:748,style:{setProperty(){}},buttons:[],dataset:{},appendChild(b){this.buttons.push(b)},querySelectorAll(){return this.buttons},setAttribute(k,v){this[k]=v},getContext(){return {clearRect(){},drawImage(){}}},addEventListener(){},setPointerCapture(){},hasPointerCapture(){return true},remove(){},click(){this.onclick?.()}};
+  return {clientWidth:990,clientHeight:748,style:{setProperty(){}},buttons:[],replaceChildren(){this.buttons=[]},dataset:{},appendChild(b){this.buttons.push(b)},querySelectorAll(){return this.buttons},setAttribute(k,v){this[k]=v},getContext(){return {clearRect(){},drawImage(){}}},addEventListener(){},setPointerCapture(){},hasPointerCapture(){return true},remove(){},click(){this.onclick?.()}};
 }
 for(const m of html.matchAll(/ id="(\w+)"/g))els[m[1]]=element();
-for(const k of ['stock','optic','front','modes']){
+for(const k of ['families','modes']){
   for(const m of html.split('id="'+k+'"')[1].split(k==='modes'?'</nav>':'</div>')[0].matchAll(/data-id="(\w+)"/g)){
     const e=element();e.dataset.id=m[1];els[k].buttons.push(e);
   }
@@ -30,3 +30,25 @@ els.swap.click();els.eco.click();next(200);assert.equal(els.stage.width,644);
 els.reset.click();next(240);assert.equal(els.stage.width,990);
 assert(els.stats.textContent.includes('21,624'));assert(rendered>=30);
 console.log('UI logic passed with stub DOM and renderer',rendered);
+for(let i=0;i<3;i++){
+  els.families.buttons[1].click();next(250);
+  assert.equal(els.variant.textContent,'Halo  /  Sweep');
+  assert.equal(els.finish.textContent,'Porcelain');
+  assert.equal(els.stockRow.hidden,true);
+  assert.equal(els.stock.buttons.length,0);
+  assert.equal(els.swatches.buttons.length,5);
+  els.optic.buttons[0].click();els.front.buttons[0].click();
+  els.swatches.buttons[4].click();next(260);
+  assert.equal(els.variant.textContent,'Low  /  Stub');
+  assert.equal(els.finish.textContent,'Oxide');
+  els.reset.click();next(270);
+  assert.equal(els.family.textContent,'TERN');
+  assert.equal(els.finish.textContent,'Porcelain');
+  assert(els.stats.textContent.includes('4,900 triangles · 5 meshes'));
+  els.families.buttons[0].click();next(280);
+  assert.equal(els.stockRow.hidden,false);
+  assert.equal(els.variant.textContent,'Field  /  Reflex  /  Short');
+  assert.equal(els.finish.textContent,'Dune');
+  assert.equal(els.swatches.buttons.length,5);
+}
+console.log('Repeated family swaps, variants and resets passed');

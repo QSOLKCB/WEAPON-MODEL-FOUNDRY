@@ -7,6 +7,7 @@ if ! command -v "$runtime" >/dev/null; then runtime=node; fi
 blend() { blender -b -t 4 --factory-startup --python-exit-code 1 -P "$1"; }
 (cd handoff/001A && sha256sum -c SHA256SUMS)
 cp handoff/001A/kestrel.py build/original/
+blend art/tern.py > build/tern.log
 blend build/original/kestrel.py > build/original.log
 python3 build.py --baseline
 blend art/kestrel.py > build/art.log

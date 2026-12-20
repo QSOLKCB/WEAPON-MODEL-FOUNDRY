@@ -1,22 +1,40 @@
-const view = new DataView(data.buffer), jsonLen = view.getUint32(12,true);
-const doc = JSON.parse(new TextDecoder().decode(data.subarray(20,20+jsonLen)));
-const bin = 28+jsonLen;
-const finishes = {
-  'Dune':['#b79e78','#7c684c'],'Basalt':['#50585e','#313941'],
-  'Lichen':['#818464','#54593d'],'Frost':['#d0d2cb','#8d9597'],'Oxide':['#b65232','#743527']
+// Each family owns its visible parts, paint roles, defaults and framing.
+const shared={
+  Basalt:['#50585e','#313941'],Lichen:['#818464','#54593d'],
+  Frost:['#d0d2cb','#8d9597'],Oxide:['#b65232','#743527']
 };
-const defaults={stock:'Field',optic:'Reflex',front:'Short',swatches:'Dune',modes:'Orbit'};
-const state={...defaults};
-const options=['Field','PDW','Reflex','Irons','Short','Sleeve'];
-const active=name=>!options.includes(name)||[state.stock,state.optic,state.front].includes(name);
+const catalogue={
+  Kestrel:{
+    series:'C9',category:'01 / Compact carbine',base:['Body','Grip','Magazine','Fore','Bridge'],
+    choices:{stock:{Field:'Field',PDW:'Compact'},optic:{Reflex:'Reflex',Irons:'Open'},front:{Short:'Short',Sleeve:'Sleeved'}},
+    finishes:{Dune:['#b79e78','#7c684c'],...shared},roles:['Cerakote','Trim'],
+    defaults:{stock:'Field',optic:'Reflex',front:'Short',swatches:'Dune'},
+    hip:[[-.103,.142,.287],[-.039,.105,-.408]],ads:{Reflex:.0945,Irons:.0877},eye:.294,
+    pivot:-.028,fit:.485
+  },
+  Tern:{
+    series:'P4',category:'02 / Rescue sidearm',base:['Frame','Grip','Shell'],
+    choices:{optic:{Low:'Low',Halo:'Halo'},front:{Stub:'Stub',Sweep:'Sweep'}},
+    finishes:{Porcelain:['#e3dfcc','#84959b'],...shared},roles:['coat','edge'],
+    defaults:{optic:'Halo',front:'Sweep',swatches:'Porcelain'},
+    hip:[[-.105,.164,.385],[-.043,.115,-.24]],ads:{Halo:.116,Low:.096},eye:.386,
+    pivot:-.022,fit:.55
+  }
+};
+const state={},scene=new T.Scene();
+let family,spec,doc,bin,data,root,materials,finishes;
+const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
+const active=name=>spec.base.includes(name)||selected().includes(name);
+const modelName=()=>family+'-'+spec.series;
+const filename=()=>[modelName(),...selected(),state.swatches].join('-')+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
-  const i=['Cerakote','Trim'].indexOf(m.name);
-  return i<0?m.pbrMetallicRoughness.baseColorFactor.slice(0,3):new T.Color(finishes[state.swatches][i]).toArray();
+  const i=spec.roles.indexOf(m.name);
+  return i<0||state.swatches==='Porcelain'?(m.pbrMetallicRoughness.baseColorFactor??[1,1,1,1]).slice(0,3):new T.Color(finishes[state.swatches][i]).toArray();
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-001A · Kestrel C9'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002A · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];
@@ -46,21 +64,42 @@ function pack(){
   for (const [p,buf] of blocks)out.set(buf,28+size+p);
   return out;
 }
-const scene=new T.Scene(), root=new T.Group();scene.add(root);
-const materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,color:new T.Color(...pigment(m)),metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
-function attr(i){
-  const a=doc.accessors[i],b=doc.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
-  const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType];
-  return new T.BufferAttribute(new Type(data.buffer,bin+(b.byteOffset||0)+(a.byteOffset||0),a.count*n),n);
+function restore(){
+  for(const key of Object.keys(state))delete state[key];
+  Object.assign(state,spec.defaults,{modes:'Orbit'});
 }
-for (const node of doc.nodes){
-  const group=new T.Group();root.add(group);group.name=node.name;
-  for (const p of doc.meshes[node.mesh].primitives){
-    const geo=new T.BufferGeometry();
-    geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
-    const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
+function choose(name){
+  if(root){
+    scene.remove(root);
+    root.traverse(obj=>obj.geometry?.dispose());
+    for(const m of materials)m.dispose();
+  }
+  family=name;
+  spec=catalogue[name];
+  finishes=spec.finishes;
+  restore();
+  data=models[name];
+  const len=new DataView(data.buffer).getUint32(12,true);
+  doc=JSON.parse(new TextDecoder().decode(data.subarray(20,20+len)));
+  bin=28+len;
+  root=new T.Group();
+  scene.add(root);
+  materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,color:new T.Color(...pigment(m)),metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
+  function attr(i){
+    const a=doc.accessors[i],b=doc.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
+    const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType];
+    return new T.BufferAttribute(new Type(data.buffer,bin+(b.byteOffset||0)+(a.byteOffset||0),a.count*n),n);
+  }
+  for (const node of doc.nodes){
+    const group=new T.Group();root.add(group);group.name=node.name;
+    for (const p of doc.meshes[node.mesh].primitives){
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
+      const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
+    }
   }
 }
+choose('Kestrel');
 const sky=new T.HemisphereLight(0xf4faff,0xc4c9da,1.35);scene.add(sky);
 function light(x,y,z,c,k){
   const l=new T.DirectionalLight(c,k);l.position.set(x,y,z);scene.add(l);return l;
@@ -77,13 +116,13 @@ function camera(mode,a){
   if(mode==='Hip'||mode==='ADS'){
     const ads=mode==='ADS';
     c.fov=ads?40:58;
-    if(ads){c.position.set(0,state.optic==='Reflex'?.0945:.0877,.294);}
-    else {c.position.set(-.103,.142,.287);c.lookAt(-.039,.105,-.408);}
+    if(ads){c.position.set(0,spec.ads[state.optic],spec.eye);}
+    else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
     const side=mode==='Side',t=side?0:yaw,h=side?0:elevation;
-    const r=(Math.max(span*1.21/a,.485)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
-    c.position.set(-r*Math.cos(t)*Math.cos(h),-.028+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
-    c.lookAt(0,-.028,centre);
+    const r=(Math.max(span*1.21/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
+    c.position.set(-r*Math.cos(t)*Math.cos(h),spec.pivot+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
+    c.lookAt(0,spec.pivot,centre);
   }
   c.updateProjectionMatrix();c.updateMatrixWorld();return c;
 }
@@ -131,23 +170,48 @@ function paint(now){
 }
 function sync(){
   const count=setModel();
-  for(const k of Object.keys(defaults)){
+  for(const k of Object.keys(state)){
     for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state[k]);
   }
-  $('variant').textContent=[state.stock==='PDW'?'Compact':'Field',state.optic==='Irons'?'Open':'Reflex',state.front==='Sleeve'?'Sleeved':'Short'].join('  /  ');
+  $('variant').textContent=Object.entries(spec.choices).map(([k,map])=>map[state[k]]).join('  /  ');
   $('finish').textContent=state.swatches;
   $('eco').setAttribute('aria-pressed',eco);
-  $('stats').textContent=count.toLocaleString('en-AU')+' triangles · 8 meshes';
+  $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length)+' meshes';
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
   $('dot').hidden=!['Hip','ADS'].includes(state.modes);
   $('hint').textContent=({Hip:'First person   /   Hip',ADS:'First person   /   Sight picture',Spin:'Drag to stop',Side:'Side profile   ·   Scroll to zoom'})[state.modes]||'Drag to orbit   ·   Scroll to zoom';
   update();
 }
-for(const [name,[sw]] of Object.entries(finishes)){
-  const b=document.createElement('button');b.style.setProperty('--sw',sw);b.title=name;b.setAttribute('aria-label',name);b.dataset.id=name;$('swatches').appendChild(b);
+function configure(){
+  $('category').textContent=spec.category;
+  $('family').textContent=family.toUpperCase();
+  $('series').textContent=spec.series;
+  $('stockRow').hidden=!spec.choices.stock;
+  for(const b of $('families').querySelectorAll('button')){
+    b.setAttribute('aria-pressed',b.dataset.id===family);
+    b.onclick=()=>{
+      if(b.dataset.id===family)return;
+      choose(b.dataset.id);
+      configure();
+      $('reset').onclick();
+    };
+  }
+  for(const k of ['stock','optic','front','swatches']){
+    $(k).replaceChildren();
+    const paint=k==='swatches';
+    for(const [id,label] of Object.entries(paint?finishes:spec.choices[k]||{})){
+      const b=document.createElement('button');
+      b.dataset.id=id;
+      if(paint){
+        b.style.setProperty('--sw',label[0]);b.title=id;b.setAttribute('aria-label',id);
+      }else b.textContent=label;
+      b.onclick=()=>{state[k]=id;sync();};
+      $(k).appendChild(b);
+    }
+  }
 }
-for(const k of Object.keys(defaults))for(const b of $(k).querySelectorAll('button')){
-  b.onclick=()=>{state[k]=b.dataset.id;if(k==='modes')zoom=1;sync();};
+for(const b of $('modes').querySelectorAll('button')){
+  b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
 }
 $('sun').oninput=()=>{
   const a=Number($('sun').value)*Math.PI/180;key.position.set(-Math.cos(a),.91,Math.sin(a));update();
@@ -155,12 +219,12 @@ $('sun').oninput=()=>{
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 $('reset').onclick=()=>{
-  Object.assign(state,defaults);zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
+  restore();drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
   $('sun').value=-36;$('sun').oninput();sync();
 };
 $('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([pack()],{type:'model/gltf-binary'}));
-  const a=document.createElement('a');a.href=url;a.download=['Kestrel-C9',state.stock,state.optic,state.front,state.swatches].join('-')+'.glb';
+  const a=document.createElement('a');a.href=url;a.download=filename();
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 };
 const stage=surfaces[0];
@@ -181,4 +245,5 @@ stage.addEventListener('wheel',e=>{
   e.preventDefault();zoom=Math.max(.74,Math.min(2.3,zoom*Math.exp(-e.deltaY*.001)));update(false);
 },{passive:false});
 window.addEventListener('resize',()=>update());
+configure();
 $('reset').onclick();
