@@ -19,7 +19,8 @@ The goal is a library of **100 original FPS game props** that artists can inspec
 | WMF-002F · Kingfisher K7 | Implemented | Compare Skim and Vault, swap Stirrup for Pod and check the open fork and two signal tips in five finishes |
 | WMF-002G · Ibis I8 | Implemented | Check three tips and two slots, compare Sill and Canopy and export Kite or Keel in five finishes |
 | WMF-002H · Peregrine S9 | Implemented | Compare Prism and Meridian at both preview scales and export Truss or Glacier in five finishes |
-| WMF-003 · The Material Laboratory | Planned | Distinguish metal, polymer and worn surfaces under different lighting |
+| WMF-003 · The Material Laboratory | In progress | Distinguish metal, polymer and worn surfaces under different lighting |
+| WMF-003A · The Livery Lab | Implemented | Apply ten patterned finishes to 40 silhouettes and re-import textured GLBs in Blender |
 | WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
 | WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
 | WMF-006 · The Optimiser | Planned | Generate and measure lower-detail models |
@@ -53,13 +54,15 @@ Improve the surfaces closest to the first-person camera. Start with the stock co
 
 ## WMF-002 · The Armoury
 
-The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9, Tern P4, [Swift S6](art/swift.json), [Heron H8](art/heron.json), [Osprey R7](art/osprey.json), [Puffin P6](art/puffin.json), [Kingfisher K7](art/kingfisher.json), [Ibis I8](art/ibis.json) and [Peregrine S9](art/peregrine.json) offer 40 silhouettes and 200 configurations. The [Heron H8 brief](handoff/002C/START.md) describes the rescue-foam prop. Its review added a check for fully buried decoration and a camera test for the orange cowl marker. The [Osprey R7 brief](handoff/002D/START.md) adds a silhouette comparison tool. Camera tests check both sight frames and the open bridge. The [Puffin P6 brief](handoff/002E/START.md) adds perspective proofs at both preview scales. The editor checks the white index, vermilion ring and crescent opening against the exported geometry. The [Kingfisher K7 brief](handoff/002F/START.md) adds a Hip camera, an open fork check and previews of all twenty finish and part combinations. The [Ibis I8 brief](handoff/002G/START.md) adds two open vane slots and checks the three coloured caps at inventory scale. The [Peregrine S9 brief](handoff/002H/START.md) adds a framing test for both optics and checks the red band against both stocks.
+The workshop now has a shared catalogue with model-specific parts, camera positions and finishes. Kestrel C9, Tern P4, [Swift S6](art/swift.json), [Heron H8](art/heron.json), [Osprey R7](art/osprey.json), [Puffin P6](art/puffin.json), [Kingfisher K7](art/kingfisher.json), [Ibis I8](art/ibis.json) and [Peregrine S9](art/peregrine.json) offer 40 silhouettes and 200 classic configurations. The [Heron H8 brief](handoff/002C/START.md) describes the rescue-foam prop. Its review added a check for fully buried decoration and a camera test for the orange cowl marker. The [Osprey R7 brief](handoff/002D/START.md) adds a silhouette comparison tool. Camera tests check both sight frames and the open bridge. The [Puffin P6 brief](handoff/002E/START.md) adds perspective proofs at both preview scales. The editor checks the white index, vermilion ring and crescent opening against the exported geometry. The [Kingfisher K7 brief](handoff/002F/START.md) adds a Hip camera, an open fork check and previews of all twenty finish and part combinations. The [Ibis I8 brief](handoff/002G/START.md) adds two open vane slots and checks the three coloured caps at inventory scale. The [Peregrine S9 brief](handoff/002H/START.md) adds a framing test for both optics and checks the red band against both stocks.
 
 **Acceptance test** — Switch between families, reset each to its own defaults and export one of each. Check that the previous model's parts, camera offsets and materials do not carry over.
 
 ## WMF-003 · The Material Laboratory
 
-Introduce surface grain, roughness variation, optional wear and original markings. Provide neutral, warm and cool lighting presets for review. Keep a lightweight finish available for smaller offline builds.
+**WMF-003A · The Livery Lab** adds [ten original patterns](art/skins.json), deterministic grain, surface properties and embedded GLB textures. All 600 configurations are checked.
+
+Remaining work includes optional wear and original markings. Provide neutral, warm and cool lighting presets for review. Keep a lightweight finish available for smaller offline builds.
 
 **Acceptance test** — Compare a clean and worn finish under all three lights. Re-open each export in an independent viewer, confirm all required textures are embedded and record the added file size.
 

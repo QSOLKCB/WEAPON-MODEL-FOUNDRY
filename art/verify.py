@@ -61,3 +61,23 @@ if '--browser' in __import__('sys').argv:
         colour=bpy.data.materials['coat'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
         expected=[((n/255+.055)/1.055)**2.4 for n in (129,132,100)]
         assert max(abs(a-b) for a,b in zip(colour,expected)) < .00001
+
+# Every family must import a self-contained skin with working UVs and a
+# texture feeding the coat. Check the browser export separately from Bun.
+def verify_skin(path,role,roughness,metalness):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    mat=bpy.data.materials[role]
+    bsdf=mat.node_tree.nodes['Principled BSDF']
+    image=bsdf.inputs['Base Color'].links[0].from_node.image
+    assert image.packed_file and tuple(image.size)==(256,128)
+    assert abs(bsdf.inputs['Roughness'].default_value-roughness)<1e-5
+    assert abs(bsdf.inputs['Metallic'].default_value-metalness)<1e-5
+    painted=[o for o in bpy.context.scene.objects if role in o.data.materials]
+    assert painted and all(o.data.uv_layers.active for o in painted)
+    print('Audit',path.name,'embedded skin',role,len(painted),'UV meshes')
+
+for family in ['Kestrel','Tern','Swift','Heron','Osprey','Puffin','Kingfisher','Ibis','Peregrine']:
+    verify_skin(out/'check'/(family+'-Breakwater.glb'),'Cerakote' if family=='Kestrel' else 'coat',.46,.18)
+if '--browser' in __import__('sys').argv:
+    verify_skin(out/'browser-skin.glb','Cerakote',.36,.24)

@@ -43,18 +43,25 @@ nav button{border:1px solid transparent;background:transparent}nav button[aria-p
 @media(max-width:1200px){#families{display:grid;grid-template-columns:repeat(3,1fr)}#families button{padding:9px 2px;font-size:12px}}
 @media(max-width:430px){#families button{font-size:10px;letter-spacing:-.25px}}
 @media(max-width:370px){#families{grid-template-columns:repeat(2,1fr)}#families button:last-child{grid-column:1/-1}}
+#patterns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#patterns button{height:30px;padding:0;background-position:center;background-size:cover;border:1px solid #ffffff38}
+#patterns button:hover{border-color:white}
+#patterns button[aria-pressed=true]{outline:2px solid var(--a);outline-offset:2px}
+#finish{color:#ffd3bf}
+@media(min-width:781px){aside{gap:15px;padding-block:20px}aside label{margin-bottom:8px}}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–002H</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–003A</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <main><section><canvas id="stage" aria-label="Interactive game model"></canvas><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration</h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
-<div><label>Finish <span id="finish"></span></label><div id="swatches"></div></div>
+<div><label>Finish <span id="finish" aria-live="polite"></span></label><div id="swatches" role="group" aria-label="Classic finishes"></div></div>
+<div><label>Patterns · 10</label><div id="patterns" role="group" aria-label="Livery Lab"></div></div>
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
@@ -74,6 +81,8 @@ const models={
   Heron:Uint8Array.from(atob('HERONBASE'),c=>c.charCodeAt(0)),
   Tern:Uint8Array.from(atob('TERNBASE'),c=>c.charCodeAt(0))
 };
+/* PANELS */
+/* LIVERY */
 /* MODEL */
 </script>
 </body></html>

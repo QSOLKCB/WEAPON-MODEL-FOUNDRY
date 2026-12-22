@@ -47,6 +47,35 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
             page.click('#save')
         assert event.value.suggested_filename=='Kestrel-C9-PDW-Irons-Sleeve-Oxide.glb'
         return event.value.path().read_bytes()
+    def patterns(tag):
+        page.click('#reset')
+        select('modes','Side')
+        names=['Breakwater','Crucible','Saltpan','Relay','Aurora','Contour','Sunburst','Terrazzo','FoundryShift','Kintsugi']
+        assert page.locator('#patterns button').count()==len(names)
+        seen=set()
+        for name in names:
+            select('patterns',name)
+            painted()
+            assert page.inner_text('#finish')==name
+            assert page.locator('#swatches [aria-pressed=true]').count()==0
+            assert page.locator('#patterns [aria-pressed=true]').count()==1
+            seen.add(page.eval_on_selector('#stage','canvas=>canvas.toDataURL()'))
+        assert len(seen)==10
+        capture(tag+'-kintsugi')
+        with page.expect_download() as event:
+            page.click('#save')
+        assert event.value.suggested_filename=='Kestrel-C9-Field-Reflex-Short-Kintsugi.glb'
+        data=event.value.path().read_bytes()
+        select('swatches','Basalt')
+        assert page.locator('#patterns [aria-pressed=true]').count()==0
+        select('families','Peregrine')
+        select('patterns','Breakwater')
+        select('modes','Hip')
+        page.click('#eco')
+        capture(tag+'-breakwater-hip')
+        select('families','Kestrel')
+        assert page.inner_text('#finish')=='Dune'
+        return data
     def tern(tag):
         select('families','Tern')
         assert page.is_hidden('#stockRow')
@@ -173,6 +202,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
           let ext=gl.getExtension('WEBGL_debug_renderer_info');
           return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}"""))
         page.context.set_offline(True)
+        served_skin=patterns('served')
         served=export()
         served_tern=tern("served")
         served_swift=swift("served")
@@ -201,6 +231,9 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         page.click('#reset')
         assert '21,624' in page.inner_text('#stats')
         assert page.get_attribute('#eco','aria-pressed')=='false'
+        skin=patterns('offline')
+        assert skin==served_skin==(out/'expected-skin.glb').read_bytes()
+        (out/'browser-skin.glb').write_bytes(skin)
         actual=export()
         assert actual==served==(out/'expected.glb').read_bytes()
         (out/'browser.glb').write_bytes(actual)
@@ -247,6 +280,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         select('families','Ibis')
         capture('mobile-ibis')
         select('families','Peregrine')
+        select('patterns','FoundryShift')
         capture('mobile-peregrine')
         for w in (320,370,371,390,430,431,540,541,780,781,1200,1201,1280,1470,1471,1730,1731,1990,1991):
             page.set_viewport_size({'width':w,'height':844})

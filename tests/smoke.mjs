@@ -132,3 +132,16 @@ for(let i=0;i<3;i++){
   assert.equal(els.swatches.buttons.length,5);
 }
 console.log('Repeated family swaps, variants and resets passed');
+assert.equal(els.patterns.buttons.length,10);
+for(const button of els.patterns.buttons){
+  button.click();next(310);
+  assert.equal(els.finish.textContent,button.dataset.id);
+  assert.equal(els.patterns.buttons.filter(b=>b['aria-pressed']).length,1);
+  assert(els.swatches.buttons.every(b=>!b['aria-pressed']));
+}
+els.swatches.buttons[2].click();next(320);
+assert.equal(els.finish.textContent,'Lichen');
+assert(els.patterns.buttons.every(b=>!b['aria-pressed']));
+els.patterns.buttons[0].click();els.families.buttons[1].click();next(330);
+assert.equal(els.finish.textContent,'Porcelain');
+assert(els.patterns.buttons.every(b=>!b['aria-pressed']));
