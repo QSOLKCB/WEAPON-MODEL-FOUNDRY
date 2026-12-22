@@ -1,6 +1,6 @@
 # Weapon Model Foundry
 
-**WMF-002H · The Armoury** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 200 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-003A · The Livery Lab** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
 
@@ -13,6 +13,26 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** to save the current variant. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## WMF-003A · The Livery Lab
+
+Choose a round swatch for a classic finish or select a patterned tile below it. Each tile shows the actual artwork. Hover or focus to identify a design. The finish name above the swatches tracks the selection. Try **Kintsugi** on Kestrel in Side view, then **Breakwater** on Peregrine in Hip view.
+
+| Top row | Bottom row |
+| --- | --- |
+| Breakwater · teal swells and white wakes | Contour · ivory elevation lines |
+| Crucible · ember fissures | Sunburst · mustard and orange fans |
+| Saltpan · eroded mineral flats | Terrazzo · coloured stone chips |
+| Relay · mint traces and gold contacts | FoundryShift · hazard bars and registration marks |
+| Aurora · violet and turquoise ribbons | Kintsugi · gold seams on cobalt |
+
+![Ten pattern studies in row order on Kestrel, Tern and Peregrine](docs/Liveries.png)
+
+The [indexed artwork](art/skins.json) defines a 256 × 128 panel, ink palette, trim, grain, roughness and metalness for each design. The projection uses the full family bounds so swapping parts keeps the artwork in place. Only the coat receives the texture. Trim uses its own flat colour. Sights, signal colours, indices and other materials keep their original values.
+
+**Export GLB** embeds a single palette PNG and coat UV coordinates for the selected pattern. For example, `Kestrel-C9-Field-Reflex-Short-Kintsugi.glb` opens in Blender without a texture folder. The 400 patterned exports add 36,292–43,624 bytes each compared with their stock counterparts. The original 200 configurations remain texture-free.
+
+The handoff artwork and study sheet came from the WMF-003A Antigravity return against `09461effcd1dd13d2e7687d05e7716a5d51da5f1`. The original kit verified all 580 coverage checks. The artwork SHA-256 is `57a9b0e33a22a6ea88b7745bc596de9b9203b39b364828513bee3b6aa8b818a8`.
 
 ## Peregrine S9 · The Long Watch
 
@@ -172,8 +192,8 @@ git diff --exit-code -- index.html
 ```
 
 - `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and thirty-two Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
-- `bun tests/test.mjs` checks 200 configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
+- `studio.html` and `app.js` define the UI and exporter. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `bun tests/test.mjs` checks 200 classic and 400 patterned configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks

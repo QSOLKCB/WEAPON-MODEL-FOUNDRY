@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {load} from './load.mjs';
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script type="module">')[1].split('</script>')[0];
 let out=src.split('// UI')[0]+String.raw`
-export {choose,filename,scene,setModel,pack,state,camera,root,finishes,T,materials};
+export {choose,filename,scene,setModel,pack,state,camera,root,finishes,T,materials,catalogue,panels};
 `;
 const app=await load(out);
 const {choose,filename,setModel,pack,state,camera,root,finishes,T}=app;
@@ -245,3 +245,7 @@ setModel();
 assert.deepEqual(pack(),kestrel);
 assert.equal(tested,200);
 console.log('200 configurations, nine families, clear Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine reticles and exact Kestrel round trip');
+
+// Verify every skin on every silhouette, then switch back to the clean export.
+const {checkSkins}=await import('./skins.mjs');
+checkSkins(app);

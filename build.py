@@ -2,6 +2,7 @@
 import base64
 from pathlib import Path
 import sys
+from art.livery import collection
 
 root = Path(__file__).resolve().parent
 build = root / 'build'
@@ -25,6 +26,8 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('KINGFISHERBASE', encode(kingfisher)),
         ('IBISBASE', encode(ibis)),
         ('PEREGRINEBASE', encode(peregrine)),
+        ('/* PANELS */', 'const panels=' + collection() + ';'),
+        ('/* LIVERY */', (root / 'livery.js').read_text()),
         ('/* MODEL */', (root / 'app.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),

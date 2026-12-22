@@ -78,7 +78,7 @@ const catalogue={
   }
 };
 const state={},scene=new T.Scene();
-let family,spec,doc,bin,data,root,materials,finishes;
+let family,spec,doc,bin,data,root,materials,finishes,coatUV;
 const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
 const active=name=>spec.base.includes(name)||selected().includes(name);
 const modelName=()=>family+'-'+spec.series;
@@ -86,27 +86,52 @@ const filename=()=>[modelName(),...selected(),state.swatches].join('-')+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
   const i=spec.roles.indexOf(m.name);
+  const skin=liveries.get(state.swatches);
+  if(skin&&i>=0)return i===0?[1,1,1]:new T.Color(skin.trim).toArray();
   return i<0||state.swatches==='Porcelain'?(m.pbrMetallicRoughness.baseColorFactor??[1,1,1,1]).slice(0,3):new T.Color(finishes[state.swatches][i]).toArray();
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
+function surface(m){
+  const skin=m.name===spec.roles[0]&&liveries.get(state.swatches);
+  const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m),1]};
+  if(skin)Object.assign(pbr,{roughnessFactor:skin.roughness,metallicFactor:skin.metalness,baseColorTexture:{index:0}});
+  return pbr;
+}
 function pack(){
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-002H · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const skin=liveries.get(state.swatches);
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / '+(skin?'WMF-003A':'WMF-002H')+' · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
+  function append(bytes,props={}){
+    blocks.push([length,bytes]);
+    const index=j.bufferViews.push({...props,buffer:0,byteOffset:length,byteLength:bytes.length})-1;
+    length=(length+bytes.length+3)&~3;
+    return index;
+  }
+  if(skin){
+    j.images=[{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
+    j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
+    j.textures=[{source:0,sampler:0}];
+  }
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];
     const offset=bin+(b.byteOffset||0);
-    blocks.push([length,data.subarray(offset,offset+b.byteLength)]);
-    j.bufferViews.push({...b,byteOffset:length});length=(length+b.byteLength+3)&~3;
-    return j.accessors.push({...a,bufferView:j.bufferViews.length-1})-1;
+    const bufferView=append(data.subarray(offset,offset+b.byteLength),b);
+    return j.accessors.push({...a,bufferView})-1;
   }
   for(const n of doc.nodes.filter(n=>active(n.name))){
     const mesh=doc.meshes[n.mesh];
     const primitives=mesh.primitives.map(p=>{
       if(!used.has(p.material)){
         const m=doc.materials[p.material];
-        used.set(p.material,j.materials.push({...m,pbrMetallicRoughness:{...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m),1]}})-1);
+        used.set(p.material,j.materials.push({...m,pbrMetallicRoughness:surface(m)})-1);
       }
-      return {attributes:{POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)},indices:add(p.indices),material:used.get(p.material)};
+      const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
+      if(skin&&coatUV.has(p)){
+        const uv=coatUV.get(p);
+        const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
+        attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
+      }
+      return {attributes,indices:add(p.indices),material:used.get(p.material)};
     });
     j.scenes[0].nodes.push(j.nodes.length);
     j.nodes.push({name:n.name,mesh:j.meshes.push({name:mesh.name,primitives})-1});
@@ -146,11 +171,19 @@ function choose(name){
     const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType];
     return new T.BufferAttribute(new Type(data.buffer,bin+(b.byteOffset||0)+(a.byteOffset||0),a.count*n),n);
   }
+  const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
+  const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
+  coatUV=new Map();
   for (const node of doc.nodes){
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
+      if(doc.materials[p.material].name===spec.roles[0]){
+        const uv=projectCoat(geo.attributes.position,minZ,length,spec.pivot);
+        coatUV.set(p,uv);
+        geo.setAttribute('uv',uv);
+      }
       const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
     }
   }
@@ -192,7 +225,15 @@ function setModel(){
   for(const group of root.children)if(group.visible)box.expandByObject(group);
   const start=box.min.z,end=box.max.z;
   centre=(start+end)/2;span=end-start;
-  materials.forEach((m,i)=>m.color.fromArray(pigment(doc.materials[i])));
+  materials.forEach((m,i)=>{
+    const pbr=surface(doc.materials[i]);
+    m.color.fromArray(pbr.baseColorFactor);
+    m.metalness=pbr.metallicFactor??1;
+    m.roughness=pbr.roughnessFactor??1;
+    const map=pbr.baseColorTexture?liveries.get(state.swatches).map:null;
+    if(Boolean(map)!==Boolean(m.map))m.needsUpdate=true;
+    m.map=map;
+  });
   return count;
 }
 // UI
@@ -229,6 +270,7 @@ function sync(){
   for(const k of Object.keys(state)){
     for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state[k]);
   }
+  for(const b of $('patterns').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state.swatches);
   $('variant').textContent=Object.entries(spec.choices).map(([k,map])=>map[state[k]]).join('  /  ');
   $('finish').textContent=state.swatches;
   $('eco').setAttribute('aria-pressed',eco);
@@ -266,6 +308,15 @@ function configure(){
       $(k).appendChild(b);
     }
   }
+}
+for(const [name,skin] of liveries){
+  const button=document.createElement('button');
+  button.dataset.id=name;
+  button.title=name;
+  button.setAttribute('aria-label',name);
+  button.style.backgroundImage='url(data:image/png;base64,'+btoa(String.fromCharCode(...skin.png))+')';
+  button.onclick=()=>{state.swatches=name;sync();};
+  $('patterns').appendChild(button);
 }
 for(const b of $('modes').querySelectorAll('button')){
   b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
