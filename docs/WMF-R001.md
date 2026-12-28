@@ -1,0 +1,17 @@
+# WMF-R001 · The Surface Refinery
+
+[Workshop](../README.md) · [Roadmap](../ROADMAP.md)
+
+## Starting point
+
+The immutable [source snapshot](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/tree/90d03031e4c25106e917bc8d3df71f88b5e690f9) contains the original geometry, materials and defaults. Restore the entire snapshot with `git archive 90d03031e4c25106e917bc8d3df71f88b5e690f9 | tar -x -C build/start` after creating that directory. Check [original checksums](r001/original.sha256) there. This is the WMF-003A workshop, distinct from the much earlier WMF-001 proof in `build/baseline.html`.
+
+### Audit before editing
+
+- The published HTML passed checksum, repack, Bun catalogue and smoke, headless Chrome with SwiftShader at the local project prefix and offline file, Blender imports and the eight isolated return tests. Blender 5.0.1 passed the geometry checks but changed the HTML digest. The pinned Blender 4.3.2 reproduced it exactly in a clean directory. Keep the toolchain fixed for byte comparisons.
+- The catalogue has 8 Kestrel silhouettes and 4 each for Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine. Each has 5 classic choices (Dune or Porcelain plus 4 shared) and the same 10 patterns. Enumeration confirms 40 × 5 = 200 classic and 40 × 10 = 400 patterned exports. Dune and Porcelain are family defaults, so there are six different classic names across the workshop.
+- Kestrel uses batched prisms. The other eight share checked convex profiles and mirrored pairs from the original handoff reader. The bevel pass uses one segment and welds very close vertices. Alternatives overlap by design in the masters. The workshop selects groups and repacks indexed primitives, one per material per part. Positions already carry the transforms. No hierarchy or animation needs baking.
+- The [original geometry record](../tests/original-geometry.json) fingerprints oriented triangles per part and role. Across the nine masters each material group had closed, consistently paired edges after welding by position, finite coordinates, unit normals, positive signed normal agreement, no collapsed or duplicate triangles. This does not rule out intersections between decorative solids. The layered rails, pads and inset plates include buried faces. Avoid indiscriminate unions across roles or interchangeable parts.
+- The original length projection collapsed 972 coat triangles across the complete masters to zero UV area, including 70 on Kestrel. An end face with constant Z had constant U. The runtime culled back faces while the GLB advertised double-sided materials. Reopening Kintsugi Hip in Three under the same lights changed 93,407 RGBA components at 1280 × 720. Chrome also requested a missing root favicon on HTTP.
+- The rear housing appears almost solid black in ADS. Two adjacent orange rectangles coalesce at reduced resolution. The thin steel line and five tiny heel pads on Field have less screen presence than its broad shoulder and triangular opening. Hip loses the near panel seam against the repeated top ribs. Retain the opening, the stepped top line and the warm accent family.
+- Changing families disposes mesh buffers and materials. All ten RGBA rasters and PNGs are retained at startup, even for classic users. The two preview canvases share one renderer, which also rebuilds a shadow map on every spin frame. The camera looks down −Z with Y up in ADS. The vertical field of view stays fixed even on narrow, tall screens.
