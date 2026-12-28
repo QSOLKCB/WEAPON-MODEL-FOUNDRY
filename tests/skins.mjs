@@ -111,8 +111,8 @@ export function checkSkins(app){
           assert.equal(uv.length*3,xyz.length*2);
           painted+=uv.length;
           for(let j=0;j<xyz.length;j+=3){
-            assert.equal(uv[j/3*2],Math.fround((xyz[j+2]-box.min.z)/length));
-            assert.equal(uv[j/3*2+1],Math.fround(.5-2*(xyz[j+1]-spec.pivot)/length+.7*Math.abs(xyz[j])/length));
+            assert.equal(uv[j/3*2],Math.fround((xyz[j+2]-box.min.z+.48*xyz[j])/length));
+            assert.equal(uv[j/3*2+1],Math.fround(.5-2*(xyz[j+1]-spec.pivot)/length-.7*xyz[j]/length));
           }
         }
         assert(painted>0);

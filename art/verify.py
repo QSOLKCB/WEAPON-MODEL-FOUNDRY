@@ -46,7 +46,7 @@ peregrine={'Chassis','Grip','Shroud'}
 for pair,expected_count in zip(itertools.product(('Prism','Meridian'),('Truss','Glacier')),(2680,2632,2944,2896)):
     assert verify(out/'check'/(''.join(pair)+'.glb'),pair,peregrine)==expected_count
 if '--browser' in __import__('sys').argv:
-    assert verify(out/'browser.glb', ['PDW','Irons','Sleeve']) == 19436
+    assert verify(out/'browser.glb', ['PDW','Irons','Sleeve']) == 19152
     colour = bpy.data.materials['Cerakote'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
     expected = [((n/255+.055)/1.055)**2.4 for n in (182,82,50)]
     assert max(abs(a-b) for a,b in zip(colour, expected)) < .00001

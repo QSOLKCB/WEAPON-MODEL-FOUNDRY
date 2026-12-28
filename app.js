@@ -123,7 +123,7 @@ function pack(){
     const primitives=mesh.primitives.map(p=>{
       if(!used.has(p.material)){
         const m=doc.materials[p.material];
-        used.set(p.material,j.materials.push({...m,pbrMetallicRoughness:surface(m)})-1);
+        used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m)})-1);
       }
       const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
       if(skin&&coatUV.has(p)){

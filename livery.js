@@ -53,13 +53,14 @@ const liveries=new Map(panels.map(panel=>{
   return [panel.name,{map,png,trim:panel.trim,roughness:panel.roughness/100,metalness:panel.metalness/100}];
 }));
 
+// Oblique U covers transverse end caps. Signed V avoids folding across X=0.
 // Keep one projection for all variants. Store unclamped UVs and clamp at
 // sampling time so triangles crossing the image boundary interpolate correctly.
 function projectCoat(position,minZ,length,pivot){
   const uv=new Float32Array(position.count*2);
   for(let i=0;i<position.count;i++){
-    uv[i*2]=(position.getZ(i)-minZ)/length;
-    uv[i*2+1]=.5-2*(position.getY(i)-pivot)/length+.70*Math.abs(position.getX(i))/length;
+    uv[i*2]=(position.getZ(i)-minZ+.48*position.getX(i))/length;
+    uv[i*2+1]=.5-2*(position.getY(i)-pivot)/length-.70*position.getX(i)/length;
   }
   return new T.BufferAttribute(uv,2);
 }

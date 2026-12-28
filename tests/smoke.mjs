@@ -28,7 +28,7 @@ for(const k of ['stock','optic','front','swatches','modes'])for(const b of els[k
 els.stage.onpointerdown({clientX:0,clientY:1});els.stage.onpointermove({clientX:55,clientY:125});next(170);
 els.swap.click();els.eco.click();next(200);assert.equal(els.stage.width,644);
 els.reset.click();next(240);assert.equal(els.stage.width,990);
-assert(els.stats.textContent.includes('21,624'));assert(rendered>=30);
+assert(els.stats.textContent.includes('21,796'));assert(rendered>=30);
 console.log('UI logic passed with stub DOM and renderer',rendered);
 for(let i=0;i<3;i++){
   els.families.buttons[1].click();next(250);
