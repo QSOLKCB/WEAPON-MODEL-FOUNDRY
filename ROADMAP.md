@@ -2,7 +2,38 @@
 
 [Back to the workshop](README.md)
 
-The goal is a library of **100 original FPS game props** that artists can inspect, customise and export offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9 count as nine designs.
+The workshop lets artists inspect, customise and export original game props offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9 count as nine designs.
+
+## The refinement phase · Nine designs first
+
+The workshop has 40 silhouettes, 200 classic configurations and 400 patterned configurations. The next reviews focus on those nine designs. The longer-term catalogue target remains in WMF-007. New finishes, clips and levels of detail do not increase the design count.
+
+### First · Can the artist see the same finish after export?
+
+Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Reflex / Short configuration. Compare Dune with Kintsugi. Keep a copy of the original files and record the camera, light, render scale and source revision.
+
+- [ ] Capture Hip and ADS at full and 65% resolution. Mark the outline, clear sight opening and any panel seam that disappears at the lower scale. Refine one surface at a time and report the added triangles.
+- [ ] Complete the neutral, warm and cool lighting comparison in WMF-003. Apply one optional wear treatment. With wear off, recover the original finish. Check the pattern at part boundaries and keep the classic finish free of added texture cost.
+- [ ] Reopen the exported GLBs in Blender and 3D Lab with networking disabled. Compare part transforms, UVs, material factors, embedded image dimensions and colour samples. Keep visual judgements under matched lighting separate from the data comparison.
+- [ ] Repeat the [catalogue checks](tests/test.mjs) and [browser checks](tests/browser.py). Compare all 600 configurations against their own starting geometry and material roles. Record file-size changes for classic and patterned exports separately.
+
+### Next · One mechanical animation through the whole pipeline
+
+Start WMF-004 with a single inspect clip for the Tern P4. Give each moving piece a named pivot in the editable source. Keep the existing static export available.
+
+1. Capture the first, middle and last poses. Scrub backwards and interrupt the preview by switching families. Returning to idle must restore the original transforms.
+2. Reopen the animated GLB in a second viewer and compare the same poses. Check for clipping and a clear sight line, then export the static version and compare it with the original at rest.
+3. Try the static model in Pier Zero at its actual display size. Record which details survive the consumer's mesh conversion. Keep timing and hit detection in the game. Use the result to choose which details WMF-006 must protect.
+
+### Later · Make reduced models and presets portable
+
+| Review | First case | Failure to catch |
+| --- | --- | --- |
+| WMF-005 | Save a non-default part and pattern combination, undo it and reload the preset offline. | An unknown part silently changes the current model. |
+| WMF-006 | Compare the Puffin lamp ring and the Kingfisher fork at three distances. Measure bytes, triangles and draw calls. | A cheaper mesh fills an opening or loses its identifying colour at inventory scale. |
+| WMF-008 | Load, replace and dispose of the same small set in each client. | Transforms, materials or retained GPU resources accumulate after repeated swaps. |
+
+Attach matched images, the model configuration, source and export hashes and any remaining hardware checks to each review. Keep the open WMF-001 and WMF-001A checks below visible until there is evidence for them.
 
 ## Where the project stands
 
