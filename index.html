@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Texture Foundry</title>
+<title>Weapon Model Foundry · The Lighting Studio</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -196,6 +196,32 @@ aside:has(#textureEditor:not([hidden]))>:not(#textureEditor,#lights,#stats){disp
 #stage.painting{outline:2px solid #ff814e;outline-offset:-2px}
 section:has(#stage.painting) #hint{color:#ffc09d}
 @media(max-width:780px){#textureEditor{max-width:512px;width:100%;align-self:center}}
+#studioOpen{color:#ffd3bf;border-color:#8c553e;background:#34241e;padding:7px 9px}
+#studioOpen:before{content:'☀';color:#ffa071;margin-right:5px}
+#studioTitle:not([hidden]),aside>h2{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#studioTitle button{padding:7px 10px}
+aside:has(#studioPanel:not([hidden])){display:flex;gap:10px}
+aside:has(#studioPanel:not([hidden]))>:not(#studioPanel,#studioTitle,#lights,#stats){display:none}
+#studioPanel:not([hidden]){display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#studioPanel label,#lights .dial{margin:0;letter-spacing:.35px;font-size:11px}
+#studioPanel select{padding:6px;font-size:12px}
+#studioPanel button{padding:9px 6px;font-size:12px}
+#studioPanel small{display:block;border-top:1px solid var(--b);padding-top:12px;margin-top:4px}
+#studioPanel .row{gap:6px}
+#studioPanel .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#studioPanel input[type=checkbox]{width:auto;vertical-align:middle}
+#studioPanel p,#unavailable{font:12px/1.4 Arial;color:#b6c4cb;margin:0}
+#studioPanel select:disabled,#studioPanel input:disabled{opacity:.45}
+.dial{display:grid;align-items:center;grid-template-columns:68px minmax(0,1fr) 40px;gap:5px}
+.dial output{text-align:right;color:#ffcbaf;font:12px monospace}
+.dial input[type=range]{height:21px}
+#lights .dial{margin-top:6px}
+#layerLabel{position:absolute;bottom:124px;left:50%;transform:translateX(-50%);background:#12191eed;border-radius:4px;padding:6px 10px;pointer-events:none}
+#canvasRow[data-paper=true] :is(.caption b,.caption div),#canvasRow[data-paper=true]~:is(#title,#hint){color:#202a34;text-shadow:none}
+#canvasRow[data-paper=true]~#title :is(span,small,#variant){color:#384553}
+@media(max-width:780px){#layerLabel{bottom:92px}#studioPanel button{min-height:36px}.dial input[type=range]{height:30px}}
+@media(max-width:540px){#canvasRow.paired~#layerLabel{bottom:98px}}
+@media(max-width:370px){aside>h2{font-size:16px}#studioOpen{font-size:12px}}
 </style><!--
 The MIT License
 
@@ -225,7 +251,7 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R004</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R005</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
@@ -244,9 +270,10 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <div class="caption" id="liveCaption" hidden><b id="liveName"></b><div id="liveDetails"></div></div></div>
 </div><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
+<small id="layerLabel" hidden></small>
 <div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
-<aside><h2>Configuration</h2>
+<aside><h2>Configuration <button id="studioOpen" aria-controls="studioPanel" aria-expanded="false">Lighting Studio</button></h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
 <div id="animator" hidden>
 <div class="row"><small>Animator</small><span id="clock"></span></div>
@@ -298,10 +325,40 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
+<div id="studioTitle" hidden><h2>Lighting Studio</h2><button id="studioBack">Done</button></div>
 <div id="lights"><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
 <option value="Neutral">Neutral studio</option><option value="Warm">Warm industrial</option>
 <option value="Cool">Cool industrial</option><option value="Original">Original · WMF-003A</option>
-</select><input aria-label="Key light angle" type="range" min="-160" max="160" value="-36" id="sun"></div>
+<optgroup label="Studio sets"><option value="Loft">Loft · daylight</option><option value="Ember">Ember · copper</option><option value="Polar">Polar · ice edge</option></optgroup>
+</select>
+<label class="dial">Key angle<input type="range" min="-160" max="160" value="-36" id="sun"><output id="sunOut" for="sun"></output></label>
+<p id="unavailable" hidden>Reflections unavailable · using direct lights</p></div>
+<div id="studioPanel" hidden>
+<label class="dial">Height<input type="range" min="35" max="210" id="height"><output id="heightOut" for="height"></output></label>
+<label class="dial">Key power<input type="range" min="0" max="180" id="power"><output id="powerOut" for="power"></output></label>
+<label class="dial">Rim power<input type="range" min="0" max="200" id="rim"><output id="rimOut" for="rim"></output></label>
+<label class="dial">EV<input type="range" min="-20" max="20" id="ev"><output id="evOut" for="ev"></output></label>
+<div class="row"><label for="shadow">Shadows</label><select id="shadow"><option>Off</option><option>Crisp</option><option>Standard</option><option>Soft</option></select>
+<label><input id="floor" type="checkbox">Floor</label></div>
+<div class="row"><label for="environment">Environment</label><select id="environment"><option>Softboxes</option><option>Windows</option><option>Strips</option></select></div>
+<label class="dial">Rotation<input type="range" min="-180" max="180" id="rotation"><output id="rotationOut" for="rotation"></output></label>
+<label class="dial">Strength<input type="range" min="0" max="200" id="strength"><output id="strengthOut" for="strength"></output></label>
+<small>Surface inspection</small>
+<div class="pair"><select id="pass" aria-label="Material channel"><option value="Lit">Lit model</option><option value="Base">Base colour</option><option>Roughness</option><option>Metallic</option><option value="Normals">View normals</option></select>
+<select id="backdrop" aria-label="Backdrop"><option value="Clear">Transparent</option><option>Paper</option><option>Copper</option><option>Night</option><option>Slate</option></select></div>
+<small>Turntable</small>
+<label class="dial">Orbit<input type="range" min="-180" max="180" id="azimuth"><output id="azimuthOut" for="azimuth"></output></label>
+<label class="dial">Tilt<input type="range" min="-84" max="84" id="tilt"><output id="tiltOut" for="tilt"></output></label>
+<div class="row"><button id="previousView">−45°</button><button id="rotate">Spin</button><button id="nextView">+45°</button>
+<select id="rate" aria-label="Spin rate"><option value="-6">−6 rpm</option><option value="-4">−4 rpm</option><option value="-2">−2 rpm</option><option value="2">2 rpm</option><option value="4">4 rpm</option><option value="6">6 rpm</option></select></div>
+<small>Catalogue photography</small>
+<select id="photoSize" aria-label="Photo size"><option value="HD">Landscape · 1280 × 720</option><option value="FullHD">Landscape · 1920 × 1080</option><option value="Square">Square · 2048 × 2048</option></select>
+<div class="pair"><button id="photo" class="primary">Photo PNG ↓</button><button id="sheet">8 views PNG ↓</button></div>
+<p>Capture pauses motion. Photos use the live design (B) alone. Eight views fit one orbit in a 2560 × 720 sheet.</p>
+<div class="pair"><button id="loadShot">Load shot</button><button id="saveShot">Save shot ↓</button></div>
+<p>A shot saves the design, pose, camera and light settings together. GLBs stay unchanged.</p>
+<button id="studioReset">Reset studio &amp; camera</button>
+</div>
 <div id="stats" aria-live="polite">Loading model…</div></aside></main>
 <footer><span id="status">Offline &nbsp; / &nbsp; Preparing scene</span><span>Blender · Three.js &nbsp; / &nbsp; Game art</span></footer>
 <script type="module">
@@ -840,10 +897,10 @@ function checkMotion(motion){
     });
   }
 }
-function readPreset(text){
+function readFileData(text){
   if(new TextEncoder().encode(text).length>presetLimit)throw RangeError('Preset exceeds 16 KiB');
   let d;
-  try{d=JSON.parse(text);}catch{throw RangeError('Invalid JSON. Choose a Foundry preset.');}
+  try{d=JSON.parse(text);}catch{throw RangeError('Invalid JSON. Choose a Foundry preset or shot.');}
   // JSON.parse keeps only the last duplicate. Reject ambiguous designs,
   // including keys that differ only in their JSON escape spelling.
   const fields=[];
@@ -856,6 +913,12 @@ function readPreset(text){
       fields.at(-1).add(id);
     }
   }
+  return d;
+}
+function readPreset(text){
+  return checkDesign(readFileData(text));
+}
+function checkDesign(d){
   if(d?.format!=='wmf-preset')throw RangeError('Expected a wmf-preset JSON file');
   if(d.version!==1&&d.version!==2)throw RangeError('Unsupported preset version. This workshop reads versions 1 and 2.');
   if(d.version===2&&!Object.hasOwn(d,'texture'))throw RangeError('Missing texture for preset version 2');
@@ -1245,11 +1308,12 @@ const rigs={
   Original:[0xf4faff,0xc4c9da,0xfff1da,0xc6e7ff,0xfff8f3],
   Neutral:[0xffffff,0xd1d1d1,0xffffff,0xffffff,0xffffff],
   Warm:[0xffe2bd,0xc4a692,0xffbc76,0xffd8a6,0xdceaff],
-  Cool:[0xd1e7ff,0x939dc1,0x9acfff,0xc4eaff,0xffdfca]
+  Cool:[0xd1e7ff,0x939dc1,0x9acfff,0xc4eaff,0xffdfca],
+  Loft:[0xf4f8ff,0xc5cedb,0xfff7ec,0xc8edff,0xdcecff],
+  Ember:[0xffddbb,0x82607b,0xffad63,0xff8040,0x80caff],
+  Polar:[0xbcd9ff,0x787fa1,0x7edcff,0xa1edff,0xffbc97]
 };
-// One linear studio panorama for the lifetime of the renderer. Three filters
-// this into a roughness-dependent reflection map on first use.
-let studio=null;
+// Keep the original neutral panorama for legacy reflection comparisons.
 function softboxes(){
   const data=new Uint8Array(256*128*4);
   for(let y=0;y<128;y++)for(let x=0;x<256;x++){
@@ -1264,19 +1328,164 @@ function softboxes(){
   map.needsUpdate=true;
   return map;
 }
-function illuminate(name,angle,reflect){
-  const [top,bottom,k,r,f]=rigs[name];
-  scene.environment=name!=='Original'&&reflect?studio:null;
-  scene.environmentIntensity=.62;
+
+// Generated linear radiance above 1.0 gives rough and polished surfaces
+// different highlights. Three r169 prefilters each environment on first use.
+const panoramas=new Map();
+function panorama(name){
+  if(name==='Softboxes')return softboxes();
+  const w=512,h=256,data=new Uint16Array(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const lat=((y+.5)/h-.5)*Math.PI,lon=((x+.5)/w-.5)*Math.PI*2;
+    const u=Math.cos(lat)*Math.cos(lon),v=Math.sin(lat),z=Math.cos(lat)*Math.sin(lon);
+    let r=.025,g=.03,b=.045;
+    if(name==='Windows'){
+      // A skylight with narrow mullions, a white bounce card and a dark floor.
+      const day=.14+.23*v;
+      if(v>0){r=day;g=day*1.1;b=day*1.3;}
+      if(v>.58&&Math.abs(u)<.62&&Math.abs(z)<.8&&Math.abs(z)>.025&&Math.abs(u)>.02){
+        r=2.8;g=3.1;b=3.5;
+      }
+      if(u<-.63&&v>-.28&&v<.59&&Math.abs(z)<.56&&Math.abs(z)>.035){
+        r=4.4;g=4.2;b=3.9;
+      }
+      if(u>.82&&Math.abs(v)<.32){r=1.4;g=1.26;b=1.16;}
+    }else{
+      // Opposed strip banks and a thin ceiling panel for grazing highlights.
+      if(Math.abs(z)>.48&&Math.abs(v)<.65&&(Math.abs(u+.52)<.054||Math.abs(u+.32)<.033)){
+        r=z>0?6.8:1.5;g=z>0?3.5:4.8;b=z>0?1.4:7;
+      }
+      if(v>.65&&Math.abs(u)<.16){r=3;g=3.5;b=4;}
+      if(u>.89&&Math.abs(v)<.06){r=4;g=4;b=4;}
+    }
+    const i=4*(y*w+x);
+    data[i]=T.DataUtils.toHalfFloat(r);
+    data[i+1]=T.DataUtils.toHalfFloat(g);
+    data[i+2]=T.DataUtils.toHalfFloat(b);
+    data[i+3]=15360; // float16 1.0
+  }
+  const map=new T.DataTexture(data,w,h,T.RGBAFormat,T.HalfFloatType);
+  map.mapping=T.EquirectangularReflectionMapping;
+  map.needsUpdate=true;
+  return map;
+}
+const shadowTypes={Off:T.PCFSoftShadowMap,Crisp:T.BasicShadowMap,Standard:T.PCFSoftShadowMap,Soft:T.PCFShadowMap};
+const studioStyles={
+  Loft:{reflect:true,environment:'Windows',strength:56,sun:-42,height:138,power:85,rim:80,shadow:'Soft',floor:true,backdrop:'Paper'},
+  Ember:{reflect:true,environment:'Strips',strength:85,rotation:42,sun:46,height:53,power:125,rim:175,shadow:'Soft',floor:true,backdrop:'Copper'},
+  Polar:{reflect:true,environment:'Strips',strength:114,rotation:-65,sun:-72,height:62,power:84,rim:160,shadow:'Crisp',floor:true,backdrop:'Night'}
+};
+const backdrops={Paper:['#f9f7ef','#a8b3bf'],Copper:['#815442','#190f17'],Night:['#25516b','#0c101d'],Slate:['#52636c','#141b20']};
+const passes=['Lit','Base','Roughness','Metallic','Normals'];
+const photoSizes={HD:[1280,720],FullHD:[1920,1080],Square:[2048,2048]};
+const ranges={sun:[-160,160],height:[35,210],power:[0,180],rim:[0,200],ev:[-20,20],rotation:[-180,180],strength:[0,200]};
+function lightingPreset(rig='Neutral'){
+  return {rig,sun:-36,height:91,power:100,rim:100,ev:0,shadow:'Standard',floor:false,
+    reflect:false,environment:'Softboxes',rotation:0,strength:62,backdrop:'Clear',...studioStyles[rig]};
+}
+let lamps=lightingPreset(),pass='Lit',photoSize='HD',rate=4;
+const radians=Math.PI/180;
+function wrapAngle(a){
+  if(Math.abs(a)<=Math.PI)return a;
+  return T.MathUtils.euclideanModulo(a+Math.PI,Math.PI*2)-Math.PI;
+}
+function advanceTurn(angle,seconds,rpm){
+  return wrapAngle(angle+seconds*rpm*Math.PI/30);
+}
+function sheetPoses(start,tilt){
+  // A full revolution, clockwise or anticlockwise, without duplicating frame 0.
+  return Array.from({length:8},(_,i)=>({yaw:wrapAngle(start+i*Math.PI/4*Math.sign(rate)),elevation:tilt,zoom:1}));
+}
+function illuminate(settings,renderer){
+  const {rig,sun,height,power,rim:edge,ev,shadow,reflect,environment,rotation,strength}=settings;
+  const [top,bottom,k,r,f]=rigs[rig];
+  if(reflect&&!panoramas.has(environment))panoramas.set(environment,panorama(environment));
+  scene.environment=reflect?panoramas.get(environment):null;
+  scene.environmentRotation.y=rotation*radians;
+  scene.environmentIntensity=strength/100;
   sky.color.set(top);sky.groundColor.set(bottom);
   key.color.set(k);rim.color.set(r);fill.color.set(f);
-  const a=angle*Math.PI/180;
-  key.position.set(-Math.cos(a),.91,Math.sin(a));
+  const side=rig==='Ember'||rig==='Polar';
+  sky.intensity=side?.65:1.35;
+  fill.intensity=side?1.04:1.36;
+  key.intensity=3.3*power/100;
+  rim.intensity=4.1*edge/100;
+  const a=sun*Math.PI/180;
+  key.position.set(-Math.cos(a),height/100,Math.sin(a));
+  key.castShadow=shadow!=='Off';
+  key.shadow.radius=shadow==='Soft'?3.5:1;
+  // Fixed light-space bounds keep the shadow texels still during a turn.
+  const limit=settings.floor?.81:.56;
+  Object.assign(key.shadow.camera,{left:-limit,right:limit,top:limit,bottom:-limit});
+  key.shadow.camera.updateProjectionMatrix();
+  if(renderer){
+    renderer.toneMappingExposure=1.21*2**(ev/10);
+    renderer.shadowMap.type=shadowTypes[shadow];
+  }
   key.shadow.needsUpdate=true;
 }
+
+// Presentation settings stay outside the design history and the asset.
+function studioShot(){
+  return {format:'wmf-shot',version:1,design:design(),lighting:{...lamps},pass,photoSize,rate,
+    view:{mode:state.modes==='Spin'?'Orbit':state.modes,yaw:wrapAngle(yaw),elevation,zoom},
+    pose:player?{clip:player.name,time:player.time}:null};
+}
+function checkShot(value){
+  requireFields(value,['format','version','design','lighting','pass','photoSize','rate','view','pose'],'shot');
+  if(value.format!=='wmf-shot'||value.version!==1)throw RangeError('Unsupported studio shot version');
+  checkDesign(value.design);
+  const {lighting:s,view,pose}=value;
+  requireFields(s,Object.keys(lightingPreset()),'lighting');
+  requireFields(view,['mode','yaw','elevation','zoom'],'camera');
+  for(const [k,[lo,hi]] of Object.entries(ranges)){
+    if(!Number.isInteger(s[k])||s[k]<lo||s[k]>hi)throw RangeError('Invalid light control “'+k+'”');
+  }
+  const known=(list,v)=>typeof v==='string'&&Object.hasOwn(list,v);
+  if(!known(rigs,s.rig)||!known(shadowTypes,s.shadow)||!(s.backdrop==='Clear'||known(backdrops,s.backdrop))||
+     !['Softboxes','Windows','Strips'].includes(s.environment)||typeof s.reflect!=='boolean'||
+     typeof s.floor!=='boolean'||(s.rig==='Original'&&s.reflect))throw RangeError('Invalid studio lighting');
+  if(!passes.includes(value.pass)||!known(photoSizes,value.photoSize)||![-6,-4,-2,2,4,6].includes(value.rate))
+    throw RangeError('Invalid studio capture settings');
+  if(!['Orbit','Side','Hip','ADS'].includes(view.mode)||!Number.isFinite(view.yaw)||Math.abs(view.yaw)>Math.PI||
+     !Number.isFinite(view.elevation)||Math.abs(view.elevation)>1.48||
+     !Number.isFinite(view.zoom)||view.zoom<.74||view.zoom>2.3)throw RangeError('Invalid studio camera');
+  if(value.design.family==='Tern'){
+    requireFields(pose,['clip','time'],'pose');
+    if(!known(motionSource.clips,pose.clip)||!Number.isFinite(pose.time)||pose.time<0||
+       pose.time>motionSource.clips[pose.clip].at(-1)[0])throw RangeError('Invalid shot pose');
+  }else if(pose!==null)throw RangeError('Only Tern supports a shot pose');
+  return value;
+}
+
+// Fit every frame to the same subject radius, including an edited Tern pose.
+// A fixed distance prevents the model pumping in and out between frames.
+function turntable(start,tilt){
+  const poses=sheetPoses(start,tilt);
+  const cameras=poses.map(pose=>camera('Orbit',16/9,viewFrame(),pose));
+  const point=new T.Vector3(),slope=Math.tan(cameras[0].fov*radians/2)*.9;
+  let extra=0;
+  root.updateMatrixWorld(true);
+  for(const group of root.children)if(group.visible)for(const mesh of group.children){
+    const pos=mesh.geometry.attributes.position;
+    for(const c of cameras){
+      const matrix=new T.Matrix4().multiplyMatrices(c.matrixWorldInverse,mesh.matrixWorld);
+      for(let i=0;i<pos.count;i++){
+        point.fromBufferAttribute(pos,i).applyMatrix4(matrix);
+        extra=Math.max(extra,point.z+Math.max(Math.abs(point.x)/c.aspect,Math.abs(point.y))/slope);
+      }
+    }
+  }
+  for(const c of cameras){
+    c.translateZ(extra);
+    c.updateMatrixWorld();
+  }
+  return cameras;
+}
+
 let yaw=-.38,elevation=.229,zoom=1,eco=false,preview='Hip',drag=null;
 let centre=0,span=0;
-function camera(mode,a,view=viewFrame()){
+function camera(mode,a,view=viewFrame(),pose={yaw,elevation,zoom}){
   const {spec,centre,span,optic}=view;
   const tern=spec===catalogue.Tern;
   const c=new T.PerspectiveCamera(32,a,.002,12);
@@ -1289,8 +1498,8 @@ function camera(mode,a,view=viewFrame()){
     if(ads){c.position.set(0,spec.ads[optic],spec.eye);}
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
-    const side=mode==='Side',t=side?0:yaw,h=side?0:elevation;
-    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
+    const side=mode==='Side',t=side?0:pose.yaw,h=side?0:pose.elevation;
+    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/pose.zoom;
     c.position.set(-r*Math.cos(t)*Math.cos(h),spec.pivot+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
     c.lookAt(0,spec.pivot,centre);
   }
@@ -1344,34 +1553,43 @@ function setModel(){
   return count;
 }
 // UI
-let gl;
+let gl,reflectReady=false;
 try{
   gl=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
-  if(gl.extensions?.has('EXT_color_buffer_float'))studio=softboxes();
+  reflectReady=Boolean(gl.extensions?.has('EXT_color_buffer_float'));
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
   // Camera-only moves can reuse the shadow. Every new pose invalidates it.
   key.shadow.autoUpdate=false;
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.21;
 }catch(err){$('status').textContent='WebGL 2 unavailable · GLB export still works';}
 gl?.domElement?.addEventListener('webglcontextlost',()=>{
+  // Detach r169's disposal listeners while the old context is lost.
+  // Otherwise a later family change deletes buffers through stale handles.
+  // The CPU data and the live/pinned designs survive for the next upload.
+  const resources=new Set([inspection,...materials,...panoramas.values()]);
+  for(const livery of liveries.values())resources.add(livery.map);
+  for(const group of [root,pinned?.model,floorPlane])group?.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    resources.add(mesh.geometry).add(mesh.material);
+    if(mesh.material.map)resources.add(mesh.material.map);
+    if(mesh.material.roughnessMap)resources.add(mesh.material.roughnessMap);
+  });
+  for(const resource of resources)resource.dispose();
+  key.shadow.dispose();key.shadow.map=null;
   $('status').textContent='WebGL context lost · GLB export still works';
 });
 gl?.domElement?.addEventListener('webglcontextrestored',()=>{
-  key.shadow.needsUpdate=true;update();
+  applyLights();
 });
 const surfaces=['stage','preview'].map(id=>$(id));
-function draw(canvas,mode,view){
+function draw(canvas,mode,view,model=root){
   if(!gl||gl.getContext?.().isContextLost())return;
   const factor=Math.min(devicePixelRatio,1.75)*(eco?.65:1);
   const w=Math.max(1,Math.round(canvas.clientWidth*factor)),h=Math.max(1,Math.round(canvas.clientHeight*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  gl.setSize(w,h,false);gl.render(scene,camera(mode,w/h,view));
-  // Complete the shared WebGL buffer before the 2D copy and next resize.
-  // ANGLE/GL otherwise intermittently drops late material draws.
-  gl.getContext?.().finish();
-  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(gl.domElement,0,0);
+  renderPhoto(canvas.getContext('2d'),0,0,w,h,camera(mode,w/h,view),model,mode);
 }
-let token=0,prev=0,refresh=true;
+let token=0,prev=null,refresh=true;
 function update(both=true){
   refresh=refresh||both;
   if(!token)token=requestAnimationFrame(paint);
@@ -1384,10 +1602,14 @@ function paint(now){
     refresh=true;
     if(player.playing)update();
   }
-  if(state.modes==='Spin'){yaw+=Math.min(.08,(now-prev)/1000)*.48;update(false);}
-  prev=now;
+  if(state.modes==='Spin'){
+    // Use elapsed time at low frame rates, but ignore long gaps in a hidden tab.
+    if(prev!==null&&now-prev<1000)yaw=advanceTurn(yaw,(now-prev)/1000,rate);
+    showTurn();update(false);
+  }
+  prev=state.modes==='Spin'?now:null;
   if(refresh){
-    if($('textureEditor').hidden)draw(surfaces[1],preview);
+    if($('textureEditor').hidden&&$('studioPanel').hidden)draw(surfaces[1],preview);
     refresh=false;
   }
   if(pinned){
@@ -1396,7 +1618,7 @@ function paint(now){
     scene.add(pinned.model);
     key.shadow.needsUpdate=true;
     try{
-      draw($('reference'),state.modes,comparisonFrame(pinned.frame,current));
+      draw($('reference'),state.modes,comparisonFrame(pinned.frame,current),pinned.model);
     }finally{
       scene.remove(pinned.model);
       root.visible=true;
@@ -1429,6 +1651,7 @@ function sync(label,control){
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
   $('referenceDot').hidden=$('dot').hidden=!['Hip','ADS'].includes(state.modes);
   paintHint();
+  showTurn();
   remember(label,control);
   update();
 }
@@ -1572,11 +1795,6 @@ for(const [name,skin] of liveries){
 for(const b of $('modes').querySelectorAll('button')){
   b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
 }
-$('reflect').onchange=()=>$('lighting').onchange();
-$('lighting').onchange=$('sun').oninput=()=>{
-  $('reflect').disabled=!studio||$('lighting').value==='Original';
-  illuminate($('lighting').value,Number($('sun').value),$('reflect').checked);update();
-};
 $('wear').oninput=()=>{wear=Number($('wear').value);sync('Wear '+wear+'%','wear');};
 $('seed').onchange=()=>{
   const value=$('seed').valueAsNumber;
@@ -1593,7 +1811,7 @@ function resetView(label){
   state.modes='Orbit';
   $('editor').open=false;showClip();
   drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
-  $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync(label);
+  resetStudio();sync(label);
 }
 $('reset').onclick=()=>{restore();resetView('Reset');};
 function saveBlob(blob,name){
@@ -1706,9 +1924,10 @@ $('presetFile').onchange=async()=>{
     const text=await file.text();
     if(ticket!==loadTicket)return;
     if(revision!==journal.revision)throw RangeError('Design changed while reading. Load the file again to replace it.');
-    const value=readPreset(text);
-    restoreDesign(value,'Load preset');
-    note('Loaded '+modelName()+' / '+state.swatches);
+    const value=readFileData(text),shot=value?.format==='wmf-shot';
+    if(shot)restoreShot(checkShot(value));
+    else restoreDesign(checkDesign(value),'Load preset');
+    note((shot?'Restored shot · ':'Loaded ')+modelName()+' / '+state.swatches);
   }catch(error){
     if(ticket===loadTicket)note('Preset not loaded · '+error.message,true);
   }
@@ -1895,6 +2114,233 @@ $('coatPanel').onpointermove=e=>strokeDrag?brushMove(e):brushCursor(e);
 $('stage').onpointerleave=$('coatPanel').onpointerleave=()=>{$('brushCursor').hidden=true;};
 $('coatPanel').onlostpointercapture=endBrush;
 
+// WMF-R005. One shadow catcher and one inspection program per workshop.
+// Neither belongs to the asset hierarchy, the history or the GLB packer.
+const floorPlane=new T.Mesh(new T.PlaneGeometry(5,5),new T.ShadowMaterial({opacity:.35,depthWrite:false}));
+floorPlane.rotation.x=-Math.PI/2;
+floorPlane.receiveShadow=true;
+floorPlane.visible=false;
+scene.add(floorPlane);
+const inspection=new T.ShaderMaterial({
+  toneMapped:false,
+  uniforms:{
+    layer:{value:0},tint:{value:null},wearColor:{value:false},
+    paintedBase:{value:false},base:{value:null},hasMR:{value:false},mr:{value:null},
+    rough:{value:0},metal:{value:0}
+  },
+  vertexShader:`
+    attribute vec3 color;
+    varying vec3 dye, n;
+    varying vec2 tex;
+    void main(){
+      dye=color;
+      n=normalMatrix*normal;
+      tex=uv;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,
+  fragmentShader:`
+    varying vec3 dye, n;
+    varying vec2 tex;
+    uniform int layer;
+    uniform vec3 tint;
+    uniform bool wearColor, paintedBase, hasMR;
+    uniform sampler2D base, mr;
+    uniform float rough, metal;
+    void main(){
+      if(layer==1){
+        vec3 rgb=tint;
+        if(wearColor)rgb*=dye;
+        if(paintedBase)rgb*=texture2D(base,tex).rgb;
+        gl_FragColor=linearToOutputTexel(vec4(rgb,1.));
+      }else if(layer==4){
+        gl_FragColor=vec4(normalize(n)*.5+.5,1.);
+      }else{
+        vec2 factors=vec2(rough,metal);
+        if(hasMR)factors*=texture2D(mr,tex).gb;
+        gl_FragColor=vec4(vec3(layer==2?factors.x:factors.y),1.);
+      }
+    }`
+});
+inspection.onBeforeRender=(renderer,world,cam,geometry,object)=>{
+  const m=object.material,u=inspection.uniforms;
+  u.layer.value=passes.indexOf(pass);
+  u.tint.value=m.color;
+  u.wearColor.value=m.vertexColors;
+  u.paintedBase.value=Boolean(m.map);u.base.value=m.map;
+  u.rough.value=m.roughness;u.metal.value=m.metalness;
+  u.hasMR.value=Boolean(m.roughnessMap);u.mr.value=m.roughnessMap;
+  inspection.uniformsNeedUpdate=true;
+};
+function renderPhoto(ctx,x,y,w,h,cam,model,mode){
+  const previous=scene.overrideMaterial;
+  try{
+    if(pass!=='Lit')scene.overrideMaterial=inspection;
+    else if(lamps.floor&&key.castShadow&&(mode==='Orbit'||mode==='Spin')){
+      const bounds=new T.Box3();
+      model.updateMatrixWorld(true);
+      for(const group of model.children)if(group.visible)bounds.expandByObject(group,true);
+      floorPlane.position.y=bounds.min.y-.0005;
+      floorPlane.visible=cam.position.y>floorPlane.position.y;
+    }
+    gl.setSize(w,h,false);
+    gl.render(scene,cam);
+    // ANGLE/GL can drop late material draws if we resize before the copy.
+    gl.getContext?.().finish();
+    ctx.clearRect(x,y,w,h);
+    if(lamps.backdrop!=='Clear'){
+      const colors=backdrops[lamps.backdrop];
+      const grad=ctx.createRadialGradient(x+w*.48,y+h*.42,0,x+w*.48,y+h*.42,Math.hypot(w,h)*.56);
+      grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);
+      ctx.fillStyle=grad;ctx.fillRect(x,y,w,h);
+    }
+    ctx.drawImage(gl.domElement,x,y);
+  }finally{
+    floorPlane.visible=false;scene.overrideMaterial=previous;
+    // Release references to the last model's maps, including a discarded A.
+    const u=inspection.uniforms;
+    u.tint.value=u.base.value=u.mr.value=null;
+  }
+}
+
+function applyLights(){
+  const changed=key.castShadow!==(lamps.shadow!=='Off')||gl?.shadowMap.type!==shadowTypes[lamps.shadow];
+  illuminate(lamps,gl);
+  if(changed){
+    for(const group of [root,pinned?.model,floorPlane])group?.traverse(o=>{
+      if(o.material)o.material.needsUpdate=true;
+    });
+  }
+  $('lighting').value=lamps.rig;
+  $('reflect').disabled=!reflectReady||lamps.rig==='Original';
+  $('reflect').checked=lamps.reflect;
+  $('floor').checked=lamps.floor;
+  $('floor').disabled=!key.castShadow;
+  $('unavailable').hidden=reflectReady;
+  for(const id of ['environment','shadow','backdrop'])$(id).value=lamps[id];
+  for(const id of ['environment','rotation','strength'])$(id).disabled=!lamps.reflect;
+  for(const id of Object.keys(ranges)){
+    const v=lamps[id];
+    $(id).value=v;
+    $(id+'Out').textContent=id==='ev'?(v/10).toFixed(1):v+(['sun','rotation'].includes(id)?'°':'%');
+  }
+  $('canvasRow').dataset.paper=lamps.backdrop==='Paper';
+  $('pass').value=pass;
+  $('layerLabel').hidden=pass==='Lit';
+  $('layerLabel').textContent=$('pass').selectedOptions?.[0].textContent;
+  $('photoSize').value=photoSize;
+  $('rate').value=rate;
+  update();
+}
+function openStudio(open){
+  $('studioPanel').hidden=$('studioTitle').hidden=!open;
+  $('studioOpen').setAttribute('aria-expanded',open);
+  showTurn();update();
+}
+function resetStudio(){
+  lamps=lightingPreset();pass='Lit';photoSize='HD';rate=4;
+  openStudio(false);applyLights();
+}
+$('studioOpen').onclick=()=>{openStudio(true);$('studioBack').focus();};
+$('studioBack').onclick=()=>{openStudio(false);$('studioOpen').focus();};
+$('studioReset').onclick=()=>{
+  state.modes='Orbit';yaw=-.38;elevation=.229;zoom=1;
+  resetStudio();openStudio(true);sync();
+};
+$('lighting').onchange=()=>{
+  const rig=$('lighting').value;
+  // Preserve the custom key angle when comparing the four original lamp colours.
+  if(!studioStyles[rig]&&!studioStyles[lamps.rig]){
+    lamps.rig=rig;
+    if(rig==='Original')lamps.reflect=false;
+  }else lamps=lightingPreset(rig);
+  if(!reflectReady)lamps.reflect=false;
+  applyLights();
+};
+for(const id of Object.keys(ranges))$(id).oninput=()=>{
+  lamps[id]=Number($(id).value);applyLights();
+};
+for(const id of ['shadow','backdrop','environment','reflect','floor'])$(id).onchange=()=>{
+  lamps[id]=typeof lamps[id]==='boolean'?$(id).checked:$(id).value;
+  applyLights();
+};
+$('pass').onchange=()=>{pass=$('pass').value;applyLights();};
+$('photoSize').onchange=()=>{photoSize=$('photoSize').value;};
+$('rate').onchange=()=>{rate=Number($('rate').value);};
+function showTurn(){
+  if($('studioPanel').hidden)return;
+  const side=state.modes==='Side';
+  for(const [id,v] of [['azimuth',yaw],['tilt',elevation]]){
+    const angle=side?0:Math.round(v/radians);
+    $(id).value=angle;$(id+'Out').textContent=angle+'°';
+  }
+  $('rotate').textContent=state.modes==='Spin'?'Pause':'Spin';
+}
+function moveOrbit(id,step=0){
+  const value=Number($(id).value)*radians;
+  if(state.modes==='Side')yaw=elevation=0;
+  if(step)yaw=wrapAngle(yaw+step*Math.PI/4);
+  else if(id==='azimuth')yaw=value;
+  else elevation=value;
+  state.modes='Orbit';sync();
+}
+for(const id of ['azimuth','tilt'])$(id).oninput=()=>moveOrbit(id);
+$('previousView').onclick=()=>moveOrbit('azimuth',-1);
+$('nextView').onclick=()=>moveOrbit('azimuth',1);
+$('rotate').onclick=()=>{
+  if(state.modes==='Side')yaw=elevation=0;
+  state.modes=state.modes==='Spin'?'Orbit':'Spin';sync();
+};
+
+function freezeShot(){
+  if(player?.blend)throw RangeError('Wait for the transition or scrub to a pose first.');
+  if(player?.playing)scrub(player.time);
+  if(state.modes==='Spin'){state.modes='Orbit';sync();}
+}
+function restoreShot(value){
+  if(value.lighting.reflect&&!reflectReady)throw RangeError('Reflections unavailable on this device.');
+  restoreDesign(value.design,'Load shot');
+  if(value.pose){seekMotion(value.pose.clip,value.pose.time);showClip();}
+  lamps={...value.lighting};pass=value.pass;rate=value.rate;photoSize=value.photoSize;
+  state.modes=value.view.mode;
+  ({yaw,elevation,zoom}=value.view);
+  openStudio(true);applyLights();sync();
+}
+$('saveShot').onclick=()=>{
+  try{
+    freezeShot();
+    const data=JSON.stringify(checkShot(studioShot()))+'\n';
+    saveBlob(new Blob([data],{type:'application/json'}),designName()+'.studio.json');
+  }catch(e){note(e.message,true);}
+};
+$('loadShot').onclick=()=>$('presetFile').click();
+function photograph(sheet){
+  if(!gl||gl.getContext().isContextLost())return note('Photo unavailable · WebGL 2 required',true);
+  const {width,height}=gl.domElement;
+  try{
+    freezeShot();
+    const [w,h]=sheet?[640,360]:photoSizes[photoSize];
+    const canvas=document.createElement('canvas');
+    canvas.width=sheet?4*w:w;canvas.height=sheet?2*h:h;
+    const ctx=canvas.getContext('2d'),mode=state.modes;
+    if(!ctx)throw Error('Canvas unavailable');
+    const views=sheet?turntable(mode==='Side'?0:yaw,mode==='Side'?0:elevation):[camera(mode,w/h)];
+    views.forEach((cam,i)=>{
+      renderPhoto(ctx,i%4*w,Math.floor(i/4)*h,w,h,cam,root,sheet?'Orbit':mode);
+      const gpu=gl.getContext();
+      if(gpu.isContextLost())throw Error('WebGL context lost');
+      if(gpu.drawingBufferWidth!==w||gpu.drawingBufferHeight!==h)throw Error('Photo size unavailable');
+    });
+    const name=[designName(),lamps.rig,pass,sheet?'Turntable':mode].join('-')+'.png';
+    canvas.toBlob(blob=>{
+      if(blob)saveBlob(blob,name);
+      else note('PNG encoding failed',true);
+    },'image/png');
+  }catch(e){note('Cannot capture · '+e.message,true);}
+  finally{gl.setSize(width,height,false);update();}
+}
+$('photo').onclick=()=>photograph(false);
+$('sheet').onclick=()=>photograph(true);
+
 for(const stage of [surfaces[0],$('reference')]){
   stage.onpointerdown=e=>{
     if(modelBrush&&stage===$('stage'))return beginBrush(e);
@@ -1907,8 +2353,8 @@ for(const stage of [surfaces[0],$('reference')]){
     if(strokeDrag)return brushMove(e);
     if(modelBrush&&stage===$('stage'))return brushCursor(e);
     if(!drag||!stage.hasPointerCapture(e.pointerId))return;
-    yaw-=(e.clientX-drag[0])*.009;elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
-    drag=[e.clientX,e.clientY];update(false);
+    yaw=wrapAngle(yaw-(e.clientX-drag[0])*.009);elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
+    drag=[e.clientX,e.clientY];showTurn();update(false);
   };
   stage.onlostpointercapture=()=>{drag=null;if(strokeDrag?.target===stage)endBrush();};
   stage.addEventListener('wheel',e=>{

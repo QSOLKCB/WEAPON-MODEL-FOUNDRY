@@ -256,43 +256,10 @@ key.castShadow=true;key.shadow.mapSize.set(1536,1536);
 Object.assign(key.shadow.camera,{near:.05,far:5,left:-.56,right:.56,top:.56,bottom:-.56});key.shadow.camera.updateProjectionMatrix();
 key.shadow.normalBias=.00032;key.shadow.bias=-.0001;
 const rim=light(.9,.8,-.4,0xc6e7ff,4.1),fill=light(-.4,.32,1,0xfff8f3,1.36);
-// Sky, ground, key, rim and camera fill in sRGB. Original is the archived rig.
-const rigs={
-  Original:[0xf4faff,0xc4c9da,0xfff1da,0xc6e7ff,0xfff8f3],
-  Neutral:[0xffffff,0xd1d1d1,0xffffff,0xffffff,0xffffff],
-  Warm:[0xffe2bd,0xc4a692,0xffbc76,0xffd8a6,0xdceaff],
-  Cool:[0xd1e7ff,0x939dc1,0x9acfff,0xc4eaff,0xffdfca]
-};
-// One linear studio panorama for the lifetime of the renderer. Three filters
-// this into a roughness-dependent reflection map on first use.
-let studio=null;
-function softboxes(){
-  const data=new Uint8Array(256*128*4);
-  for(let y=0;y<128;y++)for(let x=0;x<256;x++){
-    const height=Math.sin(Math.PI*((y+.5)/128-.5));
-    const overhead=height>.84;
-    const strip=height>-.12&&height<.68&&((x>9&&x<27)||(x>97&&x<119)||(x>175&&x<207));
-    const level=overhead?210:strip?255:height<0?9:24;
-    data.set([level,level,level,255],4*(256*y+x));
-  }
-  const map=new T.DataTexture(data,256,128);
-  map.mapping=T.EquirectangularReflectionMapping;
-  map.needsUpdate=true;
-  return map;
-}
-function illuminate(name,angle,reflect){
-  const [top,bottom,k,r,f]=rigs[name];
-  scene.environment=name!=='Original'&&reflect?studio:null;
-  scene.environmentIntensity=.62;
-  sky.color.set(top);sky.groundColor.set(bottom);
-  key.color.set(k);rim.color.set(r);fill.color.set(f);
-  const a=angle*Math.PI/180;
-  key.position.set(-Math.cos(a),.91,Math.sin(a));
-  key.shadow.needsUpdate=true;
-}
+/* LIGHTING */
 let yaw=-.38,elevation=.229,zoom=1,eco=false,preview='Hip',drag=null;
 let centre=0,span=0;
-function camera(mode,a,view=viewFrame()){
+function camera(mode,a,view=viewFrame(),pose={yaw,elevation,zoom}){
   const {spec,centre,span,optic}=view;
   const tern=spec===catalogue.Tern;
   const c=new T.PerspectiveCamera(32,a,.002,12);
@@ -305,8 +272,8 @@ function camera(mode,a,view=viewFrame()){
     if(ads){c.position.set(0,spec.ads[optic],spec.eye);}
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
-    const side=mode==='Side',t=side?0:yaw,h=side?0:elevation;
-    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
+    const side=mode==='Side',t=side?0:pose.yaw,h=side?0:pose.elevation;
+    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/pose.zoom;
     c.position.set(-r*Math.cos(t)*Math.cos(h),spec.pivot+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
     c.lookAt(0,spec.pivot,centre);
   }
@@ -360,34 +327,43 @@ function setModel(){
   return count;
 }
 // UI
-let gl;
+let gl,reflectReady=false;
 try{
   gl=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
-  if(gl.extensions?.has('EXT_color_buffer_float'))studio=softboxes();
+  reflectReady=Boolean(gl.extensions?.has('EXT_color_buffer_float'));
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
   // Camera-only moves can reuse the shadow. Every new pose invalidates it.
   key.shadow.autoUpdate=false;
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.21;
 }catch(err){$('status').textContent='WebGL 2 unavailable · GLB export still works';}
 gl?.domElement?.addEventListener('webglcontextlost',()=>{
+  // Detach r169's disposal listeners while the old context is lost.
+  // Otherwise a later family change deletes buffers through stale handles.
+  // The CPU data and the live/pinned designs survive for the next upload.
+  const resources=new Set([inspection,...materials,...panoramas.values()]);
+  for(const livery of liveries.values())resources.add(livery.map);
+  for(const group of [root,pinned?.model,floorPlane])group?.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    resources.add(mesh.geometry).add(mesh.material);
+    if(mesh.material.map)resources.add(mesh.material.map);
+    if(mesh.material.roughnessMap)resources.add(mesh.material.roughnessMap);
+  });
+  for(const resource of resources)resource.dispose();
+  key.shadow.dispose();key.shadow.map=null;
   $('status').textContent='WebGL context lost · GLB export still works';
 });
 gl?.domElement?.addEventListener('webglcontextrestored',()=>{
-  key.shadow.needsUpdate=true;update();
+  applyLights();
 });
 const surfaces=['stage','preview'].map(id=>$(id));
-function draw(canvas,mode,view){
+function draw(canvas,mode,view,model=root){
   if(!gl||gl.getContext?.().isContextLost())return;
   const factor=Math.min(devicePixelRatio,1.75)*(eco?.65:1);
   const w=Math.max(1,Math.round(canvas.clientWidth*factor)),h=Math.max(1,Math.round(canvas.clientHeight*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  gl.setSize(w,h,false);gl.render(scene,camera(mode,w/h,view));
-  // Complete the shared WebGL buffer before the 2D copy and next resize.
-  // ANGLE/GL otherwise intermittently drops late material draws.
-  gl.getContext?.().finish();
-  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(gl.domElement,0,0);
+  renderPhoto(canvas.getContext('2d'),0,0,w,h,camera(mode,w/h,view),model,mode);
 }
-let token=0,prev=0,refresh=true;
+let token=0,prev=null,refresh=true;
 function update(both=true){
   refresh=refresh||both;
   if(!token)token=requestAnimationFrame(paint);
@@ -400,10 +376,14 @@ function paint(now){
     refresh=true;
     if(player.playing)update();
   }
-  if(state.modes==='Spin'){yaw+=Math.min(.08,(now-prev)/1000)*.48;update(false);}
-  prev=now;
+  if(state.modes==='Spin'){
+    // Use elapsed time at low frame rates, but ignore long gaps in a hidden tab.
+    if(prev!==null&&now-prev<1000)yaw=advanceTurn(yaw,(now-prev)/1000,rate);
+    showTurn();update(false);
+  }
+  prev=state.modes==='Spin'?now:null;
   if(refresh){
-    if($('textureEditor').hidden)draw(surfaces[1],preview);
+    if($('textureEditor').hidden&&$('studioPanel').hidden)draw(surfaces[1],preview);
     refresh=false;
   }
   if(pinned){
@@ -412,7 +392,7 @@ function paint(now){
     scene.add(pinned.model);
     key.shadow.needsUpdate=true;
     try{
-      draw($('reference'),state.modes,comparisonFrame(pinned.frame,current));
+      draw($('reference'),state.modes,comparisonFrame(pinned.frame,current),pinned.model);
     }finally{
       scene.remove(pinned.model);
       root.visible=true;
@@ -445,6 +425,7 @@ function sync(label,control){
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
   $('referenceDot').hidden=$('dot').hidden=!['Hip','ADS'].includes(state.modes);
   paintHint();
+  showTurn();
   remember(label,control);
   update();
 }
@@ -588,11 +569,6 @@ for(const [name,skin] of liveries){
 for(const b of $('modes').querySelectorAll('button')){
   b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
 }
-$('reflect').onchange=()=>$('lighting').onchange();
-$('lighting').onchange=$('sun').oninput=()=>{
-  $('reflect').disabled=!studio||$('lighting').value==='Original';
-  illuminate($('lighting').value,Number($('sun').value),$('reflect').checked);update();
-};
 $('wear').oninput=()=>{wear=Number($('wear').value);sync('Wear '+wear+'%','wear');};
 $('seed').onchange=()=>{
   const value=$('seed').valueAsNumber;
@@ -609,7 +585,7 @@ function resetView(label){
   state.modes='Orbit';
   $('editor').open=false;showClip();
   drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
-  $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync(label);
+  resetStudio();sync(label);
 }
 $('reset').onclick=()=>{restore();resetView('Reset');};
 function saveBlob(blob,name){
@@ -722,9 +698,10 @@ $('presetFile').onchange=async()=>{
     const text=await file.text();
     if(ticket!==loadTicket)return;
     if(revision!==journal.revision)throw RangeError('Design changed while reading. Load the file again to replace it.');
-    const value=readPreset(text);
-    restoreDesign(value,'Load preset');
-    note('Loaded '+modelName()+' / '+state.swatches);
+    const value=readFileData(text),shot=value?.format==='wmf-shot';
+    if(shot)restoreShot(checkShot(value));
+    else restoreDesign(checkDesign(value),'Load preset');
+    note((shot?'Restored shot · ':'Loaded ')+modelName()+' / '+state.swatches);
   }catch(error){
     if(ticket===loadTicket)note('Preset not loaded · '+error.message,true);
   }
@@ -744,6 +721,7 @@ window.addEventListener('keydown',e=>{
   if(mode)mode.click();
 });
 /* PAINT */
+/* PHOTOGRAPHY */
 for(const stage of [surfaces[0],$('reference')]){
   stage.onpointerdown=e=>{
     if(modelBrush&&stage===$('stage'))return beginBrush(e);
@@ -756,8 +734,8 @@ for(const stage of [surfaces[0],$('reference')]){
     if(strokeDrag)return brushMove(e);
     if(modelBrush&&stage===$('stage'))return brushCursor(e);
     if(!drag||!stage.hasPointerCapture(e.pointerId))return;
-    yaw-=(e.clientX-drag[0])*.009;elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
-    drag=[e.clientX,e.clientY];update(false);
+    yaw=wrapAngle(yaw-(e.clientX-drag[0])*.009);elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
+    drag=[e.clientX,e.clientY];showTurn();update(false);
   };
   stage.onlostpointercapture=()=>{drag=null;if(strokeDrag?.target===stage)endBrush();};
   stage.addEventListener('wheel',e=>{
