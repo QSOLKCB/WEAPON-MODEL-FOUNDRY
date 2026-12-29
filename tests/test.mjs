@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {load} from './load.mjs';
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script type="module">')[1].split('</script>')[0];
 let out=src.split('// UI')[0]+String.raw`
-export {choose,filename,scene,setModel,pack,state,camera,root,finishes,T,materials,catalogue,panels};
+export {choose,filename,scene,setModel,pack,state,camera,root,finishes,T,materials,catalogue,panels,selectDetail,levels};
 `;
 const app=await load(out);
 const {choose,filename,setModel,pack,state,camera,root,finishes,T}=app;
@@ -86,8 +86,9 @@ function rescue(family,defaults,base,optics,profiles,counts){
       assert.deepEqual(app.materials.find(m=>m.name===role).color.toArray(),rgb);
       if(swatches!=='Porcelain')assert.equal(new T.Color(...rgb).getHexString(),app.finishes[swatches][i].slice(1));
     }
-    if(swatches==='Porcelain'){
-      fs.writeFileSync(dir+'/'+optic+front+'.glb',bytes);
+    if(swatches==='Porcelain')for(const level of app.levels){
+      if(level==='Close')fs.writeFileSync(dir+'/'+optic+front+'.glb',bytes);
+      app.selectDetail(level);setModel();
       const visible=app.root.children.filter(g=>g.visible);
       for(const aspect of [.7,1.42,1.81]){
         for(const mode of ['Orbit','Side']){
@@ -215,6 +216,7 @@ function rescue(family,defaults,base,optics,profiles,counts){
         }
       }
     }
+    app.selectDetail('Close');
     if(optic===optics[0]&&front===profiles[0]&&swatches==='Lichen')
       fs.writeFileSync('build/expected-'+family.toLowerCase()+'.glb',bytes);
     tested++;
