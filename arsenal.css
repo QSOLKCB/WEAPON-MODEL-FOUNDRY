@@ -1,0 +1,91 @@
+#tools #openArsenal{background:#ff8456;color:#16191b;border-color:#ff8456}
+#openArsenal:before{content:'';display:inline-block;width:6px;height:6px;background:currentColor;box-shadow:8px 0,0 8px,8px 8px;margin:0 16px 6px 0}
+@media(max-width:1120px){#tools{flex-wrap:wrap}#tools .cluster:last-child{margin-left:auto}}
+@media(max-width:500px){#tools #undo span,#tools #redo span,#openArsenal:before{display:none}#tools #compare{margin:0}}
+#arsenal,#shelfEdit{border:1px solid #4b5c64;border-radius:12px;color:inherit;background:#141c21;box-shadow:0 24px 90px #0009}
+#arsenal::backdrop,#shelfEdit::backdrop{background:#060c11b8}
+#arsenal{padding:0;width:min(1340px,96vw);height:min(1150px,94dvh);max-height:98dvh;max-width:100vw;overflow:hidden;--g:22px}
+#arsenalBody{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.shelfBar,.shelfBrand,#assetFilters,.tileFoot,.tilePick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shelfBar{padding:16px var(--g)}
+.shelfBrand{margin-right:auto;gap:13px}.shelfBrand .mark{width:29px;height:24px;margin-left:3px}
+.shelfBrand h2{font-size:27px;letter-spacing:-.8px}.shelfBrand span{color:#b4c1c6}
+#arsenal button,#shelfEdit button{min-height:36px;padding:8px 13px}
+#arsenal button:disabled{opacity:.45;cursor:default}
+#arsenal #keepVariant{color:#ffbda0;background:#392720;border-color:#95573e}
+#arsenal #closeArsenal{padding:0;width:36px;font-size:23px;font-weight:400}
+#arsenal input:not([type=checkbox]),#shelfEdit input{border:1px solid #465861;background:#10181c;color:white;border-radius:6px;font:14px Arial;padding:10px 13px;min-width:0}
+#arsenal input:focus-visible,#shelfEdit input:focus-visible{outline:2px solid #ffc29b;outline-offset:1px}
+#arsenal input::placeholder{color:#a4b1b8}
+.filters{background:#1a2429;border-block:1px solid #354249;padding-block:12px}
+.filters select{height:38px;max-width:175px}
+#findAsset{flex:1 1 225px;height:38px}
+#assetFilters{border:1px solid var(--b);border-radius:6px;gap:0;background:#121a1e}
+#assetFilters button{border-color:transparent;background:transparent;font-weight:normal;padding-inline:11px}
+#assetFilters button:hover{background:#26343b}
+#assetFilters button[aria-pressed=true]{color:#ffd4bc;background:#422a20;border-color:#a36043}
+.shelfHint{padding-block:11px;justify-content:space-between;color:var(--mut);font-size:12px}
+#resultCount{font:12px monospace;color:#c6d5db}#storageHint[data-error=true],#editError{color:#ffb487}
+#catalogueGrid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
+  overflow:auto;overscroll-behavior:contain;padding:1px var(--g) var(--g);scrollbar-color:#54646c #141c21}
+#catalogueGrid:focus-visible{outline:1px solid #628996;outline-offset:-2px}
+.shelfTile{min-width:0;position:relative;align-self:start;border:1px solid #3b4950;border-radius:9px;background:#1d282e;overflow:hidden}
+.shelfTile:hover{border-color:#81939c}
+.shelfTile:has(input:checked){border-color:var(--a);box-shadow:inset 0 0 0 1px #ff845688;background:#30251f}
+#arsenal .tileOpen{padding:0;display:block;text-align:left;width:100%;border:none;background:none;color:#f5f5ef}
+#arsenal .shelfTile button:focus-visible{outline-offset:-3px}
+.tileOpen img{display:block;aspect-ratio:2/1;width:100%;height:auto;background:#202e34}
+.tileText,.tileFoot{padding:0 15px}
+.tileText{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:4px;padding-top:12px}
+.tileText strong{font-size:18px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.tileOpen:hover strong{color:#ffb591}
+.tileCategory{font-size:13px;color:#b4c4ca;font-weight:400}
+.tileFoot{justify-content:space-between;gap:4px;padding-bottom:5px}
+.tileFoot span{color:#a9bfc7;font:12px monospace;overflow-wrap:anywhere;min-width:0;flex:1}
+#arsenal .tileFoot button{padding:3px 7px;color:#b5e4d8;border:none;background:none;margin-right:-6px}
+#arsenal .tileFoot button:hover{text-decoration:underline}
+.tilePick,#arsenal .tileStar{position:absolute;top:7px;background:#0b141bca;border-radius:5px;border:1px solid #53616a;color:#e0e8e9;cursor:pointer}
+.tilePick{left:8px;height:34px;padding:6px;letter-spacing:0;gap:6px;font-weight:bold}
+.tilePick:hover,#arsenal .tileStar:hover{border-color:#ffd6b3}
+.tilePick input,#packClips input{width:17px;height:17px;margin:0}
+#arsenal .tileStar{right:8px;padding:0;width:34px;min-height:34px;font-size:21px}
+#arsenal .tileStar[aria-pressed=true]{color:#ffbc61}
+.batchBar{background:#1c262c;border-top:1px solid #405059;padding-block:13px}
+#batchCount{font-weight:bold;min-width:100px}
+#packClips{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font:13px Arial}
+#packClips[hidden]{display:none}
+#arsenal #exportBatch{margin-left:auto;padding-inline:22px;min-height:40px}
+#batchProgress:not([hidden]){position:absolute;inset:0;background:#0c171bec;display:grid;place-content:center;text-align:center;gap:20px;padding:22px;overflow-wrap:anywhere}
+#batchMeter{accent-color:var(--a);width:min(300px,75vw)}
+#shelfEdit{padding:24px;width:min(430px,94vw);overflow-wrap:anywhere}
+#shelfEdit h2{font-size:23px;margin:9px 0}
+#editInfo{white-space:pre-line;line-height:1.65;color:#c2d1d6;margin:13px 0 18px}
+#shelfEdit .row{flex-wrap:wrap;gap:8px}
+#editExtra{color:#ffbe9f}
+.emptyShelf{grid-column:1/-1;text-align:center;padding:40px 0;line-height:2;color:var(--mut)}
+@media(max-width:1070px){
+  #arsenal{--g:14px}.shelfBrand{flex:1 0 100%}.shelfBar{padding-block:9px}
+  #arsenal #closeArsenal{position:absolute;right:var(--g);top:8px}.shelfBrand{padding-right:40px}
+  #catalogueGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #assetFilters{flex:1 0 100%}#assetFilters button{flex:1}
+}
+@media(max-width:690px){
+  #arsenal{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;--g:10px}
+  #catalogueGrid{grid-template-columns:1fr}
+  #arsenalBody{display:flex;flex-direction:column;overflow:auto}
+  #catalogueGrid{overflow:visible;flex:1}
+  .shelfBar{gap:5px}.shelfBrand{gap:7px}.shelfBrand h2{font-size:21px}
+  #arsenal .shelfBar button,#arsenal .filters select{font-size:12px;padding:7px 9px}
+  #arsenal #closeArsenal{font-size:22px;padding:0}
+  .shelfBrand span{font-size:12px;flex:1 0 90%}
+  #findAsset{flex-basis:100%}.filters select{flex:1;max-width:none}
+  #arsenal #assetFilters button{font-size:11px;padding-inline:1px}
+  .batchBar{position:sticky;bottom:0;z-index:1}
+  #batchCount{flex:1 0 100%;font-size:13px}
+  #arsenal #exportBatch{padding:8px 12px}
+  #packClips{order:2}
+}
+@media(max-height:540px){
+  #arsenalBody{display:block;overflow:auto}
+  #catalogueGrid{overflow:visible}
+}

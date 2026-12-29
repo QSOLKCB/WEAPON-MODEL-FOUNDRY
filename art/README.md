@@ -2,6 +2,12 @@
 
 [Workshop](../README.md) · [Measurements](../docs/WMF-R001.md)
 
+## Catalogue credits and previews
+
+[Arsenal records](arsenal.json) associate each original with its art handoff and search tags. [The build](../build.py) adds QSOL-IMC, Apache-2.0 and the SHA-256 of the editable Kestrel script or family JSON. This hash identifies one source file. It does not cover shared generators or a user's paint and animation edits. Every exported GLB, preset and preview has its own checksum in the [pack catalogue](../docs/WMF-R009.md#pack-format).
+
+Inspect the preview in **Arsenal** after a profile or material change. Check the silhouette, cutouts, accent placement and contrast at card size. Use the studio for lighting and material approval. The thumbnail uses a fixed orthographic camera, a simple light model and the geometry at the saved level. Personal tags and saved variants live separately from the original artwork.
+
 ## Edit the source
 
 Use [kestrel.py](kestrel.py) for Kestrel. Keep the section markers consumed by the historical proof tool. The remaining eight families use [tern.py](tern.py), the [validated profile reader](../handoff/002A/model.py) and the reviewed JSON here. Keep candidate files outside the handoffs. Test candidates with the [isolated workflow](../README.md#isolated-artwork).

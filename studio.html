@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Interchange</title>
+<title>Weapon Model Foundry · The Arsenal</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -295,13 +295,15 @@ aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
 #packagePanel #packageCost[data-error=true]{color:#ffb398}
 #packagePanel button:disabled{opacity:.5;cursor:wait}
 @media(max-width:500px){#packagePanel{margin:auto;padding:16px}#packageFiles{padding:5px;font-size:11px}}
+/* ARSENAL STYLE */
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R008</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R009</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
+<button id="openArsenal" title="Browse the offline inventory (A)" aria-haspopup="dialog">Arsenal</button>
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
 <select id="history" aria-label="Design history"></select>
 <button id="compare" aria-pressed="false" title="Pin this pose as A and keep editing B">Compare</button>
@@ -310,6 +312,50 @@ aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
 <input hidden type="file" id="presetFile" accept=".json,.zip,application/json,application/zip">
 <button id="savePreset" title="Download a portable JSON design">Save preset ↓</button>
 <button id="exchange" aria-haspopup="dialog">Interchange</button></div></div>
+<dialog id="arsenal" aria-labelledby="arsenalTitle">
+<div id="arsenalBody">
+<div class="shelfBar">
+<div class="shelfBrand"><i class="mark"></i><h2 id="arsenalTitle">The Arsenal</h2><span id="totalDesigns"></span></div>
+<button id="keepVariant">+ Save current</button>
+<button id="saveCatalogue" title="Back up all metadata, favourites, tags and editable presets">Catalogue ↓</button>
+<button id="loadCatalogue">Restore…</button>
+<input id="catalogueFile" type="file" accept=".json,application/json" hidden>
+<button id="closeArsenal" aria-label="Close Arsenal" title="Close (Escape)">×</button>
+</div>
+<div class="shelfBar filters">
+<input type="search" autofocus id="findAsset" placeholder="Search names, parts, finishes, tags…" aria-label="Search The Arsenal">
+<select id="assetTag" aria-label="Filter by tag"></select>
+<select id="assetSort" aria-label="Sort entries"><option value="number">Catalogue order</option><option value="name">Name A–Z</option><option value="recent">Saved first</option></select>
+<div id="assetFilters" role="group" aria-label="Collection">
+<button aria-pressed="true">All</button><button>Originals</button><button>Variants</button><button>Favourites</button><button>Selected</button>
+</div></div>
+<div class="shelfBar shelfHint"><span id="resultCount" role="status"></span><span id="storageHint"></span></div>
+<div id="catalogueGrid" tabindex="0" aria-label="Catalogue results"></div>
+<div class="shelfBar batchBar">
+<div id="batchCount" aria-live="polite"></div>
+<button id="selectResults">Select results</button><button id="clearBatch">Clear</button><button id="tagBatch">Tags…</button>
+<label id="packClips" hidden><input type="checkbox" id="addClips"> Tern clips</label>
+<button class="primary" id="exportBatch">Export pack ↓</button>
+</div>
+</div>
+<div id="batchProgress" role="status" hidden><div id="batchMessage"></div><progress id="batchMeter"></progress><button id="stopBatch">Cancel</button></div>
+</dialog>
+<template id="shelfTile">
+<article class="shelfTile">
+<button class="tileOpen"><img alt="" width="480" height="240">
+<span class="tileText"><strong></strong><span class="tileCategory"></span></span></button>
+<label class="tilePick"><input type="checkbox"><span></span></label>
+<button class="tileStar" aria-pressed="false">☆</button>
+<div class="tileFoot"><span></span><button>Details</button></div>
+</article>
+</template>
+<dialog id="shelfEdit" aria-labelledby="editTitle"><form id="shelfForm">
+<small id="editGroup"></small><h2 id="editTitle"></h2>
+<div id="editInfo"></div>
+<input id="editName" autocomplete="off" required>
+<p id="editError" role="alert"></p>
+<div class="row"><button type="button" id="editCancel">Cancel</button><button type="button" id="editExtra" hidden></button><button class="primary" id="editSubmit"></button></div>
+</form></dialog>
 <dialog id="packagePanel" aria-labelledby="packageTitle">
 <div class="row"><small>Interchange / Portable ZIP</small><button id="closePackage">Close</button></div>
 <h2 id="packageTitle"></h2>

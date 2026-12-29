@@ -1,5 +1,6 @@
 """Compile the offline workshop from a Blender master and local Three.js."""
 import base64
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -13,6 +14,16 @@ build.mkdir(exist_ok=True)
 
 def encode(path):
     return base64.b64encode(path.read_bytes()).decode('ascii')
+
+def art_records():
+    records = json.loads((root/'art/arsenal.json').read_text())
+    for family, credit in records.items():
+        path = 'art/kestrel.py' if family == 'Kestrel' else 'art/'+family.lower()+'.json'
+        if not (root/'handoff'/credit['handoff']/'START.md').is_file():
+            raise ValueError('Missing handoff for '+family)
+        credit.update(author='QSOL-IMC', license='Apache-2.0', source=path,
+                      sourceSHA256=sha256((root/path).read_bytes()).hexdigest())
+    return json.dumps(records, separators=(',', ':'))
 
 def motion():
     source = json.loads((root / 'art/tern-motion.json').read_text())
@@ -55,6 +66,11 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('/* STUDIO DEFAULTS */', (root / 'art/3dlab-studio.json').read_text().strip()),
         ('/* LICENCE */', json.dumps((root / 'LICENSE').read_text())),
         ('/* PACKAGE PANEL */', (root / 'package-panel.js').read_text()),
+        ('/* ARSENAL */', (root / 'arsenal.js').read_text()),
+        ('/* ART RECORDS */', art_records()),
+        ('/* THUMBNAILS */', (root / 'thumbnail.js').read_text()),
+        ('/* ARSENAL PANEL */', (root / 'arsenal-panel.js').read_text()),
+        ('/* ARSENAL STYLE */', (root / 'arsenal.css').read_text()),
         ('/* OPTIMISER */', (root / 'optimiser.js').read_text()),
         ('/* OUTLINES */', outlines(archived)),
         ('/* VIEW CAMERA */', (root / 'presentation.js').read_text()),

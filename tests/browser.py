@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 from threading import Thread
+from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -209,6 +210,18 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
           let ext=gl.getExtension('WEBGL_debug_renderer_info');
           return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}"""))
         page.context.set_offline(True)
+        page.click('#openArsenal')
+        page.fill('#findAsset','rescue')
+        page.click('#selectResults')
+        page.check('#addClips')
+        with page.expect_download() as event:
+            page.click('#exportBatch')
+        with ZipFile(event.value.path()) as result, ZipFile(out/'arsenal/Selection.zip') as expected:
+            assert result.namelist() == expected.namelist()
+            for name in expected.namelist():
+                if name.startswith(('models/', 'presets/')) or name == 'LICENSE':
+                    assert result.read(name) == expected.read(name), name
+        page.click('#closeArsenal')
         # The Pages URL still has Web Crypto after going offline. Check the
         # real browser ZIP against the published standalone module in Bun.
         page.click('#exchange')

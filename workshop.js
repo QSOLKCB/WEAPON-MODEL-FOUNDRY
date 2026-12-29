@@ -88,20 +88,21 @@ function checkDesign(d){
   }
   return d;
 }
+function presetPlayer(d){
+  const next=newPlayer();
+  if(d.motion)for(const [name,keys] of Object.entries(next.keys)){
+    keys.forEach((row,i)=>row.splice(4,4,...d.motion[name][i]));
+    next.clips[name]=bakeMotion(keys);
+  }
+  return next;
+}
 // Only called with a validated file or an internal snapshot. Stage edited
 // tracks before replacing a live family. Bindings never come from the file.
 function applyDesign(d,restart=false){
   const changed=d.family!==family;
   const rebuild=d.family==='Tern'&&(changed||restart||
     JSON.stringify(d.motion)!==JSON.stringify(design().motion));
-  let next;
-  if(rebuild){
-    next=newPlayer();
-    if(d.motion)for(const [name,keys] of Object.entries(next.keys)){
-      keys.forEach((row,i)=>row.splice(4,4,...d.motion[name][i]));
-      next.clips[name]=bakeMotion(keys);
-    }
-  }
+  const next=rebuild?presetPlayer(d):null;
   if(changed)choose(d.family);
   for(const slot of Object.keys(spec.choices))state[slot]=d.parts[slot];
   state.swatches=d.finish;

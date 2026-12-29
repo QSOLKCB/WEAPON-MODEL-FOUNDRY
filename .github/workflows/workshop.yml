@@ -8,7 +8,7 @@ permissions:
 jobs:
   workshop:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - name: Check published HTML and all configurations with Bun
@@ -27,6 +27,7 @@ jobs:
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/optimiser.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/presentation.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/package.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/arsenal.mjs
           (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)
       - uses: actions/setup-python@v6
         with:
@@ -39,6 +40,7 @@ jobs:
       - name: Repack the published model and render the original for comparison
         run: |
           python tests/repack.py
+          python tests/arsenal.py
           python tests/handoff.py
           (cd handoff/001A && sha256sum -c SHA256SUMS)
           mkdir -p build/original
@@ -64,6 +66,7 @@ jobs:
           python tests/optimiser_browser.py
           python tests/presentation_browser.py
           python tests/package_browser.py
+          python tests/arsenal_browser.py
           python tests/review.py index.html build/after
       - name: Re-import the published exports and the Chrome download
         run: |
@@ -74,6 +77,7 @@ jobs:
           python tests/texture.py
           python tests/optimiser.py
           python tests/package_blender.py
+          python tests/arsenal_blender.py
       - name: Rebuild from source with bpy and check every variant again
         run: |
           python art/kestrel.py
@@ -85,6 +89,8 @@ jobs:
           bun tests/optimiser.mjs build/rebuilt.html
           bun tests/presentation.mjs build/rebuilt.html
           bun tests/package.mjs build/rebuilt.html
+          bun tests/arsenal.mjs build/rebuilt.html
+          python tests/arsenal.py build/rebuilt-arsenal/All.zip
           python art/verify.py
       - uses: actions/upload-artifact@v6
         if: always()
@@ -106,6 +112,7 @@ jobs:
             build/lod/
             build/presentation/
             build/exchange/
+            build/arsenal/
             build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS

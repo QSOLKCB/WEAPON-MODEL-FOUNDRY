@@ -42,17 +42,18 @@ function coatMap(data,colour){
   map.needsUpdate=true;
   return map;
 }
+function disposePaint(layer){
+  layer?.map.dispose();
+  layer?.mr.dispose();
+}
 function releaseCoat(){
-  if(painted){
-    painted.map.dispose();
-    painted.mr.dispose();
-    painted=null;
-  }
+  disposePaint(painted);
+  painted=null;
 }
 
 // Project the actual visible coat triangles, including sloping bevels.
 // UV overlap uses the greatest exposure, independent of triangle order.
-function coatExposure(){
+function coatExposure({root,sources}){
   const mask=new Uint8Array(panelSize),w=panelWidth,h=panelHeight;
   for(const part of root.children)if(part.visible)for(const mesh of part.children){
     // Bake against the bevelled master even when opening a distant shot first.
@@ -113,12 +114,13 @@ function stencil(pattern,u,v,ink,seed){
   }
   return null;
 }
-function substrate(target,settings){
+function substrate(target,settings,model){
+  const {doc,spec,state}=model;
   const {pattern,grain,chips,seed,scale,angle}=settings;
   const ink=rgbBytes(settings.ink),[rough,metallic]=treatments[settings.material];
   const original=liveries.get(state.swatches)?.map.image.data;
   const role=doc.materials.find(m=>m.name===spec.roles[0]);
-  const base=rgbBytes('#'+new T.Color(...pigment(role)).getHexString());
+  const base=rgbBytes('#'+new T.Color(...pigment(role,model)).getHexString());
   const a=angle*Math.PI/180,cs=100*Math.cos(a)/scale,sn=100*Math.sin(a)/scale;
   const {colour,response,mask}=target;
   for(let y=0;y<panelHeight;y++)for(let x=0;x<panelWidth;x++){
@@ -179,26 +181,31 @@ function paintStroke(target,stroke){
   }
 }
 function bakeCoat(){
-  if(!coat){releaseCoat();return;}
+  painted=bakeSelection(liveModel());
+}
+function bakeSelection(model){
+  const {coat,state}=model;
+  let {painted}=model;
+  if(!coat){disposePaint(painted);return null;}
   checkCoat(coat);
-  const shape=selected().join('/');
+  const shape=selected(model).join('/');
   if(!painted||painted.shape!==shape){
-    releaseCoat();
-    painted={shape,mask:coatExposure(),colour:new Uint8ClampedArray(panelSize*4),response:new Uint8ClampedArray(panelSize*4),
+    disposePaint(painted);
+    painted={shape,mask:coatExposure(model),colour:new Uint8ClampedArray(panelSize*4),response:new Uint8ClampedArray(panelSize*4),
       map:coatMap(new Uint8Array(panelSize*4),true),mr:coatMap(new Uint8Array(panelSize*4),false)};
   }
   const {strokes,...layers}=coat;
   const base=JSON.stringify([state.swatches,layers]),path=JSON.stringify(strokes);
-  if(painted.base===base&&painted.path===path)return;
-  if(painted.base!==base)substrate(painted,coat);
+  if(painted.base===base&&painted.path===path)return painted;
+  if(painted.base!==base)substrate(painted,coat,model);
   painted.map.image.data.set(painted.colour);
   painted.mr.image.data.set(painted.response);
   for(const stroke of strokes)paintStroke(painted,stroke);
   painted.map.needsUpdate=painted.mr.needsUpdate=true;
-  Object.assign(painted,{base,path});
+  return Object.assign(painted,{base,path});
 }
-function coatPixels(channel){
-  const image=(channel==='Colour'?painted.map:painted.mr).image;
+function coatPixels(channel,layer=painted){
+  const image=(channel==='Colour'?layer.map:layer.mr).image;
   if(image.width!==panelWidth||image.height!==panelHeight||image.data?.length!==panelSize*4)
     throw RangeError('Invalid painted texture');
   if(channel==='Colour'||channel==='Packed')return image.data;
@@ -207,8 +214,8 @@ function coatPixels(channel){
   for(let i=0;i<data.length;i+=4)data[i]=data[i+1]=data[i+2]=data[i+c];
   return data;
 }
-function coatPNG(channel){
-  const pixels=coatPixels(channel);
+function coatPNG(channel,layer=painted){
+  const pixels=coatPixels(channel,layer);
   // Pack repeated response values losslessly. Never quantise a 257th colour.
   const palette=[],indices=new Map(),indexed=new Uint8Array(panelSize+panelHeight);
   for(let p=0;p<panelSize;p++){
