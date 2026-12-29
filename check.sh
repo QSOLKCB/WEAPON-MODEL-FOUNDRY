@@ -30,8 +30,11 @@ python3 build.py
 "$runtime" tests/optimiser.mjs
 "$runtime" tests/presentation.mjs
 "$runtime" tests/package.mjs
+"$runtime" tests/arsenal.mjs
+python3 tests/arsenal.py
 (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)
 blend tests/package_blender.py | grep "Package audit"
+blend tests/arsenal_blender.py | grep "Arsenal import"
 blend tests/optimiser.py | grep "LOD import"
 blend tests/texture.py | grep "Texture audit"
 blend tests/interchange.py -- --presets | grep Verified
