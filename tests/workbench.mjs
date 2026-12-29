@@ -168,6 +168,7 @@ function cli(job){
 if(process.argv.includes('--build'))rebuild();
 else{
   const job=run(example);
+  assert.equal(Buffer.from(job.files.get('SHA256SUMS')).toString(),read('docs/r011/BATCH-SHA256SUMS'));
   unpack(job,'review');
   defects(job);
   matrix();

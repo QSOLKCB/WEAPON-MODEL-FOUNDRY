@@ -1,4 +1,3 @@
-import {inflateSync} from 'node:zlib';
 import {maxBytes,readAsset} from '../examples/src/asset.js';
 import {profilesFor} from '../examples/profiles.mjs';
 import {app,digest} from './engine.mjs';
@@ -20,8 +19,17 @@ function imageInfo(png,i){
   }
   const stride=1+width*(indexed?1:3);
   const data=png.subarray(offset+8,offset+8+v.getUint32(offset));
-  const rows=inflateSync(data,{maxOutputLength:height*stride});
-  if(rows.length!==stride*height||!rows.every((x,j)=>j%stride?(!indexed||x<palette.length/3):x===0)||
+  // panelPNG writes a two-byte zlib header followed by stored blocks.
+  // Only copy known-size rows. Re-encoding also verifies the block headers,
+  // Adler checksum and chunk CRCs without inflating untrusted streams.
+  const rows=new Uint8Array(height*stride);
+  let at=2;
+  for(let j=0;j<rows.length;j+=65535){
+    const n=Math.min(65535,rows.length-j);
+    rows.set(data.subarray(at+5,at+5+n),j);
+    at+=5+n;
+  }
+  if(at+4!==data.length||!rows.every((x,j)=>j%stride?(!indexed||x<palette.length/3):x===0)||
      !Buffer.from(png).equals(app.panelPNG(rows,palette,width,height)))throw Error('Invalid Foundry PNG');
   return {width,height,channel:i?'linear G roughness B metallic':'sRGB base colour',bytes:png.length,sha256:digest(png)};
 }
