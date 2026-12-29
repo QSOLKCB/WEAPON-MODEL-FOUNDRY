@@ -20,6 +20,7 @@ jobs:
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/test.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/smoke.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/geometry.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/animation.mjs
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -49,11 +50,13 @@ jobs:
         run: |
           python tests/browser.py
           python tests/qualify.py
+          python tests/motion_browser.py
           python tests/review.py index.html build/after
       - name: Re-import the published exports and the Chrome download
         run: |
           python art/verify.py --browser
           python tests/interchange.py
+          python tests/animation.py
       - name: Rebuild from source with bpy and check every variant again
         run: |
           python art/kestrel.py
@@ -70,6 +73,10 @@ jobs:
             build/after/*.glb
             build/after/metrics.json
             build/browser*.glb
+            build/animation/*.glb
+            build/animation/*.blend
+            build/animation/*.png
+            build/animation/workshop.jpg
             build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS

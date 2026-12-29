@@ -23,5 +23,7 @@ python3 build.py
 "$runtime" tests/test.mjs
 "$runtime" tests/smoke.mjs
 "$runtime" tests/geometry.mjs
+"$runtime" tests/animation.mjs
+blend tests/animation.py | grep "Motion audit"
 blend art/verify.py | grep Audit
 sha256sum -c SHA256SUMS

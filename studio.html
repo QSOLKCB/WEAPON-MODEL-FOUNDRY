@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Surface Refinery</title>
+<title>Weapon Model Foundry · The Animator</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -72,17 +72,47 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
   section{height:100dvh;min-height:310px}#title h1{font-size:24px}nav{bottom:8px}
   #hint,#title small{display:none}nav button{padding:7px}
 }
+#animator{grid-column:1/-1;border-block:1px solid var(--b);padding:12px 0}
+#animator .row{gap:5px}#animator button{padding:8px 3px;font-size:12px}
+#animator label{margin:0}#animator small{color:#ffd3bf}
+#clips{margin:9px 0 5px}#clips button[aria-pressed=true]{color:#ffd3bf;border-color:#93482e;background:#38271f}
+#clock,#editor output{font:12px monospace;font-variant-numeric:tabular-nums;color:#ccdbe1}
+#ticks{position:relative;height:7px;margin:0 8px}
+#ticks i{position:absolute;background:#92a8b1;width:2px;height:5px}
+#transport{margin:5px 0 10px}#transport #animate{flex:2.2;color:#ffd3bf;border-color:#93482e}
+#transport #play{background:var(--a);color:#171516;border-color:var(--a)}
+#clips button.edited{box-shadow:inset 0 -3px var(--a)}
+#undoClip:disabled{opacity:.5;cursor:default}
+#editor summary{cursor:pointer;color:#b3c4cd;font-size:12px}
+#editor .row{margin-top:8px}#editor label{display:grid;grid-template-columns:56px 1fr 48px;align-items:center;gap:6px;margin-top:5px}
+#editor output{text-align:right}#poseKey{flex:2}
+@media(max-width:780px){aside:has(#animator:not([hidden])) #mini{grid-column:1/-1;max-height:145px;justify-self:center;width:min(100%,260px)}}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R001</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R002</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <main><section><canvas id="stage" aria-label="Interactive game model"></canvas><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration</h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
+<div id="animator" hidden>
+<div class="row"><small>Animator</small><span id="clock"></span></div>
+<div class="row" id="clips" role="group" aria-label="Presentation clip">
+<button data-id="Inspect">Inspect</button><button data-id="Idle">Idle ↻</button><button data-id="Equip">Equip</button><button data-id="Reload">Reload</button>
+</div>
+<input type="range" min="0" step="0.001" value="0" id="timeline" aria-label="Time in seconds"><div id="ticks" aria-hidden="true"></div>
+<div class="row" id="transport"><button id="play">Play</button><button id="rest" title="Return to the static pose">Rest</button>
+<button id="animate" title="Export all four clips with this configuration">Animated GLB ↓</button></div>
+<details id="editor"><summary>Edit key poses</summary>
+<div class="row"><select id="poseKey" aria-label="Key pose"></select><button id="undoClip">Reset clip</button></div>
+<label>Pitch<input type="range" id="pitch" min="-20" max="20" step="0.01"><output for="pitch" id="pitchValue"></output></label>
+<label>Yaw<input type="range" id="turn" min="-60" max="60" step="0.01"><output for="turn" id="turnValue"></output></label>
+<label>Roll<input type="range" id="roll" min="-45" max="45" step="0.01"><output for="roll" id="rollValue"></output></label>
+<label>Hinge<input type="range" id="hinge" min="-60" max="0" step="0.1"><output for="hinge" id="hingeValue"></output></label>
+</details></div>
 <div><label>Finish <span id="finish" aria-live="polite"></span></label><div id="swatches" role="group" aria-label="Classic finishes"></div></div>
 <div><label>Patterns · 10</label><div id="patterns" role="group" aria-label="Livery Lab"></div></div>
 <div id="memory"></div>
@@ -114,6 +144,7 @@ const models={
 };
 /* PANELS */
 /* LIVERY */
+/* MOTION */
 /* MODEL */
 </script>
 </body></html>

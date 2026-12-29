@@ -15,15 +15,8 @@ dest.mkdir(exist_ok=True, parents=True)
 html = source.read_text()
 lab = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 if lab:
-    vendor = lab/'site/vendor/three'
-    assert (vendor/'three.module.min.js').read_bytes() == Path('vendor/three.module.min.js').read_bytes()
-    def module(path):
-        return 'data:text/javascript;base64,'+base64.b64encode((vendor/path).read_bytes()).decode()
-    imports = {'three': module('three.module.min.js'), 'utils': module('utils/BufferGeometryUtils.js')}
-    # Relative imports in a data URL cannot resolve against the document.
-    loader = (vendor/'loaders/GLTFLoader.js').read_text().replace('../utils/BufferGeometryUtils.js','utils')
-    imports['loader'] = 'data:text/javascript;base64,' + base64.b64encode(loader.encode()).decode()
-    html = html.replace('</head>', '<script type="importmap">'+json.dumps(dict(imports=imports))+'</script></head>')
+    from offline_loader import with_loader
+    html = with_loader(html, lab)
 hook = Path(__file__).with_name('review.js').read_text()
 page_path = (dest/'instrumented.html').resolve()
 page_path.write_text(html.replace('\n</script>', '\n'+hook+'\n</script>'))

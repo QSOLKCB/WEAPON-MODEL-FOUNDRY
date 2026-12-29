@@ -1,12 +1,16 @@
 # Weapon Model Foundry
 
-**WMF-R001 · The Surface Refinery** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-R002 · The Animator** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
 
+![Tern P4 turning in the workshop during Inspect](docs/r002/inspect.gif)
+
+[Animation report](docs/WMF-R002.md) · [Inspect after export](docs/r002/inspect.jpg) · [Four clips](docs/r002/clips.jpg) · [Workshop controls](docs/r002/workshop.jpg)
+
 ![Kestrel C9 before and after the surface pass under the original lights](docs/r001/comparison.jpg)
 
-[Engineering report and measurements](docs/WMF-R001.md) · [Lighting sheet](docs/r001/lighting.jpg) · [Reopened GLBs](docs/r001/reopen.jpg) · [Material and export guide](art/README.md)
+[Surface Refinery report and measurements](docs/WMF-R001.md) · [Lighting sheet](docs/r001/lighting.jpg) · [Reopened GLBs](docs/r001/reopen.jpg) · [Material and export guide](art/README.md)
 
 ## Open the workshop
 
@@ -14,7 +18,16 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
-3. Choose **Export GLB** to save the current variant. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## Animate Tern P4
+
+1. Select **02 · Tern P4**. Press **Play** under the inset to see Inspect. Watch the three orange marks turn into view. Try **Hip** or **ADS** with the same pose.
+2. Switch clips while playing to blend into Idle, Equip or Reload. Idle loops. The other clips settle at rest. Drag the timeline in either direction to pause and scrub. **Rest** returns to the original transforms and keeps your edits.
+3. Open **Edit key poses** to jump to a key and adjust pitch, yaw, roll or the front hinge. An orange line marks edited clips. **Reset clip** restores that clip. Changing parts or finishes keeps the edits. Switching family, using **Reset** or closing the page discards them.
+4. **Animated GLB** exports the selected parts, finish and all four clips including edits. **Static GLB** exports the same parts without animation, even during playback. All 60 Tern configurations support both options. The other eight families retain static export.
+
+See the [animation source and interchange guide](art/README.md#author-a-tern-clip) for timing, Blender actions and integration.
 
 ## Compare a finish
 
@@ -206,6 +219,7 @@ git diff --exit-code -- index.html
 - `studio.html` and `app.js` define the UI and exporter. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
 - `bun tests/test.mjs` checks 200 classic and 400 patterned configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
 - `bun tests/geometry.mjs` compares the part and role inventory to WMF-003A, checks oriented triangles and UVs, exercises seeded transitions and rejects faulty fixtures. Run it on the published workshop or a Blender 4.3.2 rebuild. The [reproduction guide](docs/WMF-R001.md#reproduction) covers independent import and photography.
+- `bun tests/animation.mjs` checks the static catalogue against the merge of PR #12 and produces four animated GLBs. `check.sh` also replays them in Blender and writes editable files under `build/animation/`. See [WMF-R002 reproduction](docs/WMF-R002.md#reproduction) for offline playback and consumer checks.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -215,6 +229,7 @@ With Chrome installed, run these after the build. The browser test captures the 
 ```sh
 uv run --no-project --with playwright==1.56.0 python tests/browser.py
 uv run --no-project --with playwright==1.56.0 python tests/qualify.py
+uv run --no-project --with playwright==1.56.0 python tests/motion_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 
