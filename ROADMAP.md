@@ -39,11 +39,21 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 - [x] Reject an incompatible front while preserving a paused, edited Tern, its clip, history and the pinned reference. Save and restore edited Tern angles.
 - [x] Round-trip 840 part and finish combinations. Keep all 600 original static exports byte-compatible. Reopen both decorated examples in Blender and validate them in 3DLab.
 
-**Open limits.** History and the pinned view live in the tab. A preset stores a design against the version 1 catalogue. Future changes to IDs or clip layouts need compatibility handling. Enamel badges fit Kestrel only. The new presets were checked on headless Chrome with SwiftShader and an RTX 5060 Ti. Visible-window, physical touch devices, other browsers, the deployed Pages URL and owner artistic acceptance remain open.
+**Open limits.** History and the pinned view live in the tab. Version 1 presets store the original design fields. WMF-R004 adds version 2 for painted designs. Future changes to IDs or clip layouts need compatibility handling. Enamel badges fit Kestrel only. The new presets were checked on headless Chrome with SwiftShader and an RTX 5060 Ti. Visible-window, physical touch devices, other browsers, the deployed Pages URL and owner artistic acceptance remain open.
 
-### Next · WMF-R004 · The Texture Foundry
+### Fourth · Can an artist paint a saved design and reopen the result offline?
 
-Investigate seeded, surface-specific treatments and portable masks. Start from a saved design, compare the original and edited finish under matched lighting, then verify the embedded result offline. Preserve the texture-free classic path. Keep the full level-of-detail pass for WMF-R006.
+**WMF-R004 · The Texture Foundry** adds a projected paint layer, three procedural patterns, two decal stamps, seeded chips and a portable material mask. See [the report](docs/WMF-R004.md), [reopened surfaces](docs/r004/lighting.jpg) and [editable example](docs/r004/Vector.wmf.json).
+
+- [x] Start with the WMF-R003 Vector design. Pin the original, paint the coat on the model and map, undo a stroke and reopen a version 2 preset offline.
+- [x] Export embedded colour and metallic-roughness PNGs from Kestrel and animated Tern. Check the pixels, channel interpretation and material bindings in Blender and 3DLab. Compare the reopened Kestrel under neutral, warm and cool lights.
+- [x] Exercise all 40 silhouettes. Remove the treatment and recover the original export. Keep all 600 base configurations and 840 preset cases. Classic exports remain texture-free with the new layer off.
+
+**Open limits.** The existing projection shares pixels across some faces and can stretch stamps. The editor supports one layer and bounded stroke history. Independent Three.js reopens showed small pixel differences. One headless RTX run failed the combined reload comparison. Separate checks, a full rerun and 20 additional canvas comparisons passed. The original cause remains unconfirmed. Live Pages, physical touch devices, other browser engines, visible-window presentation and owner art review remain open.
+
+### Next · WMF-R005 · The Lighting Studio
+
+Review environment reflections, shadow quality and reproducible studio photography using the same saved designs. Keep a neutral reference and the original lamps available. The full level-of-detail pass remains with WMF-R006.
 
 ### Portable designs and reduced models
 
@@ -113,7 +123,7 @@ The workshop now has a shared catalogue with model-specific parts, camera positi
 
 **WMF-003A · The Livery Lab** adds [ten original patterns](art/skins.json), deterministic grain, surface properties and embedded GLB textures. All 600 configurations are checked.
 
-**WMF-R001** adds deterministic burnishing, a three-bar rear inlay, three review lights, optional local reflections and texture-free classic exports. Review the [material guide](art/README.md). Broader markings, paint tools and artistic approval remain open.
+**WMF-R001** adds deterministic burnishing, a three-bar rear inlay, three review lights, optional local reflections and texture-free classic exports. Review the [material guide](art/README.md). The [WMF-R004 authoring guide](art/README.md#painted-coats) covers painted surfaces and decorative markings. Artistic approval remains open.
 
 **Acceptance test** — Compare a clean and worn finish under all three lights. Re-open each export in an independent viewer, confirm all required textures are embedded and record the added file size.
 
@@ -149,13 +159,13 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R003 cover the first three reviews. WMF-R004 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R004 cover the first four reviews. WMF-R005 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
 | WMF-R002 · The Animator | Implemented WMF-004 for Tern P4. Inspect, Idle, Equip and Reload share editable pivots, scrubbing, transition preview and animated GLB alongside static export. |
 | WMF-R003 · The Workshop | Implemented WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
-| WMF-R004 · The Texture Foundry | Extend seeded wear into texture painting, advanced procedural materials, decals, original patterns, masks and embedded image generation. |
+| WMF-R004 · The Texture Foundry | Implemented coat painting, procedural Satin, Enamel and Alloy finishes, original patterns, decals, masks and embedded colour and material maps. |
 | WMF-R005 · The Lighting Studio | Advance studio illumination, reflections, shadows, material inspection, turntables and reproducible catalogue photography. |
 | WMF-R006 · The Optimiser | Complete WMF-006 with close-up, world and distant levels of detail. Automate reduction and budget tests while protecting silhouettes. |
 | WMF-R007 · The Presentation Engine | Refine first-person transitions, cosmetic motion, viewport calibration, gameplay-scale previews and integration examples. |

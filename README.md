@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R003 · The Workshop** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Save portable designs, compare paint and parts side by side, or try two optional Kestrel badges. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-R004 · The Texture Foundry** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![Original and painted Kestrels reopened under matched studio lighting](docs/r004/lighting.jpg)
+
+[Paint the coat](#paint-the-coat) · [Texture report](docs/WMF-R004.md) · [Slipstream preset](docs/r004/Vector.wmf.json) · [Isobar Tern preset](docs/r004/Tern.wmf.json)
 
 ![Original Kestrel in Dune pinned beside an edited Kintsugi design](docs/r003/comparison.jpg)
 
@@ -24,6 +28,16 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
 
+## Paint the coat
+
+1. Choose a finish or load the raw [Vector design](docs/r003/Vector.wmf.json). Select **Compare** to hold the original as A. In Configuration choose **Texture Foundry** to add an editable coating to B.
+2. Try **Slipstream** racing bands, **Faultline** stepped camouflage or **Isobar** contours. **Plain** keeps the base artwork. Pick an ink, a Satin, Enamel or Alloy coating and a seed. Adjust the pattern scale and angle, grain and exposed chips.
+3. Draw on the projected map or enable **Paint model** to draw directly on the live coat. Ink paints, Bare metal exposes the substrate and Erase restores the generated layer. Wing and Bars stamp decals. One drag is one undo step. Select **Stop painting** or press Escape to orbit. Shared UVs can repeat a mark on another face.
+4. Inspect Colour, Roughness, Metallic, Chips or Packed. **PNG** saves the full selected map. The dim preview outside the coat is a guide. **Clear paint** removes strokes. **Remove layer** recovers the underlying finish, including any separate trim wear.
+5. Choose **Done** to return to Configuration. **Save preset** keeps the editable recipe. Both GLB export modes embed the finished maps. The [painted Tern example](docs/r004/Tern.wmf.json) also has edited Inspect keys.
+
+[Side-by-side workshop](docs/r004/comparison.jpg) · [Brushes and material channels](art/README.md#painted-coats) · [Recipe format and limits](docs/WMF-R004.md#portable-recipes)
+
 ## Save and compare designs
 
 1. Press **Compare** to pin the current design and pose as A. Edit B or switch families. Drag either view to orbit both. Lighting and render scale are shared. **Use A** copies its design back at rest. Exports always use B. **Exit compare** releases the pin.
@@ -31,7 +45,7 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 3. Select **Save preset** to download a small `.wmf.json` file. Open the workshop offline again, choose **Load preset** and select the file. You can also download the raw [Vector](docs/r003/Vector.wmf.json), [Horizon](docs/r003/Horizon.wmf.json) or [edited Tern](docs/r003/Tern.wmf.json) example. Loading an incompatible design explains the problem and keeps your work intact.
 4. **Undo**, **Redo** and the numbered history menu revisit the last 64 designs in this tab, including loads, resets, clip edits and family changes. Each slider drag is one edit. A new edit replaces the redo branch. Use Ctrl or Command with Z to undo, Shift+Z to redo, outside form fields.
 
-Presets keep model, parts, finish, signal colour, wear, seed and edited Tern keys. Loading starts in neutral Orbit at rest. Camera, lighting, playback time, history and pin are session controls. Save the file before closing the tab. See the [preset contract](docs/WMF-R003.md#portable-designs).
+Presets keep model, parts, finish, signal colour, wear, seed and edited Tern keys. Loading starts in neutral Orbit at rest. Camera, lighting, playback time, history and pin are session controls. Save the file before closing the tab. See the [version 1 preset contract](docs/WMF-R003.md#portable-designs) and [version 2 texture fields](docs/WMF-R004.md#portable-recipes).
 
 ## Animate Tern P4
 
@@ -65,7 +79,7 @@ Choose a round swatch for a classic finish or select a patterned tile below it. 
 
 The [indexed artwork](art/skins.json) defines a 256 × 128 panel, ink palette, trim, grain, roughness and metalness for each design. The projection uses the full family bounds so swapping parts keeps the artwork in place. Only the coat receives the texture. Trim uses its own flat colour. Signal colours and indices stay separate from the pattern. Optional burnishing affects trim and graphite.
 
-**Export GLB** embeds a single palette PNG and coat UV coordinates for the selected pattern. For example, `Kestrel-C9-Field-Reflex-Short-Kintsugi.glb` opens in Blender without a texture folder. The 400 patterned exports add 35,044–43,624 bytes each compared with their stock counterparts. The original 200 configurations remain texture-free.
+With no Texture Foundry layer, **Export GLB** embeds a single palette PNG and coat UV coordinates for the selected pattern. For example, `Kestrel-C9-Field-Reflex-Short-Kintsugi.glb` opens in Blender without a texture folder. The 400 patterned exports add 35,044–43,624 bytes each compared with their stock counterparts. The original 200 configurations remain texture-free.
 
 The handoff artwork and study sheet came from the WMF-003A Antigravity return against `09461effcd1dd13d2e7687d05e7716a5d51da5f1`. The original kit verified all 580 coverage checks. The artwork SHA-256 is `57a9b0e33a22a6ea88b7745bc596de9b9203b39b364828513bee3b6aa8b818a8`.
 
@@ -230,11 +244,12 @@ git diff --exit-code -- index.html
 ```
 
 - `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and thirty-two Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. `workshop.js` handles presets, history and pinned designs. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel-workshop.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `studio.html` and `app.js` define the UI and exporter. `workshop.js` handles presets, history and pinned designs. `texture.js` generates painted maps and `paint.js` connects the brushes and controls. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel-workshop.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
 - `bun tests/test.mjs` checks 200 classic and 400 patterned configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
 - `bun tests/geometry.mjs` compares the part and role inventory to WMF-003A, checks oriented triangles and UVs, exercises seeded transitions and rejects faulty fixtures. Run it on the published workshop or a Blender 4.3.2 rebuild. The [reproduction guide](docs/WMF-R001.md#reproduction) covers independent import and photography.
 - `bun tests/animation.mjs` checks the static catalogue against the merge of PR #12 and produces four animated GLBs. `check.sh` also replays them in Blender and writes editable files under `build/animation/`. See [WMF-R002 reproduction](docs/WMF-R002.md#reproduction) for offline playback and consumer checks.
 - `bun tests/workshop.mjs` round-trips 840 part and finish combinations. `check.sh` imports both decorated examples into Blender. See [workshop verification](docs/WMF-R003.md#reproduction) for the fresh-session and rejection tests.
+- `bun tests/texture.mjs` checks both PNG encodings and all 40 silhouettes. Blender checks both embedded maps against the exported samples. See [texture reproduction](docs/WMF-R004.md#reproduction) for independent 3DLab validation and the lighting sheet.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -246,6 +261,7 @@ uv run --no-project --with playwright==1.56.0 python tests/browser.py
 uv run --no-project --with playwright==1.56.0 python tests/qualify.py
 uv run --no-project --with playwright==1.56.0 python tests/motion_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/workshop.py
+uv run --no-project --with playwright==1.56.0 python tests/texture_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 

@@ -31,11 +31,27 @@ Classic swatches are sRGB inputs converted to linear factors by Three. The origi
 
 Edge wear is an artistic exposure approximation. The weight combines normal slope, orientation, height and a seeded spatial patch. It favours sloped, upward-facing edges. Curved or sloping panels can pick up broader marks. It does not measure physical damage or true curvature. The slider controls blending towards pale alloy and reduces role roughness by at most 0.08. Set a seed from 0 to 65535. The same object-space position always samples the same patch. Clean removes the colour stream from export and resets the seed to 41. The renderer reuses any allocated colour buffer until the family changes. No new panel images are made.
 
+## Painted coats
+
+Use [Texture Foundry](../README.md#paint-the-coat) on a classic swatch or an existing livery. The original selection supplies the base colour. The new coating controls its response to light. Satin starts at roughness 144/255 and metallic 38/255, Enamel at 75/255 and 15/255, Alloy at 96/255 and 190/255. These are artistic targets. Printed graphics use less metal. Chips and the Bare metal brush expose a high-metallic surface.
+
+[texture.js](../texture.js) computes coverage from the visible coat triangles using rest-space UVs. Sloping and upward-facing surfaces and the projected perimeter receive more wear. Grain modulates colour and roughness within seeded patches. The geometry guides the chip mask. It does not measure curvature, physical ageing or contact. Treat ink, chips, decorative marks and the existing trim burnish as separate decisions.
+
+[paint.js](../paint.js) maps the first visible triangle under the pointer to the same coordinate system as the panel. A hit on trim or a badge leaves paint alone. Markings can appear on multiple surfaces sharing a pixel. Keep readable text off this projection. Inspect both sides and the end caps before approving a design. The mask uses the selected parts, so a swapped part can change wear coverage. A paused Tern pose retains its UVs.
+
+| 512 × 256 panel | Use |
+| --- | --- |
+| [Colour](../docs/r004/Vector-Colour.png) | Opaque sRGB base colour. |
+| [Packed](../docs/r004/Vector-Packed.png) | Linear data. Red stores exposed metal, green roughness and blue metallic. Only green and blue drive glTF rendering. Leave occlusion unbound. |
+| [Chips](../docs/r004/Vector-Chips.png), Roughness, Metallic | Optional greyscale PNG extractions of the packed channels. Interpret as data. |
+
+The PNG button exports a full panel in its original orientation. In the GLB, the colour and packed textures share `TEXCOORD_0` and a sampler. The three material factors are white or one. Blender should connect the second image as Non-Color through Separate Color. Use [a preset](../docs/WMF-R004.md#portable-recipes) to edit source strokes again.
+
 ## Read a GLB
 
 Use the exported selection, since the editable masters contain overlapping alternatives. The static glTF 2.0 default scene lists independent named meshes with identity transforms, one indexed triangle primitive per role. Positions and normals are float32. Units follow glTF metres, Y up, front along −Z. The artwork uses arbitrary proportions. The source maps a point (x, y, z) to (−0.1z, 0.1y, 0.1x) in glTF. Blender converts back to Z up on import. Apply any gameplay scale at the consumer root. Keep cameras and lights outside the asset.
 
-A pattern adds float32 TEXCOORD_0 only on the coat and one embedded indexed PNG, sampled without a vertical flip in Three. Linear filtering, mipmaps and clamping match the workshop. Wear adds normalized unsigned-short RGBA COLOR_0 to affected roles with a white base factor, plus optional asset extras for amount and seed. Multiply vertex colour into the base colour in custom consumers. Ignoring COLOR_0 makes those parts white. Export Clean for a factor-only consumer. Signal, steel and rubber retain their own materials.
+Without the additional paint layer, a livery adds float32 TEXCOORD_0 only on the coat and one embedded indexed PNG, sampled without a vertical flip in Three. Linear filtering, mipmaps and clamping match the workshop. Wear adds normalized unsigned-short RGBA COLOR_0 to affected roles with a white base factor, plus optional asset extras for amount and seed. Multiply vertex colour into the base colour in custom consumers. Ignoring COLOR_0 makes those parts white. Export Clean for a factor-only consumer. Signal, steel and rubber retain their own materials.
 
 The generated studio environment, shadows, centre marker, camera, tone mapper and render scale never enter the GLB. The studio uses ACES filmic at exposure 1.21. An engine can legitimately display a different highlight even when all imported factors agree. Use [the round-trip sheet](../docs/r001/reopen.jpg) to separate matched-camera results from independent import checks.
 
