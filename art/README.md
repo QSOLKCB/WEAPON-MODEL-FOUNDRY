@@ -55,6 +55,14 @@ Without the additional paint layer, a livery adds float32 TEXCOORD_0 only on the
 
 The generated studio environment, shadows, centre marker, camera, tone mapper and render scale never enter the GLB. The neutral reference uses ACES filmic at exposure 1.21. A studio EV adjustment multiplies this by two per stop. An engine can legitimately display a different highlight even when all imported factors agree. Use [the round-trip sheet](../docs/r001/reopen.jpg) to separate matched-camera results from independent import checks.
 
+## Send a project
+
+Use [Interchange](../README.md#exchange-a-design) for one editable selection. The ZIP opens in 3DLab. Each numbered GLB is independently usable. Match the path to its original filename in the manifest’s `asset` field. Do not combine all the levels or the static and moving copies into one visible scene.
+
+Keep the original ZIP beside the authoring files. The workshop rebuilds its preset or shot against the local masters. Changes to an extracted mesh in another editor must be kept separately. For material work, compare the decoded colour and packed maps before judging a relit surface. For animation, compare world transforms at the same time. [WMF-R008](../docs/WMF-R008.md) records the axes, pivot convention, Godot bake rate and measured differences.
+
+[The bundled 3DLab settings](3dlab-studio.json) are a stock studio project from QSOL-IMC, Apache-2.0. Regenerate them only against a reviewed [source revision](../docs/WMF-R008.md#sources-and-attribution). No external checkout is needed to build the workshop.
+
 ## Inspect and photograph a surface
 
 Review a saved design under Neutral first. Then try Loft to check broad highlights on enamel and Polar to separate dark trim from the body. Rotate the environment while keeping the key fixed. A moving highlight can hide a projection seam. Use [Base colour](../docs/r005/inspection.jpg) to examine pigment alone. Roughness and Metallic show the effective linear values, including the texture and material factors. White means one. View normals encode the camera-space normal from −1…1 into 0…1. They change when the camera moves.
