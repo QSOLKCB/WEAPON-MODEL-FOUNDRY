@@ -22,6 +22,7 @@ jobs:
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/geometry.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/animation.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/workshop.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/texture.mjs
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -53,6 +54,7 @@ jobs:
           python tests/qualify.py
           python tests/motion_browser.py
           python tests/workshop.py
+          python tests/texture_browser.py
           python tests/review.py index.html build/after
       - name: Re-import the published exports and the Chrome download
         run: |
@@ -60,12 +62,14 @@ jobs:
           python tests/interchange.py
           python tests/animation.py
           python tests/interchange.py -- --presets
+          python tests/texture.py
       - name: Rebuild from source with bpy and check every variant again
         run: |
           python art/kestrel.py
           python -c "from build import assemble,build; assemble(build/'kestrel-workshop.glb',build/'rebuilt.html')"
           bun tests/test.mjs build/rebuilt.html
           bun tests/workshop.mjs build/rebuilt.html
+          bun tests/texture.mjs build/rebuilt.html
           python art/verify.py
       - uses: actions/upload-artifact@v6
         if: always()
@@ -82,6 +86,7 @@ jobs:
             build/animation/*.png
             build/animation/workshop.jpg
             build/presets/
+            build/textures/
             build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS

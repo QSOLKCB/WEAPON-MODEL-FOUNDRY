@@ -106,7 +106,7 @@ const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
 const active=name=>name===badge||spec.base.includes(name)||selected().includes(name);
 const modelName=()=>family+'-'+spec.series;
 const designName=()=>[modelName(),...selected(),state.swatches,badge==='None'?'':badge,
-  accent==='Factory'?'':accent].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
+  accent==='Factory'?'':accent,coat?'Paint-'+coat.pattern+'-'+coat.seed:''].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
 const filename=()=>designName()+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
@@ -126,6 +126,8 @@ function surface(m){
     pbr.roughnessFactor=Math.max(.2,pbr.roughnessFactor-.08*wear/100);
   }
   if(skin)Object.assign(pbr,{roughnessFactor:skin.roughness,metallicFactor:skin.metalness,baseColorTexture:{index:0}});
+  if(coat&&m.name===spec.roles[0])Object.assign(pbr,{baseColorFactor:[1,1,1,1],roughnessFactor:1,metallicFactor:1,
+    baseColorTexture:{index:0},metallicRoughnessTexture:{index:1}});
   if(![...pbr.baseColorFactor,pbr.metallicFactor,pbr.roughnessFactor].every(x=>x>=0&&x<=1)||
       m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
@@ -142,10 +144,13 @@ function pack(animated=false){
     return index;
   }
   if(wear)j.asset.extras={wear,seed};
-  if(skin){
-    j.images=[{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
+  if(skin||coat){
+    if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
+    j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
+      bufferView:append(coatPNG(channel))})):
+      [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
-    j.textures=[{source:0,sampler:0}];
+    j.textures=j.images.map((_,source)=>({source,sampler:0}));
   }
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];
@@ -162,7 +167,7 @@ function pack(animated=false){
       }
       const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
       const {uv,color}=geometry.get(p).attributes;
-      if(skin&&uv){
+      if((skin||coat)&&uv){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
       }
@@ -186,6 +191,8 @@ function pack(animated=false){
   return out;
 }
 function restore(){
+  releaseCoat();
+  coat=null;
   player=family==='Tern'?newPlayer():null;
   if(player&&root)poseModel(player.pose);
   wear=0;seed=41;badge='None';accent='Factory';
@@ -322,6 +329,7 @@ function setModel(){
   for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
   const start=box.min.z,end=box.max.z;
   centre=(start+end)/2;span=end-start;
+  bakeCoat();
   for(const [primitive,g] of geometry){
     const m=doc.materials[primitive.material],enabled=worn(m);
     const id=enabled?[state.swatches,wear,seed].join('/'):'';
@@ -341,11 +349,13 @@ function setModel(){
     m.color.fromArray(pbr.baseColorFactor);
     m.metalness=pbr.metallicFactor??1;
     m.roughness=pbr.roughnessFactor??1;
-    const map=pbr.baseColorTexture?liveries.get(state.swatches).map:null;
+    const map=pbr.baseColorTexture?(painted||liveries.get(state.swatches)).map:null;
+    const mr=pbr.metallicRoughnessTexture?painted.mr:null;
     const colors=worn(m);
-    if(Boolean(map)!==Boolean(m.map)||m.vertexColors!==colors)m.needsUpdate=true;
+    if(Boolean(map)!==Boolean(m.map)||Boolean(mr)!==Boolean(m.roughnessMap)||m.vertexColors!==colors)m.needsUpdate=true;
     m.vertexColors=colors;
     m.map=map;
+    m.roughnessMap=m.metalnessMap=mr;
   });
   return count;
 }
@@ -392,7 +402,10 @@ function paint(now){
   }
   if(state.modes==='Spin'){yaw+=Math.min(.08,(now-prev)/1000)*.48;update(false);}
   prev=now;
-  if(refresh){draw(surfaces[1],preview);refresh=false;}
+  if(refresh){
+    if($('textureEditor').hidden)draw(surfaces[1],preview);
+    refresh=false;
+  }
   if(pinned){
     const current=viewFrame();
     root.visible=false;
@@ -425,12 +438,13 @@ function sync(label,control){
   $('wear').value=wear;$('amount').textContent=wear+'%';
   $('seed').value=seed;
   $('seed').disabled=!wear;
-  $('memory').textContent=liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
+  $('memory').textContent=painted?'2 × 512 × 256 · 1 MiB RGBA':liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
+  textureControls();
   $('eco').setAttribute('aria-pressed',eco);
   $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length+Number(badge!=='None'))+' meshes';
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
   $('referenceDot').hidden=$('dot').hidden=!['Hip','ADS'].includes(state.modes);
-  $('hint').textContent=({Hip:'First person   /   Hip',ADS:'First person   /   Sight picture',Spin:'Drag to stop',Side:'Side profile   ·   Scroll to zoom'})[state.modes]||'Drag to orbit   ·   Scroll to zoom';
+  paintHint();
   remember(label,control);
   update();
 }
@@ -589,6 +603,9 @@ $('clean').onclick=()=>{wear=0;seed=41;sync("Clean");};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function resetView(label){
+  endBrush();
+  modelPaint(false);
+  $('textureEditor').hidden=true;
   state.modes='Orbit';
   $('editor').open=false;showClip();
   drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
@@ -633,6 +650,7 @@ function remember(label,control){
   }
 }
 function restoreDesign(value,label){
+  endBrush();
   const changed=value.family!==family;
   const poseIndex=$('poseKey').value;
   applyDesign(value,Boolean(label));
@@ -666,6 +684,7 @@ function caption(prefix,d){
   if(d.parts.badge&&d.parts.badge!=='None')parts.push(d.parts.badge);
   if(d.accent!=='Factory')parts.push(d.accent);
   if(d.wear)parts.push(d.wear+'% · '+d.seed);
+  if(d.texture)parts.push(d.texture.pattern+' · '+d.texture.material);
   $(prefix+'Details').textContent=parts.join(' / ');
 }
 $('compare').onclick=()=>{
@@ -689,7 +708,7 @@ $('compare').onclick=()=>{
 $('useA').onclick=()=>restoreDesign(pinned.design,'Use A');
 
 $('savePreset').onclick=()=>{
-  const text=JSON.stringify(design(),null,2)+'\n';
+  const text=JSON.stringify(design(),null,coat?0:2)+'\n';
   saveBlob(new Blob([text],{type:'application/json'}),designName()+'.wmf.json');
 };
 $('loadPreset').onclick=()=>$('presetFile').click();
@@ -711,6 +730,7 @@ $('presetFile').onchange=async()=>{
   }
 };
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&modelBrush){endBrush();modelPaint(false);return;}
   if(e.altKey||e.target.matches('input,select,textarea'))return;
   if(e.ctrlKey||e.metaKey){
     const k=e.key.toLowerCase();
@@ -723,19 +743,23 @@ window.addEventListener('keydown',e=>{
   const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
   if(mode)mode.click();
 });
+/* PAINT */
 for(const stage of [surfaces[0],$('reference')]){
   stage.onpointerdown=e=>{
+    if(modelBrush&&stage===$('stage'))return beginBrush(e);
     if(['Hip','ADS'].includes(state.modes))return;
     stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
     if(state.modes==='Side')yaw=elevation=0;
     state.modes='Orbit';sync();
   };
   stage.onpointermove=e=>{
+    if(strokeDrag)return brushMove(e);
+    if(modelBrush&&stage===$('stage'))return brushCursor(e);
     if(!drag||!stage.hasPointerCapture(e.pointerId))return;
     yaw-=(e.clientX-drag[0])*.009;elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
     drag=[e.clientX,e.clientY];update(false);
   };
-  stage.onlostpointercapture=()=>drag=null;
+  stage.onlostpointercapture=()=>{drag=null;if(strokeDrag?.target===stage)endBrush();};
   stage.addEventListener('wheel',e=>{
     if(['Hip','ADS'].includes(state.modes))return;
     e.preventDefault();zoom=Math.max(.74,Math.min(2.3,zoom*Math.exp(-e.deltaY*.001)));update(false);

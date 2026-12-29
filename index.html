@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Workshop</title>
+<title>Weapon Model Foundry · The Texture Foundry</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -161,6 +161,41 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
   #tools #undo,#tools #redo{font-size:16px;padding:4px 7px}
   #tools .cluster{gap:4px}
 }
+#textureOpen{display:flex;align-items:center;gap:9px;justify-content:space-between;color:#ffd1bc;border-color:#93563c;background:#34241e;padding:10px;grid-column:1/-1}
+#textureOpen:before{content:'';height:16px;width:23px;transform:skew(-20deg);background:linear-gradient(90deg,#ff7649 35%,transparent 35% 45%,#ffcd82 45% 68%,transparent 68% 78%,#93dad5 78%)}
+#textureOpen span{margin-left:auto;font-weight:400;font-size:12px}
+aside:has(#textureEditor:not([hidden])){display:flex;gap:14px}
+aside:has(#textureEditor:not([hidden]))>:not(#textureEditor,#lights,#stats){display:none}
+#textureEditor:not([hidden]){display:grid;gap:12px;min-width:0}
+#textureEditor h2{font-size:18px}
+#textureEditor .row{gap:6px}
+#textureEditor label{margin:0;font-size:11px;letter-spacing:.6px}
+#textureEditor .row button,#textureEditor select,#textureEditor input[type=number]{font-size:12px;padding:7px;min-height:32px}
+#textureEditor .row button{flex:none}
+#textureEditor button:disabled{opacity:.45;cursor:default}
+#textureEditor select{flex:1}
+#textureEditor output{color:#ffd3bf}
+#textureEditor input[type=color]{width:44px;padding:0 2px;height:30px;border:1px solid #637078;background:#11181d;border-radius:6px;cursor:pointer}
+#textureEditor input[type=number]{background:#202c32;color:#f2f3ed;border:1px solid #47565e;width:78px;border-radius:4px}
+#coatPanel{display:block;width:100%;aspect-ratio:2/1;border-radius:5px;outline:1px solid #49606a;touch-action:none;background:#0c1317}
+#coatPanel,#stage.painting{cursor:crosshair}
+#panelWrap{position:relative}
+#brushCursor{pointer-events:none;position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px #121d25,0 0 2px #111 inset;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%}
+#brushCursor.stamp{border-radius:2px}
+#mapTools{display:grid;gap:9px;padding-block:10px;border-block:1px solid var(--b)}
+#brushHint{color:#b9cbd4;font-size:12px;line-height:1.4;min-height:34px}
+#coatFields{display:grid;grid-template-columns:auto minmax(48px,1fr) 40px;gap:4px 9px;align-items:center}
+#coatFields output{font:12px monospace;text-align:right}
+#textureEditor .row #coatOff{color:#ffbaa1}
+#textureEditor .row #paintToggle[aria-pressed=true]{background:#683522;border-color:#ff804d;color:#ffebd9}
+#textureEditor .row #paintToggle{flex:1}
+#textureEditor .row #clearPaint{flex:1}
+#textureEditor .row #stampSize{flex:1;min-width:55px}
+#textureEditor #brush{flex:0 0 108px}
+#sizeValue{width:17px;text-align:right}
+#stage.painting{outline:2px solid #ff814e;outline-offset:-2px}
+section:has(#stage.painting) #hint{color:#ffc09d}
+@media(max-width:780px){#textureEditor{max-width:512px;width:100%;align-self:center}}
 </style><!--
 The MIT License
 
@@ -190,7 +225,7 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R003</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R004</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
@@ -231,6 +266,29 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <div><label>Finish <span id="finish" aria-live="polite"></span></label><div id="swatches" role="group" aria-label="Classic finishes"></div></div>
 <div><label>Patterns · 10</label><div id="patterns" role="group" aria-label="Livery Lab"></div></div>
 <div id="memory"></div>
+<button id="textureOpen" title="Add or edit a painted coating">Texture Foundry <span id="coatTag">+ Add layer</span></button>
+<div id="textureEditor" hidden>
+<div class="row"><h2>Texture Foundry</h2><button id="textureBack">Done</button></div>
+<div class="row"><label for="motif">Pattern</label><select id="motif"><option>Plain</option><option>Slipstream</option><option>Faultline</option><option>Isobar</option></select>
+<input type="color" id="pigment" aria-label="Pattern and next brush colour" title="Pattern and next brush colour"></div>
+<div class="row"><label for="coatMaterial">Coat</label><select id="coatMaterial"><option>Satin</option><option>Enamel</option><option>Alloy</option></select><label for="coatSeed">Seed</label>
+<input type="number" id="coatSeed" min="0" max="65535" aria-label="Texture seed" title="Texture seed"></div>
+<div id="coatFields">
+<label for="scale">Scale</label><input id="scale" type="range" min="50" max="200"><output for="scale" id="scaleValue"></output>
+<label for="angle">Angle</label><input id="angle" type="range" min="0" max="359"><output for="angle" id="angleValue"></output>
+<label for="grain">Grain</label><input id="grain" type="range" min="0" max="100"><output for="grain" id="grainValue"></output>
+<label for="chips">Chips</label><input id="chips" type="range" min="0" max="100"><output for="chips" id="chipsValue"></output>
+</div>
+<div id="mapTools">
+<div class="row"><label for="channel">Map</label><select id="channel"><option>Colour</option><option>Roughness</option><option>Metallic</option><option>Chips</option><option>Packed</option></select><button id="saveMap" title="Save the selected full-resolution map">PNG ↓</button></div>
+<div id="panelWrap"><canvas id="coatPanel" width="512" height="256" aria-label="Projected coat map, drag to paint"></canvas><i id="brushCursor" hidden></i></div>
+<div class="row"><select id="brush" aria-label="Brush or decal">
+<option value="Ink">Ink</option><option value="Strip">Bare metal</option><option value="Erase">Erase</option><option value="Wing">Wing decal</option><option value="Bars">Bars decal</option></select>
+<label for="stampSize">Size</label><input type="range" min="1" max="24" value="10" id="stampSize"><output for="stampSize" id="sizeValue">10</output></div>
+<div class="row"><button id="paintToggle" aria-pressed="false">Paint model</button><button id="clearPaint">Clear paint</button></div>
+<div id="brushHint" role="status"></div></div>
+<div class="row"><small id="paintCount"></small><button id="coatOff">Remove layer</button></div>
+</div>
 <div><label for="wear">Edge wear · <span id="amount"></span></label>
 <div id="treatment"><input type="range" id="wear" min="0" max="100" value="0">
 <input type="number" id="seed" min="0" max="65535" value="41" title="Wear seed" aria-label="Wear seed">
@@ -240,7 +298,7 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
-<div><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
+<div id="lights"><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
 <option value="Neutral">Neutral studio</option><option value="Warm">Warm industrial</option>
 <option value="Cool">Cool industrial</option><option value="Original">Original · WMF-003A</option>
 </select><input aria-label="Key light angle" type="range" min="-160" max="160" value="-36" id="sun"></div>
@@ -277,29 +335,40 @@ function raster({inks,rows,grain}){
     for(let c=0;c<3;c++)rgba[i+c]=palette[3*ink+c];
     rgba[i+3]=255;
   }
-  return {rgba,png:indexedPNG(scan,palette)};
+  return {rgba,png:panelPNG(scan,palette,256,128)};
 }
 
-// One stored DEFLATE block fits the entire 256×128 panel. No canvas codec,
-// asynchronous image decoding or browser-specific compression in exports.
-function indexedPNG(scan,palette){
+// Stored DEFLATE blocks keep the legacy indexed panels byte-identical and
+// allow larger RGB maps without a canvas codec or browser-specific encoder.
+function panelPNG(scan,palette,width,height){
   const word=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255];
   const png=[137,80,78,71,13,10,26,10];
   function chunk(type,body){
     png.push(...word(body.length));
     let crc=-1;
-    for(const b of [...new TextEncoder().encode(type),...body]){
+    function byte(b){
       png.push(b);crc^=b;
       for(let i=0;i<8;i++)crc=crc>>>1^((crc&1)?0xedb88320:0);
     }
+    for(const b of new TextEncoder().encode(type))byte(b);
+    for(const b of body)byte(b);
     png.push(...word(~crc));
   }
   let a=1,b=0;
   for(const n of scan){a=(a+n)%65521;b=(b+a)%65521;}
-  const size=scan.length;
-  chunk('IHDR',[...word(256),...word(128),8,3,0,0,0]);
-  chunk('PLTE',palette);
-  chunk('IDAT',[0x78,1,1,size&255,size>>>8,~size&255,(~size>>>8)&255,...scan,...word(b*65536+a)]);
+  const stream=new Uint8Array(6+5*Math.ceil(scan.length/65535)+scan.length);
+  stream.set([0x78,1]);
+  let at=2;
+  for(let i=0;i<scan.length;i+=65535){
+    const size=Math.min(65535,scan.length-i);
+    stream.set([Number(i+size===scan.length),size&255,size>>>8,~size&255,(~size>>>8)&255],at);
+    stream.set(scan.subarray(i,i+size),at+5);
+    at+=5+size;
+  }
+  stream.set(word(b*65536+a),at);
+  chunk('IHDR',[...word(width),...word(height),8,palette?3:2,0,0,0]);
+  if(palette)chunk('PLTE',palette);
+  chunk('IDAT',stream);
   chunk('IEND',[]);
   return Uint8Array.from(png);
 }
@@ -358,6 +427,237 @@ function burnish(g,rgb,amount,seed){
     color.setXYZW(i,rgb[0]*(1-w)+.65*w,rgb[1]*(1-w)+.62*w,rgb[2]*(1-w)+.55*w,1);
   }
   color.needsUpdate=true;
+}
+
+// WMF-R004 · Coat painting uses the existing glTF UVs in rest space.
+// One mutable pair per live design. A pinned comparison owns a frozen copy.
+const panelWidth=512,panelHeight=256,panelSize=panelWidth*panelHeight;
+const treatments={Satin:[144,38],Enamel:[75,15],Alloy:[96,190]};
+const motifs=['Plain','Slipstream','Faultline','Isobar'];
+const brushes=['Ink','Strip','Erase','Wing','Bars'];
+const freshCoat=()=>({pattern:'Plain',material:'Satin',ink:'#ff7236',scale:100,
+  angle:30,grain:28,chips:35,seed:41,strokes:[]});
+let coat=null,painted=null;
+
+function checkCoat(value){
+  requireFields(value,Object.keys(freshCoat()),'texture');
+  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+  const colour=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/.test(s);
+  if(!motifs.includes(value.pattern)||typeof value.material!=='string'||!Object.hasOwn(treatments,value.material)||
+     !colour(value.ink)||!integer(value.scale,50,200)||!integer(value.angle,0,359)||
+     !integer(value.grain,0,100)||!integer(value.chips,0,100)||!integer(value.seed,0,65535))
+    throw RangeError('Invalid texture settings');
+  const strokes=value.strokes;
+  if(!Array.isArray(strokes)||strokes.length>80)throw RangeError('Maximum 80 paint strokes');
+  let points=0,distance=0;
+  for(const stroke of strokes){
+    if(!Array.isArray(stroke)||stroke.length<5||stroke.length%2!==1||
+       !brushes.includes(stroke[0])||!colour(stroke[1])||!integer(stroke[2],1,24)||
+       (['Wing','Bars'].includes(stroke[0])&&stroke.length!==5))throw RangeError('Invalid brush stroke');
+    for(let i=3;i<stroke.length;i+=2){
+      if(!integer(stroke[i],0,panelWidth-1)||!integer(stroke[i+1],0,panelHeight-1))
+        throw RangeError('Paint outside the panel');
+      if(i>3)distance+=Math.abs(stroke[i]-stroke[i-2])+Math.abs(stroke[i+1]-stroke[i-1]);
+      points++;
+    }
+  }
+  if(points>900||distance>8192)throw RangeError('Paint limit reached. Undo or clear some strokes.');
+}
+
+function coatMap(data,colour){
+  const map=new T.DataTexture(data,panelWidth,panelHeight);
+  if(colour)map.colorSpace=T.SRGBColorSpace;
+  map.generateMipmaps=true;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.magFilter=T.LinearFilter;
+  map.needsUpdate=true;
+  return map;
+}
+function releaseCoat(){
+  if(painted){
+    painted.map.dispose();
+    painted.mr.dispose();
+    painted=null;
+  }
+}
+
+// Project the actual visible coat triangles, including sloping bevels.
+// UV overlap uses the greatest exposure, independent of triangle order.
+function coatExposure(){
+  const mask=new Uint8Array(panelSize),w=panelWidth,h=panelHeight;
+  for(const part of root.children)if(part.visible)for(const mesh of part.children){
+    const {attributes:{uv,normal},index}=mesh.geometry;
+    if(!uv)continue;
+    for(let i=0;i<index.count;i+=3){
+      const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+      const ax=uv.getX(a)*w,ay=uv.getY(a)*h,bx=uv.getX(b)*w,by=uv.getY(b)*h,cx=uv.getX(c)*w,cy=uv.getY(c)*h;
+      const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+      if(!area)continue;
+      const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w,Math.ceil(Math.max(ax,bx,cx)));
+      const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h,Math.ceil(Math.max(ay,by,cy)));
+      const nx=Math.abs(normal.getX(a)),ny=normal.getY(a),nz=Math.abs(normal.getZ(a));
+      const slope=Math.min(1,4*(1-Math.max(nx,Math.abs(ny),nz)));
+      const exposure=32+Math.round(150*slope+50*Math.max(ny,0));
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+        const dx=x+.5-ax,dy=y+.5-ay;
+        const u=(dx*(cy-ay)-dy*(cx-ax))/area,v=((bx-ax)*dy-(by-ay)*dx)/area;
+        if(u>=0&&v>=0&&u+v<=1)mask[y*w+x]=Math.max(mask[y*w+x],exposure);
+      }
+    }
+  }
+  // A narrow perimeter catches more chips than the middle of a panel.
+  for(let i=0;i<mask.length;i++)if(mask[i]&&(i%w<2||i%w>=w-2||
+    !mask[i-2]||!mask[i+2]||!mask[i-2*w]||!mask[i+2*w]))mask[i]=255;
+  return mask;
+}
+function fleck(x,y,seed){
+  let n=Math.imul(x,0x1f1f1f1f)^Math.imul(y,0x45d9f3b)^Math.imul(seed,7919);
+  n=Math.imul(n^(n>>>16),0x7feb352d);
+  n=Math.imul(n^(n>>>15),0x846ca68b);
+  return ((n^(n>>>16))>>>0)/4294967296;
+}
+const rgbBytes=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+const carbon=[24,35,46],ivory=[246,239,202],metal=[177,175,165];
+function stencil(pattern,u,v,ink,seed){
+  if(pattern==='Slipstream'){
+    // Paired racing bands, a registration line and staggered checkers.
+    const s=v-104*Math.floor(v/104);
+    if(s<4||s>=31&&s<34)return ivory;
+    if(s<9||s>=26&&s<31)return carbon;
+    if(s<26)return ink;
+    if(s>=39&&s<51)return (Math.floor(u/6)+Math.floor((s-39)/6))&1?ink:carbon;
+  }else if(pattern==='Faultline'){
+    // Offset steps cut into larger islands of colour.
+    const a=Math.floor(u/7),b=Math.floor(v/6);
+    const m=fleck(Math.floor(a/4),Math.floor(b/3),seed)*.64+fleck(a,b,seed+17)*.36;
+    if(m<.22)return carbon;
+    if(m>.82)return ivory;
+    if(m>.55)return ink;
+  }else if(pattern==='Isobar'){
+    // Warped contours with a heavier index line every fourth band.
+    const y=v+16*Math.sin(u/25+seed)+8*Math.sin(v/19+u/16)+4*Math.cos(u/9-v/18);
+    const band=y-48*Math.floor(y/48);
+    if(band<3)return ivory;
+    if(band%12<2)return ink;
+    if(band%12<4)return carbon;
+  }
+  return null;
+}
+function substrate(target,settings){
+  const {pattern,grain,chips,seed,scale,angle}=settings;
+  const ink=rgbBytes(settings.ink),[rough,metallic]=treatments[settings.material];
+  const original=liveries.get(state.swatches)?.map.image.data;
+  const role=doc.materials.find(m=>m.name===spec.roles[0]);
+  const base=rgbBytes('#'+new T.Color(...pigment(role)).getHexString());
+  const a=angle*Math.PI/180,cs=100*Math.cos(a)/scale,sn=100*Math.sin(a)/scale;
+  const {colour,response,mask}=target;
+  for(let y=0;y<panelHeight;y++)for(let x=0;x<panelWidth;x++){
+    const index=y*panelWidth+x,i=index*4;
+    const u=(x-256)*cs-(y-128)*sn,v=(y-128)*cs+(x-256)*sn+14;
+    const print=stencil(pattern,u,v,ink,seed);
+    const fine=fleck(x,y,seed),patch=fleck(x>>3,y>>3,seed+7);
+    const grainLevel=grain*.42*(fine-.5)*(.28+.72*patch);
+    const scratch=fleck(x>>4,y,seed+31);
+    const damage=chips*.01*mask[index]/255;
+    const chip=damage>0&&(fine+.58*patch>1.59-.87*damage||scratch>1-.20*damage);
+    const src=chip?metal:print||original||base;
+    const offset=src===original?4*((y>>1)*256+(x>>1)):0;
+    for(let k=0;k<3;k++)colour[i+k]=src[offset+k]+grainLevel+(chip?24*(fine-.5):0);
+    colour[i+3]=255;
+    // R carries the exposed-metal mask for artists. glTF reads G and B only.
+    response[i]=chip?255:0;
+    response[i+1]=(chip?78:print?rough*.82:rough)+grainLevel*2+grain*.3*(patch-.5);
+    response[i+2]=chip?219:print?28:metallic;
+    response[i+3]=255;
+  }
+}
+
+// Strokes are integer panel coordinates. Rasterise the swept circle rather
+// than saving browser-dependent antialiased canvas pixels in the preset.
+function paintStroke(target,stroke){
+  const [tool,hex,r]=stroke,ink=rgbBytes(hex);
+  const colour=target.map.image.data,mr=target.mr.image.data;
+  const mark=tool==='Wing'||tool==='Bars';
+  for(let k=stroke.length===5?3:5;k<stroke.length;k+=2){
+    const x=stroke[k],y=stroke[k+1],a=k===3?x:stroke[k-2],b=k===3?y:stroke[k-1];
+    const dx=x-a,dy=y-b,len=dx*dx+dy*dy||1;
+    const left=Math.max(0,Math.min(a,x)-r),right=Math.min(panelWidth-1,Math.max(a,x)+r);
+    const top=Math.max(0,Math.min(b,y)-r),bottom=Math.min(panelHeight-1,Math.max(b,y)+r);
+    for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+      const t=Math.max(0,Math.min(1,((i-a)*dx+(j-b)*dy)/len));
+      const u=(i-a-t*dx)/r,v=(j-b-t*dy)/r;
+      let pixel=tool==='Strip'?metal:ink;
+      if(mark){
+        if(tool==='Wing'){
+          const line=v-.45*Math.abs(u);
+          if(line<-.73||line>.45||Math.abs(u)>.98)continue;
+          pixel=line<-.60||line>.32||Math.abs(u)>.88?carbon:line<-.25?ink:line<-.06?carbon:ivory;
+        }else{
+          if(Math.abs(v)>.52)continue;
+          pixel=Math.abs(v)>.41||Math.abs(u)>.93?ivory:Math.floor((u+v*.5)*3)&1?ink:carbon;
+        }
+      }else if(u*u+v*v>1)continue;
+      const p=(j*panelWidth+i)*4;
+      if(tool==='Erase'){
+        for(let c=0;c<3;c++){colour[p+c]=target.colour[p+c];mr[p+c]=target.response[p+c];}
+      }else{
+        for(let c=0;c<3;c++)colour[p+c]=pixel[c];
+        const strip=tool==='Strip';
+        mr[p]=strip?255:0;mr[p+1]=strip?70:96;mr[p+2]=strip?225:19;
+      }
+    }
+  }
+}
+function bakeCoat(){
+  if(!coat){releaseCoat();return;}
+  checkCoat(coat);
+  const shape=selected().join('/');
+  if(!painted||painted.shape!==shape){
+    releaseCoat();
+    painted={shape,mask:coatExposure(),colour:new Uint8ClampedArray(panelSize*4),response:new Uint8ClampedArray(panelSize*4),
+      map:coatMap(new Uint8Array(panelSize*4),true),mr:coatMap(new Uint8Array(panelSize*4),false)};
+  }
+  const {strokes,...layers}=coat;
+  const base=JSON.stringify([state.swatches,layers]),path=JSON.stringify(strokes);
+  if(painted.base===base&&painted.path===path)return;
+  if(painted.base!==base)substrate(painted,coat);
+  painted.map.image.data.set(painted.colour);
+  painted.mr.image.data.set(painted.response);
+  for(const stroke of strokes)paintStroke(painted,stroke);
+  painted.map.needsUpdate=painted.mr.needsUpdate=true;
+  Object.assign(painted,{base,path});
+}
+function coatPixels(channel){
+  const image=(channel==='Colour'?painted.map:painted.mr).image;
+  if(image.width!==panelWidth||image.height!==panelHeight||image.data?.length!==panelSize*4)
+    throw RangeError('Invalid painted texture');
+  if(channel==='Colour'||channel==='Packed')return image.data;
+  const data=image.data.slice(),c={Chips:0,Roughness:1,Metallic:2}[channel];
+  if(c===undefined)throw RangeError('Unknown texture channel');
+  for(let i=0;i<data.length;i+=4)data[i]=data[i+1]=data[i+2]=data[i+c];
+  return data;
+}
+function coatPNG(channel){
+  const pixels=coatPixels(channel);
+  // Pack repeated response values losslessly. Never quantise a 257th colour.
+  const palette=[],indices=new Map(),indexed=new Uint8Array(panelSize+panelHeight);
+  for(let p=0;p<panelSize;p++){
+    const i=p*4,id=(pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2];
+    if(!indices.has(id)){
+      if(indices.size===256)break;
+      indices.set(id,indices.size);
+      palette.push(pixels[i],pixels[i+1],pixels[i+2]);
+    }
+    indexed[p+1+Math.floor(p/panelWidth)]=indices.get(id);
+    if(p===panelSize-1)return panelPNG(indexed,palette,panelWidth,panelHeight);
+  }
+  const stride=panelWidth*3+1;
+  const scan=new Uint8Array(panelHeight*stride);
+  for(let y=0;y<panelHeight;y++)for(let x=0;x<panelWidth;x++){
+    const i=(y*panelWidth+x)*4,j=y*stride+1+3*x;
+    scan[j]=pixels[i];scan[j+1]=pixels[i+1];scan[j+2]=pixels[i+2];
+  }
+  return panelPNG(scan,null,panelWidth,panelHeight);
 }
 
 const motionSource={"format": "wmf-motion/1", "pivots": {"Tern_Wrist": [0, -0.078, 0.108], "Tern_Hinge": [0, -0.016, -0.202]}, "columns": ["seconds", "x", "y", "z", "pitch", "yaw", "roll", "hinge"], "clips": {"Inspect": [[0, 0, 0, 0, 0, 0, 0, 0], [0.28, 0.008, -0.009, 0.012, -2, 4, -6, 0], [0.86, -0.092, 0.025, -0.06, 6, -43, 24, 0], [1.16, -0.104, 0.031, -0.07, 7, -47, 29, -5], [1.6, -0.102, 0.029, -0.07, 5, -46, 21, -19], [1.95, -0.098, 0.024, -0.067, 4, -43, -8, -19], [2.34, -0.082, 0.024, -0.06, 3, -36, -21, 0], [2.91, 0.004, -0.004, -0.003, -1, 2, 2, 0], [3.2, 0, 0, 0, 0, 0, 0, 0]], "Idle": [[0, 0, 0, 0, 0, 0, 0, 0], [1.15, 0.001, 0.001, -0.002, 0.1, -0.16, 0.6, 0], [2, 0.0006, 0.0005, -0.003, 0.05, 0.1, 0.3, 0], [3, -0.001, -0.002, 0.001, -0.2, 0.2, -0.4, 0], [4, 0, 0, 0, 0, 0, 0, 0]], "Equip": [[0, 0.043, -0.043, 0.036, -12, 10, -22, 0], [0.18, 0.028, -0.024, 0.008, -7, 7, -15, 0], [0.48, -0.004, 0.009, -0.012, 3, -1, 4, 0], [0.65, 0.001, -0.002, 0.001, -0.6, 0, -1, 0], [0.8, 0, 0, 0, 0, 0, 0, 0]], "Reload": [[0, 0, 0, 0, 0, 0, 0, 0], [0.36, -0.042, 0.026, -0.03, 9, -24, 17, 0], [0.55, -0.078, 0.029, -0.05, 12, -40, 28, -13], [0.78, -0.081, 0.027, -0.06, 10, -42, 31, -54], [1.04, -0.082, 0.03, -0.06, 11, -43, 32, -50], [1.27, -0.061, 0.021, -0.05, 6, -29, 24, 0], [1.39, -0.055, 0.028, -0.04, 8, -25, 20, 0], [1.81, 0.003, -0.004, 0.002, -1, 1, -2, 0], [2, 0, 0, 0, 0, 0, 0, 0]]}};
@@ -509,6 +809,10 @@ function design(){
   const parts=Object.fromEntries(Object.keys(spec.choices).map(slot=>[slot,state[slot]]));
   if(spec.badges)parts.badge=badge;
   const value={format:'wmf-preset',version:1,family,parts,finish:state.swatches,accent,wear,seed};
+  if(coat){
+    value.version=2;
+    value.texture=structuredClone(coat);
+  }
   if(player&&JSON.stringify(player.keys)!==JSON.stringify(motionSource.clips)){
     value.motion=Object.fromEntries(Object.entries(player.keys).map(([clip,rows])=>
       [clip,rows.map(row=>row.slice(4))]));
@@ -553,9 +857,12 @@ function readPreset(text){
     }
   }
   if(d?.format!=='wmf-preset')throw RangeError('Expected a wmf-preset JSON file');
-  if(d.version!==1)throw RangeError('Unsupported preset version. This workshop reads version 1.');
+  if(d.version!==1&&d.version!==2)throw RangeError('Unsupported preset version. This workshop reads versions 1 and 2.');
+  if(d.version===2&&!Object.hasOwn(d,'texture'))throw RangeError('Missing texture for preset version 2');
   const motion=Object.hasOwn(d,'motion');
-  requireFields(d,['format','version','family','parts','finish','accent','wear','seed',...(motion?['motion']:[])],'preset');
+  requireFields(d,['format','version','family','parts','finish','accent','wear','seed',
+    ...(d.version===2?['texture']:[]),...(motion?['motion']:[])],'preset');
+  if(d.version===2)checkCoat(d.texture);
   if(typeof d.family!=='string'||!Object.hasOwn(catalogue,d.family))throw RangeError('Unknown model family');
   const model=catalogue[d.family],slots=Object.keys(model.choices);
   if(model.badges)slots.push('badge');
@@ -598,6 +905,7 @@ function applyDesign(d,restart=false){
   state.swatches=d.finish;
   badge=d.parts.badge??'None';
   ({wear,seed,accent}=d);
+  coat=d.texture?structuredClone(d.texture):null;
   if(next){
     const {name,time}=player;
     player=next;
@@ -643,11 +951,20 @@ function viewFrame(){
 }
 function pinDesign(){
   const model=root.clone(false),copies=new Map();
+  const maps=[];
   for(const group of root.children.filter(g=>g.visible)){
     const clone=group.clone();
     for(const mesh of clone.children){
       mesh.geometry=mesh.geometry.clone();
-      if(!copies.has(mesh.material))copies.set(mesh.material,mesh.material.clone());
+      if(!copies.has(mesh.material)){
+        const copy=mesh.material.clone();
+        if(painted&&copy.map===painted.map){
+          copy.map=coatMap(painted.map.image.data.slice(),true);
+          copy.roughnessMap=copy.metalnessMap=coatMap(painted.mr.image.data.slice(),false);
+          maps.push(copy.map,copy.roughnessMap);
+        }
+        copies.set(mesh.material,copy);
+      }
       mesh.material=copies.get(mesh.material);
     }
     model.add(clone);
@@ -655,6 +972,7 @@ function pinDesign(){
   return {model,design:design(),frame:viewFrame(),dispose(){
     model.traverse(o=>o.geometry?.dispose());
     for(const m of copies.values())m.dispose();
+    for(const map of maps)map.dispose();
   }};
 }
 function comparisonFrame(a,b){
@@ -772,7 +1090,7 @@ const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
 const active=name=>name===badge||spec.base.includes(name)||selected().includes(name);
 const modelName=()=>family+'-'+spec.series;
 const designName=()=>[modelName(),...selected(),state.swatches,badge==='None'?'':badge,
-  accent==='Factory'?'':accent].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
+  accent==='Factory'?'':accent,coat?'Paint-'+coat.pattern+'-'+coat.seed:''].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
 const filename=()=>designName()+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
@@ -792,6 +1110,8 @@ function surface(m){
     pbr.roughnessFactor=Math.max(.2,pbr.roughnessFactor-.08*wear/100);
   }
   if(skin)Object.assign(pbr,{roughnessFactor:skin.roughness,metallicFactor:skin.metalness,baseColorTexture:{index:0}});
+  if(coat&&m.name===spec.roles[0])Object.assign(pbr,{baseColorFactor:[1,1,1,1],roughnessFactor:1,metallicFactor:1,
+    baseColorTexture:{index:0},metallicRoughnessTexture:{index:1}});
   if(![...pbr.baseColorFactor,pbr.metallicFactor,pbr.roughnessFactor].every(x=>x>=0&&x<=1)||
       m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
@@ -808,10 +1128,13 @@ function pack(animated=false){
     return index;
   }
   if(wear)j.asset.extras={wear,seed};
-  if(skin){
-    j.images=[{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
+  if(skin||coat){
+    if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
+    j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
+      bufferView:append(coatPNG(channel))})):
+      [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
-    j.textures=[{source:0,sampler:0}];
+    j.textures=j.images.map((_,source)=>({source,sampler:0}));
   }
   function add(i){
     const a=doc.accessors[i], b=doc.bufferViews[a.bufferView];
@@ -828,7 +1151,7 @@ function pack(animated=false){
       }
       const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
       const {uv,color}=geometry.get(p).attributes;
-      if(skin&&uv){
+      if((skin||coat)&&uv){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
       }
@@ -852,6 +1175,8 @@ function pack(animated=false){
   return out;
 }
 function restore(){
+  releaseCoat();
+  coat=null;
   player=family==='Tern'?newPlayer():null;
   if(player&&root)poseModel(player.pose);
   wear=0;seed=41;badge='None';accent='Factory';
@@ -988,6 +1313,7 @@ function setModel(){
   for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
   const start=box.min.z,end=box.max.z;
   centre=(start+end)/2;span=end-start;
+  bakeCoat();
   for(const [primitive,g] of geometry){
     const m=doc.materials[primitive.material],enabled=worn(m);
     const id=enabled?[state.swatches,wear,seed].join('/'):'';
@@ -1007,11 +1333,13 @@ function setModel(){
     m.color.fromArray(pbr.baseColorFactor);
     m.metalness=pbr.metallicFactor??1;
     m.roughness=pbr.roughnessFactor??1;
-    const map=pbr.baseColorTexture?liveries.get(state.swatches).map:null;
+    const map=pbr.baseColorTexture?(painted||liveries.get(state.swatches)).map:null;
+    const mr=pbr.metallicRoughnessTexture?painted.mr:null;
     const colors=worn(m);
-    if(Boolean(map)!==Boolean(m.map)||m.vertexColors!==colors)m.needsUpdate=true;
+    if(Boolean(map)!==Boolean(m.map)||Boolean(mr)!==Boolean(m.roughnessMap)||m.vertexColors!==colors)m.needsUpdate=true;
     m.vertexColors=colors;
     m.map=map;
+    m.roughnessMap=m.metalnessMap=mr;
   });
   return count;
 }
@@ -1058,7 +1386,10 @@ function paint(now){
   }
   if(state.modes==='Spin'){yaw+=Math.min(.08,(now-prev)/1000)*.48;update(false);}
   prev=now;
-  if(refresh){draw(surfaces[1],preview);refresh=false;}
+  if(refresh){
+    if($('textureEditor').hidden)draw(surfaces[1],preview);
+    refresh=false;
+  }
   if(pinned){
     const current=viewFrame();
     root.visible=false;
@@ -1091,12 +1422,13 @@ function sync(label,control){
   $('wear').value=wear;$('amount').textContent=wear+'%';
   $('seed').value=seed;
   $('seed').disabled=!wear;
-  $('memory').textContent=liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
+  $('memory').textContent=painted?'2 × 512 × 256 · 1 MiB RGBA':liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
+  textureControls();
   $('eco').setAttribute('aria-pressed',eco);
   $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length+Number(badge!=='None'))+' meshes';
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
   $('referenceDot').hidden=$('dot').hidden=!['Hip','ADS'].includes(state.modes);
-  $('hint').textContent=({Hip:'First person   /   Hip',ADS:'First person   /   Sight picture',Spin:'Drag to stop',Side:'Side profile   ·   Scroll to zoom'})[state.modes]||'Drag to orbit   ·   Scroll to zoom';
+  paintHint();
   remember(label,control);
   update();
 }
@@ -1255,6 +1587,9 @@ $('clean').onclick=()=>{wear=0;seed=41;sync("Clean");};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function resetView(label){
+  endBrush();
+  modelPaint(false);
+  $('textureEditor').hidden=true;
   state.modes='Orbit';
   $('editor').open=false;showClip();
   drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
@@ -1299,6 +1634,7 @@ function remember(label,control){
   }
 }
 function restoreDesign(value,label){
+  endBrush();
   const changed=value.family!==family;
   const poseIndex=$('poseKey').value;
   applyDesign(value,Boolean(label));
@@ -1332,6 +1668,7 @@ function caption(prefix,d){
   if(d.parts.badge&&d.parts.badge!=='None')parts.push(d.parts.badge);
   if(d.accent!=='Factory')parts.push(d.accent);
   if(d.wear)parts.push(d.wear+'% · '+d.seed);
+  if(d.texture)parts.push(d.texture.pattern+' · '+d.texture.material);
   $(prefix+'Details').textContent=parts.join(' / ');
 }
 $('compare').onclick=()=>{
@@ -1355,7 +1692,7 @@ $('compare').onclick=()=>{
 $('useA').onclick=()=>restoreDesign(pinned.design,'Use A');
 
 $('savePreset').onclick=()=>{
-  const text=JSON.stringify(design(),null,2)+'\n';
+  const text=JSON.stringify(design(),null,coat?0:2)+'\n';
   saveBlob(new Blob([text],{type:'application/json'}),designName()+'.wmf.json');
 };
 $('loadPreset').onclick=()=>$('presetFile').click();
@@ -1377,6 +1714,7 @@ $('presetFile').onchange=async()=>{
   }
 };
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&modelBrush){endBrush();modelPaint(false);return;}
   if(e.altKey||e.target.matches('input,select,textarea'))return;
   if(e.ctrlKey||e.metaKey){
     const k=e.key.toLowerCase();
@@ -1389,19 +1727,190 @@ window.addEventListener('keydown',e=>{
   const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
   if(mode)mode.click();
 });
+// Texture Foundry controls. The panel and the live canvas write the same
+// projected coordinates. Brush settings are tools, only marks enter history.
+let modelBrush=false,strokeDrag=null;
+const coatSliders=['scale','angle','grain','chips'];
+function paintHint(){
+  $('hint').textContent=modelBrush?'Paint coat   /   Esc to orbit':
+    ({Hip:'First person   /   Hip',ADS:'First person   /   Sight picture',Spin:'Drag to stop',Side:'Side profile   ·   Scroll to zoom'})[state.modes]||'Drag to orbit   ·   Scroll to zoom';
+}
+function modelPaint(enabled){
+  modelBrush=enabled;
+  $('brushCursor').hidden=true;
+  paintHint();
+  $('stage').className=enabled?'painting':'';
+  $('paintToggle').setAttribute('aria-pressed',enabled);
+  $('paintToggle').textContent=enabled?'Stop painting':'Paint model';
+  $('brushHint').textContent=enabled?'Paint the coat on the live model. Stop painting to orbit.':
+    'Paint on the map or enable Paint model. Dim areas lie outside the projected coat.';
+}
+function refreshPanel(){
+  if(!painted||$('textureEditor').hidden)return;
+  const channel=$('channel').value,ctx=$('coatPanel').getContext('2d');
+  const pixels=ctx.createImageData(panelWidth,panelHeight);
+  pixels.data.set(coatPixels(channel));
+  for(let i=0;i<panelSize;i++)if(!painted.mask[i])pixels.data[i*4+3]=65;
+  ctx.putImageData(pixels,0,0);
+  $('paintCount').textContent=coat.strokes.length+' / 80 strokes';
+  $('clearPaint').disabled=!coat.strokes.length;
+}
+function textureControls(){
+  $('coatTag').textContent=coat?coat.pattern+' · Edit':'+ Add layer';
+  if(!coat){
+    modelPaint(false);
+    $('textureEditor').hidden=true;
+    return;
+  }
+  if($('textureEditor').hidden)return;
+  $('motif').value=coat.pattern;
+  $('coatMaterial').value=coat.material;
+  $('pigment').value=coat.ink;
+  $('coatSeed').value=coat.seed;
+  for(const id of coatSliders){
+    $(id).value=coat[id];
+    $(id+'Value').textContent=coat[id]+(id==='angle'?'°':'%');
+    $(id).disabled=coat.pattern==='Plain'&&(id==='scale'||id==='angle');
+  }
+  refreshPanel();
+}
+$('textureOpen').onclick=()=>{
+  if(!coat)coat=freshCoat();
+  $('textureEditor').hidden=false;
+  $('channel').value='Colour';
+  modelPaint(false);
+  sync('Add coating');
+  $('textureBack').focus({preventScroll:true});
+};
+$('textureBack').onclick=()=>{
+  endBrush();
+  modelPaint(false);
+  $('textureEditor').hidden=true;
+  $('textureOpen').focus({preventScroll:true});
+  update();
+};
+$('coatOff').onclick=()=>{coat=null;sync('Remove coating');};
+$('motif').onchange=()=>{coat.pattern=$('motif').value;sync(coat.pattern);};
+$('coatMaterial').onchange=()=>{coat.material=$('coatMaterial').value;sync(coat.material);};
+$('coatSeed').onchange=()=>{
+  const value=$('coatSeed').valueAsNumber;
+  if(Number.isInteger(value)&&value>=0&&value<=65535)coat.seed=value;
+  sync('Texture seed '+coat.seed);
+};
+$('pigment').oninput=()=>{coat.ink=$('pigment').value;sync('Ink '+coat.ink,'pigment');};
+$('pigment').onchange=()=>journal.end();
+for(const id of coatSliders){
+  $(id).oninput=()=>{coat[id]=Number($(id).value);sync(id+' '+coat[id],id);};
+  $(id).onchange=()=>journal.end();
+}
+$('channel').onchange=refreshPanel;
+$('stampSize').oninput=()=>{$('sizeValue').textContent=$('stampSize').value;};
+$('saveMap').onclick=()=>{
+  const channel=$('channel').value;
+  saveBlob(new Blob([coatPNG(channel)],{type:'image/png'}),designName()+'-'+channel+'.png');
+};
+$('clearPaint').onclick=()=>{coat.strokes=[];sync('Clear paint');};
+$('paintToggle').onclick=()=>modelPaint(!modelBrush);
+
+function panelPoint(e,canvas){
+  const r=canvas.getBoundingClientRect();
+  let u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
+  if(u<0||v<0||u>=1||v>=1)return null;
+  if(canvas===$('stage')){
+    const current=viewFrame(),frame=pinned?comparisonFrame(current,pinned.frame):current;
+    const ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera(state.modes,canvas.width/canvas.height,frame));
+    root.updateMatrixWorld(true);
+    const hit=ray.intersectObjects(root.children.filter(group=>group.visible),true)[0];
+    if(!hit?.uv)return null;
+    u=hit.uv.x;v=hit.uv.y;
+  }
+  return [Math.min(panelWidth-1,Math.max(0,Math.floor(panelWidth*u))),
+          Math.min(panelHeight-1,Math.max(0,Math.floor(panelHeight*v)))];
+}
+function brushCursor(e){
+  const point=panelPoint(e,e.currentTarget),cursor=$('brushCursor');
+  cursor.hidden=!point;
+  if(point){
+    cursor.style.left=(point[0]+.5)*100/panelWidth+'%';
+    cursor.style.top=(point[1]+.5)*100/panelHeight+'%';
+    cursor.style.width=(2*Number($('stampSize').value)+1)*100/panelWidth+'%';
+    cursor.className=['Wing','Bars'].includes($('brush').value)?'stamp':'';
+  }
+  return point;
+}
+function brushMove(e){
+  const drag=strokeDrag;
+  if(!drag||drag.target!==e.currentTarget||drag.pointer!==e.pointerId||drag.coat!==coat)return;
+  if(drag.mark&&drag.stroke)return;
+  const point=brushCursor(e);
+  if(!point){
+    drag.stroke=null;
+    $('brushHint').textContent='Choose a painted panel. Trim, badges and gaps are protected.';
+    return;
+  }
+  const [x,y]=point,previous=drag.stroke;
+  if(previous){
+    const step=Math.hypot(previous.at(-2)-x,previous.at(-1)-y);
+    if(step<1)return;
+    // Avoid connecting unrelated islands when a drag crosses hidden space.
+    if(drag.target===$('stage')&&step>42)drag.stroke=null;
+  }
+  const start=!drag.stroke;
+  if(start){
+    drag.stroke=[drag.tool,coat.ink,Number($('stampSize').value)];
+    coat.strokes.push(drag.stroke);
+  }
+  drag.stroke.push(x,y);
+  try{checkCoat(coat);}catch(err){
+    drag.stroke.length-=2;
+    if(start)coat.strokes.pop();
+    $('brushHint').textContent=err.message;
+    endBrush();
+    return;
+  }
+  bakeCoat();
+  refreshPanel();
+  remember(drag.tool+' · '+coat.strokes.length,'brush');
+  update();
+}
+function endBrush(){
+  strokeDrag=null;
+  journal.end();
+}
+function beginBrush(e){
+  if(!coat||!e.isPrimary||e.button!==0||strokeDrag)return;
+  if(e.currentTarget===$('stage')){
+    if(state.modes==='Spin'){state.modes='Orbit';sync();}
+    if(player?.playing)scrub(player.time);
+  }
+  e.currentTarget.setPointerCapture(e.pointerId);
+  const tool=$('brush').value;
+  strokeDrag={target:e.currentTarget,coat,tool,pointer:e.pointerId,mark:tool==='Wing'||tool==='Bars'};
+  modelPaint(modelBrush);
+  brushMove(e);
+}
+$('coatPanel').onpointerdown=beginBrush;
+$('coatPanel').onpointermove=e=>strokeDrag?brushMove(e):brushCursor(e);
+$('stage').onpointerleave=$('coatPanel').onpointerleave=()=>{$('brushCursor').hidden=true;};
+$('coatPanel').onlostpointercapture=endBrush;
+
 for(const stage of [surfaces[0],$('reference')]){
   stage.onpointerdown=e=>{
+    if(modelBrush&&stage===$('stage'))return beginBrush(e);
     if(['Hip','ADS'].includes(state.modes))return;
     stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
     if(state.modes==='Side')yaw=elevation=0;
     state.modes='Orbit';sync();
   };
   stage.onpointermove=e=>{
+    if(strokeDrag)return brushMove(e);
+    if(modelBrush&&stage===$('stage'))return brushCursor(e);
     if(!drag||!stage.hasPointerCapture(e.pointerId))return;
     yaw-=(e.clientX-drag[0])*.009;elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
     drag=[e.clientX,e.clientY];update(false);
   };
-  stage.onlostpointercapture=()=>drag=null;
+  stage.onlostpointercapture=()=>{drag=null;if(strokeDrag?.target===stage)endBrush();};
   stage.addEventListener('wheel',e=>{
     if(['Hip','ADS'].includes(state.modes))return;
     e.preventDefault();zoom=Math.max(.74,Math.min(2.3,zoom*Math.exp(-e.deltaY*.001)));update(false);

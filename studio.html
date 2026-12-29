@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Workshop</title>
+<title>Weapon Model Foundry · The Texture Foundry</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -161,11 +161,46 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
   #tools #undo,#tools #redo{font-size:16px;padding:4px 7px}
   #tools .cluster{gap:4px}
 }
+#textureOpen{display:flex;align-items:center;gap:9px;justify-content:space-between;color:#ffd1bc;border-color:#93563c;background:#34241e;padding:10px;grid-column:1/-1}
+#textureOpen:before{content:'';height:16px;width:23px;transform:skew(-20deg);background:linear-gradient(90deg,#ff7649 35%,transparent 35% 45%,#ffcd82 45% 68%,transparent 68% 78%,#93dad5 78%)}
+#textureOpen span{margin-left:auto;font-weight:400;font-size:12px}
+aside:has(#textureEditor:not([hidden])){display:flex;gap:14px}
+aside:has(#textureEditor:not([hidden]))>:not(#textureEditor,#lights,#stats){display:none}
+#textureEditor:not([hidden]){display:grid;gap:12px;min-width:0}
+#textureEditor h2{font-size:18px}
+#textureEditor .row{gap:6px}
+#textureEditor label{margin:0;font-size:11px;letter-spacing:.6px}
+#textureEditor .row button,#textureEditor select,#textureEditor input[type=number]{font-size:12px;padding:7px;min-height:32px}
+#textureEditor .row button{flex:none}
+#textureEditor button:disabled{opacity:.45;cursor:default}
+#textureEditor select{flex:1}
+#textureEditor output{color:#ffd3bf}
+#textureEditor input[type=color]{width:44px;padding:0 2px;height:30px;border:1px solid #637078;background:#11181d;border-radius:6px;cursor:pointer}
+#textureEditor input[type=number]{background:#202c32;color:#f2f3ed;border:1px solid #47565e;width:78px;border-radius:4px}
+#coatPanel{display:block;width:100%;aspect-ratio:2/1;border-radius:5px;outline:1px solid #49606a;touch-action:none;background:#0c1317}
+#coatPanel,#stage.painting{cursor:crosshair}
+#panelWrap{position:relative}
+#brushCursor{pointer-events:none;position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px #121d25,0 0 2px #111 inset;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%}
+#brushCursor.stamp{border-radius:2px}
+#mapTools{display:grid;gap:9px;padding-block:10px;border-block:1px solid var(--b)}
+#brushHint{color:#b9cbd4;font-size:12px;line-height:1.4;min-height:34px}
+#coatFields{display:grid;grid-template-columns:auto minmax(48px,1fr) 40px;gap:4px 9px;align-items:center}
+#coatFields output{font:12px monospace;text-align:right}
+#textureEditor .row #coatOff{color:#ffbaa1}
+#textureEditor .row #paintToggle[aria-pressed=true]{background:#683522;border-color:#ff804d;color:#ffebd9}
+#textureEditor .row #paintToggle{flex:1}
+#textureEditor .row #clearPaint{flex:1}
+#textureEditor .row #stampSize{flex:1;min-width:55px}
+#textureEditor #brush{flex:0 0 108px}
+#sizeValue{width:17px;text-align:right}
+#stage.painting{outline:2px solid #ff814e;outline-offset:-2px}
+section:has(#stage.painting) #hint{color:#ffc09d}
+@media(max-width:780px){#textureEditor{max-width:512px;width:100%;align-self:center}}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R003</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R004</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
@@ -206,6 +241,29 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
 <div><label>Finish <span id="finish" aria-live="polite"></span></label><div id="swatches" role="group" aria-label="Classic finishes"></div></div>
 <div><label>Patterns · 10</label><div id="patterns" role="group" aria-label="Livery Lab"></div></div>
 <div id="memory"></div>
+<button id="textureOpen" title="Add or edit a painted coating">Texture Foundry <span id="coatTag">+ Add layer</span></button>
+<div id="textureEditor" hidden>
+<div class="row"><h2>Texture Foundry</h2><button id="textureBack">Done</button></div>
+<div class="row"><label for="motif">Pattern</label><select id="motif"><option>Plain</option><option>Slipstream</option><option>Faultline</option><option>Isobar</option></select>
+<input type="color" id="pigment" aria-label="Pattern and next brush colour" title="Pattern and next brush colour"></div>
+<div class="row"><label for="coatMaterial">Coat</label><select id="coatMaterial"><option>Satin</option><option>Enamel</option><option>Alloy</option></select><label for="coatSeed">Seed</label>
+<input type="number" id="coatSeed" min="0" max="65535" aria-label="Texture seed" title="Texture seed"></div>
+<div id="coatFields">
+<label for="scale">Scale</label><input id="scale" type="range" min="50" max="200"><output for="scale" id="scaleValue"></output>
+<label for="angle">Angle</label><input id="angle" type="range" min="0" max="359"><output for="angle" id="angleValue"></output>
+<label for="grain">Grain</label><input id="grain" type="range" min="0" max="100"><output for="grain" id="grainValue"></output>
+<label for="chips">Chips</label><input id="chips" type="range" min="0" max="100"><output for="chips" id="chipsValue"></output>
+</div>
+<div id="mapTools">
+<div class="row"><label for="channel">Map</label><select id="channel"><option>Colour</option><option>Roughness</option><option>Metallic</option><option>Chips</option><option>Packed</option></select><button id="saveMap" title="Save the selected full-resolution map">PNG ↓</button></div>
+<div id="panelWrap"><canvas id="coatPanel" width="512" height="256" aria-label="Projected coat map, drag to paint"></canvas><i id="brushCursor" hidden></i></div>
+<div class="row"><select id="brush" aria-label="Brush or decal">
+<option value="Ink">Ink</option><option value="Strip">Bare metal</option><option value="Erase">Erase</option><option value="Wing">Wing decal</option><option value="Bars">Bars decal</option></select>
+<label for="stampSize">Size</label><input type="range" min="1" max="24" value="10" id="stampSize"><output for="stampSize" id="sizeValue">10</output></div>
+<div class="row"><button id="paintToggle" aria-pressed="false">Paint model</button><button id="clearPaint">Clear paint</button></div>
+<div id="brushHint" role="status"></div></div>
+<div class="row"><small id="paintCount"></small><button id="coatOff">Remove layer</button></div>
+</div>
 <div><label for="wear">Edge wear · <span id="amount"></span></label>
 <div id="treatment"><input type="range" id="wear" min="0" max="100" value="0">
 <input type="number" id="seed" min="0" max="65535" value="41" title="Wear seed" aria-label="Wear seed">
@@ -215,7 +273,7 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
-<div><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
+<div id="lights"><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
 <option value="Neutral">Neutral studio</option><option value="Warm">Warm industrial</option>
 <option value="Cool">Cool industrial</option><option value="Original">Original · WMF-003A</option>
 </select><input aria-label="Key light angle" type="range" min="-160" max="160" value="-36" id="sun"></div>
@@ -236,6 +294,7 @@ const models={
 };
 /* PANELS */
 /* LIVERY */
+/* TEXTURE */
 /* MOTION */
 /* WORKSHOP */
 /* MODEL */
