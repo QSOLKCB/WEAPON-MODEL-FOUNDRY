@@ -26,6 +26,7 @@ python3 build.py
 "$runtime" tests/animation.mjs
 "$runtime" tests/workshop.mjs
 "$runtime" tests/texture.mjs
+"$runtime" tests/lighting.mjs
 blend tests/texture.py | grep "Texture audit"
 blend tests/interchange.py -- --presets | grep Verified
 blend tests/animation.py | grep "Motion audit"
