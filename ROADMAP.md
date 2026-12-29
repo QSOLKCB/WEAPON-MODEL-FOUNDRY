@@ -6,6 +6,8 @@ The workshop lets artists inspect, customise and export original game props offl
 
 ## The refinement phase · Nine designs first
 
+The individual reviews record the limits at each milestone. [WMF-R012](docs/WMF-R012.md) consolidates the current desktop, deployed Pages and import evidence. Owner art approval, physical mobile and another GPU family remain outstanding.
+
 The base catalogue has 40 silhouettes, 200 classic configurations and 400 patterned configurations. Two optional Kestrel badges add 240 part and finish combinations to the preset checks. The next reviews focus on those nine designs. The longer-term catalogue target remains in WMF-007. New finishes, clips and levels of detail do not increase the design count.
 
 ### First · Can the artist see the same finish after export?
@@ -122,9 +124,16 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** The SDK handles the installed catalogue and configured Foundry GLBs. Blender 5.0.1 produced different Close and World geometry on the two example designs. Use 4.3.2 for the reference build. Editable Blender files have no byte reproducibility guarantee. Bun already runs the shared generator, so a separate Rust CLI is deferred.
 
-### Next · WMF-R012 · The Final Qualification
+### Twelfth · WMF-R012 · The Final Qualification
 
-Propose the release-wide artistic, interoperability, adversarial, hardware, performance and documentation review. Physical mobile, other GPU families, visible-window comparisons, deployed Pages and owner acceptance remain open. No release is implied by the implementation checks.
+**Implemented for technical review.** See the [engineering report](docs/WMF-R012.md), [nine-family sheet](docs/r012/Orbit.jpg), [measured results](docs/r012/evidence.json) and [review instructions](README.md#review-the-offline-candidate).
+
+- [x] Rebuild the standalone editor and the offline candidate. Exercise 2,700 configured exports, isolated defects and the existing regression suites.
+- [x] Reopen browser downloads independently. Compare the deployed workshop with the extracted copy on a visible desktop at both scales. Measure synchronised Hip draws on hardware and software.
+- [x] Prepare matched images of the original and current Kestrel and give the owner an offline review sheet for all nine families.
+- [ ] Record owner decisions for the candidate digest. Resolve any requested changes and rerun the affected evidence.
+- [ ] Repeat on physical mobile with touch and a second physical GPU family. The current desktop offers one NVIDIA GPU. Additional browser engines and emulated viewport sizes do not establish device coverage.
+- [ ] Review the remaining limits and obtain explicit release approval. The proposed v1.0.0 remains unpublished by this mission.
 
 ### Portable designs and reduced models
 
@@ -134,7 +143,7 @@ Propose the release-wide artistic, interoperability, adversarial, hardware, perf
 | WMF-006 | Compare the Puffin lamp ring and the Kingfisher fork at three distances. Measure bytes, triangles and draw calls. | A cheaper mesh fills an opening or loses its identifying colour at inventory scale. |
 | WMF-008 | Load, replace and dispose of the same small set in each client. | Transforms, materials or retained GPU resources accumulate after repeated swaps. |
 
-Attach matched images, the model configuration, source and export hashes and any remaining hardware checks to each review. Keep the open WMF-001 and WMF-001A checks below visible until there is evidence for them.
+Attach matched images, the model configuration, source and export hashes and any remaining hardware checks to each review. Keep the separate WMF-001A art return visible until it can be reviewed.
 
 ## Where the project stands
 
@@ -167,8 +176,8 @@ The prototype establishes the baseline for future comparisons. It contains one m
 - [x] Provide Orbit, Side, Hip, ADS and Spin views, lighting controls and a 65% render scale.
 - [x] Check all 40 configurations and re-import all eight Dune variants in Blender.
 - [x] Publish the source, build instructions and standalone download together with SHA-256 checksums.
-- [ ] Verify the workshop on real WebGL 2 hardware with networking disabled. Record browser, GPU, viewport, build revision and results at both render scales.
-- [ ] Publish a GitHub Pages demo and compare its exported model with the offline build.
+- [x] Verify the workshop on real WebGL 2 hardware with networking disabled. Record browser, GPU, viewport, build revision and results at both render scales.
+- [x] Compare the existing [GitHub Pages demo](https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/) with the offline build. [Both origins](docs/WMF-R012.md#desktop-and-pages) delivered matching exports.
 
 **Ready for release when** a user can open the published HTML offline, change parts, export a non-default configuration and re-import it with the expected geometry and finish.
 
@@ -180,9 +189,9 @@ Improve the surfaces closest to the first-person camera. Start with the stock co
 - [x] Test the ZIP and plain-text fallback through preview generation and return packaging.
 - [ ] Review the returned artwork and source diff. Preserve the 11 source mesh names, material roles and interchangeable parts.
 - [x] Regenerate the Blender assets and compare triangle counts, collapsed faces and sight clearance with WMF-001.
-- [ ] Capture matching before-and-after views at full and reduced resolution. Document any increase in geometry cost.
+- [x] Capture matching before-and-after views at full and reduced resolution. See the [stock comparison](docs/WMF-R012.md#art-review).
 
-**Ready for review when** both stock designs are easy to distinguish at reduced resolution, the reflex view stays clear and the exported variants pass the existing checks. The two starter uploads were identical in content. The local revision reduces default geometry by 5,976 triangles. Review of a separate Antigravity return remains open.
+**Ready for review when** both stock designs are easy to distinguish at reduced resolution, the reflex view stays clear and the exported variants pass the existing checks. The two starter uploads were identical in content. WMF-001A reduced default geometry by 5,976 triangles. The current Field is 5,804 triangles below WMF-001. Review of a separate Antigravity return remains open.
 
 ## WMF-002 · The Armoury
 
@@ -230,7 +239,7 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R011 cover the first eleven reviews. WMF-R012 remains a proposal. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R012 cover the twelve refinement reviews. The original identifiers and open acceptance checks remain in force. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
@@ -244,7 +253,7 @@ WMF-R001 through WMF-R011 cover the first eleven reviews. WMF-R012 remains a pro
 | WMF-R009 · The Arsenal | Implemented searchable inventory, rendered previews, artwork credits, tags, favourites, catalogue backups and multi-design ZIP export for WMF-007. |
 | WMF-R010 · The Integration Engine | Implemented WMF-008 offline clients and checked orientation, framing, materials, clips and disposal. Verified selected RailShooterLab, PhaseOne, FPSJS and VANILLAJS interfaces. |
 | WMF-R011 · The Agent Workbench | Implemented the offline Bun SDK, versioned commands, procedural generation, editable Blender masters, inspection and illustrated batches. |
-| WMF-R012 · The Final Qualification | Conduct artistic review, adversarial and geometry testing, interoperability and performance benchmarks, hardware checks, documentation and release preparation. |
+| WMF-R012 · The Final Qualification | Implemented offline candidate verification, the full export ledger, desktop checks and owner review tools. Artistic acceptance, additional devices and release approval remain open. |
 
 ## Evidence for each release
 

@@ -1,0 +1,635 @@
+{
+  "format": "wmf-evidence/1",
+  "status": "review",
+  "archive": "77a9f7f53e626e3b9733738261774130058566a0b5036a5ea7a1f0fba2d58746",
+  "bytes": 18057060,
+  "workshop": "32d7790086596babcd054fb21f43a61f81cf2863c1930ac1f7051de132d41cbd",
+  "matrix": "0f18022cf185f492d2c4988be63a01d2f053deabecee1621b2de5b429bc25052",
+  "models": {
+    "assets/01-kestrel/Close.glb": "688a82e26234c6d313fa30455209156d22e557d6e101051de12cf131f53de4e2",
+    "assets/02-tern/Close.glb": "5187a0d7c1d323878312595ac7d262aac355ee6a9f24682a0983c1064278b47c",
+    "assets/02-tern/Close-Animated.glb": "a2aa702229ece37a19ec670c41d5dbd39f8907264921c88d22ddc5842d37526e",
+    "assets/03-swift/Close.glb": "ac1aaf0c3c446acf0be3f2475ada6466abcf1f1816a9029ae406ebee7767d764",
+    "assets/04-heron/Close.glb": "dc53ce0e0092cdef5b066175920628198b532f7c5ae70bcf512142d246856485",
+    "assets/05-osprey/Close.glb": "db60ede39767e339bae910776b325c1276e83be66b797cd7ead97e6be2eab181",
+    "assets/06-puffin/Close.glb": "20cb1236f1759a6fdc10bde76d42350caf68fd6cf9b501e574160456bbc83f8d",
+    "assets/07-kingfisher/Close.glb": "132578d76dd69aaca26bcc962704aad7104f7481de9d849ad96091fb6faf64fc",
+    "assets/08-ibis/Close.glb": "c35fdc8c3011c2bc9e19f91efcd5b7c70748ee3e390e3b6e4ff364e0261fca4d",
+    "assets/09-peregrine/Close.glb": "ec75f645d7ae00e885e75ab125f1be3d21966d8e44de706e23d8e770b7b99c03",
+    "assets/10-vector-paint/Close.glb": "8c94d97c3460ae15b10d878fedbe0b76bb8cca3fd8295ac12fde6bf2c51d232f",
+    "assets/11-tern-paint/Close.glb": "84907b883d299cb0bae460d606792e1a3b282f49beb4ea1fa564f749ccd508b5",
+    "assets/11-tern-paint/Close-Animated.glb": "25441c371d402a8cf8e69dc54c7ba90795ced1457154221fa8e5c3cabd66de8a"
+  },
+  "browsers": {
+    "chrome": {
+      "engine": "chrome",
+      "browser": "159.0.8154.107",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "headed": false,
+      "disk": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "network": "offline",
+        "requests": [],
+        "downloads": 26,
+        "views": 44
+      }
+    },
+    "chrome-gpu-headed-pages": {
+      "engine": "chrome",
+      "browser": "159.0.8154.107",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "headed": true,
+      "disk": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+        "network": "offline",
+        "requests": [],
+        "downloads": 26,
+        "views": 44
+      },
+      "pages": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+        "network": "offline after navigation",
+        "requests": [
+          "https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/"
+        ],
+        "downloads": 26,
+        "views": 44
+      }
+    },
+    "firefox-headed": {
+      "engine": "firefox",
+      "browser": "153.0",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "headed": true,
+      "disk": {
+        "renderer": "NVIDIA GeForce GTX 980, or similar",
+        "network": "offline",
+        "requests": [],
+        "downloads": 26,
+        "views": 44
+      }
+    },
+    "webkit-headed": {
+      "engine": "webkit",
+      "browser": "26.5",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "headed": true,
+      "disk": {
+        "renderer": "Apple GPU",
+        "network": "blocked HTTP(S)",
+        "requests": [],
+        "downloads": 26,
+        "views": 44
+      }
+    }
+  },
+  "captures": {
+    "art": {
+      "chrome": "159.0.8154.107",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "baseline": "7e7524b9150f908ec5c763125ebc26cf0d5197fa0f35066c6ccec56a6c3e57dd",
+      "columns": [
+        "median",
+        "p95",
+        "max"
+      ],
+      "rows": {
+        "Kestrel": {
+          "glb": "688a82e26234c6d313fa30455209156d22e557d6e101051de12cf131f53de4e2",
+          "bytes": 746776,
+          "geometry": {
+            "calls": 40,
+            "vertices": 24556,
+            "bytes": 722456,
+            "triangles": 21796,
+            "original": 21796
+          },
+          "ms": {
+            "Hip100": [
+              15.7,
+              17.6,
+              17.9
+            ],
+            "Hip65": [
+              10.3,
+              11.2,
+              12
+            ]
+          }
+        },
+        "Tern": {
+          "glb": "5187a0d7c1d323878312595ac7d262aac355ee6a9f24682a0983c1064278b47c",
+          "bytes": 301824,
+          "geometry": {
+            "calls": 29,
+            "vertices": 10534,
+            "bytes": 288312,
+            "triangles": 4900,
+            "original": 4900
+          },
+          "ms": {
+            "Hip100": [
+              11.8,
+              13.3,
+              13.6
+            ],
+            "Hip65": [
+              5.8,
+              6.4,
+              6.6
+            ]
+          }
+        },
+        "Swift": {
+          "glb": "ac1aaf0c3c446acf0be3f2475ada6466abcf1f1816a9029ae406ebee7767d764",
+          "bytes": 278136,
+          "geometry": {
+            "calls": 29,
+            "vertices": 9654,
+            "bytes": 265584,
+            "triangles": 4472,
+            "original": 4472
+          },
+          "ms": {
+            "Hip100": [
+              10.2,
+              11,
+              11.1
+            ],
+            "Hip65": [
+              5.15,
+              5.7,
+              5.8
+            ]
+          }
+        },
+        "Heron": {
+          "glb": "dc53ce0e0092cdef5b066175920628198b532f7c5ae70bcf512142d246856485",
+          "bytes": 287392,
+          "geometry": {
+            "calls": 32,
+            "vertices": 9932,
+            "bytes": 272880,
+            "triangles": 4600,
+            "original": 4600
+          },
+          "ms": {
+            "Hip100": [
+              10.35,
+              11.1,
+              11.3
+            ],
+            "Hip65": [
+              5.6,
+              6.1,
+              6.2
+            ]
+          }
+        },
+        "Osprey": {
+          "glb": "db60ede39767e339bae910776b325c1276e83be66b797cd7ead97e6be2eab181",
+          "bytes": 208044,
+          "geometry": {
+            "calls": 29,
+            "vertices": 7038,
+            "bytes": 194704,
+            "triangles": 3256,
+            "original": 3256
+          },
+          "ms": {
+            "Hip100": [
+              9.3,
+              10,
+              10.1
+            ],
+            "Hip65": [
+              4.3,
+              4.7,
+              4.8
+            ]
+          }
+        },
+        "Puffin": {
+          "glb": "20cb1236f1759a6fdc10bde76d42350caf68fd6cf9b501e574160456bbc83f8d",
+          "bytes": 238700,
+          "geometry": {
+            "calls": 28,
+            "vertices": 8184,
+            "bytes": 227496,
+            "triangles": 3884,
+            "original": 3884
+          },
+          "ms": {
+            "Hip100": [
+              9.25,
+              10.1,
+              10.4
+            ],
+            "Hip65": [
+              4.55,
+              4.9,
+              4.9
+            ]
+          }
+        },
+        "Kingfisher": {
+          "glb": "132578d76dd69aaca26bcc962704aad7104f7481de9d849ad96091fb6faf64fc",
+          "bytes": 235136,
+          "geometry": {
+            "calls": 28,
+            "vertices": 8074,
+            "bytes": 221856,
+            "triangles": 3728,
+            "original": 3728
+          },
+          "ms": {
+            "Hip100": [
+              9.6,
+              10.2,
+              10.3
+            ],
+            "Hip65": [
+              4.8,
+              5.4,
+              5.4
+            ]
+          }
+        },
+        "Ibis": {
+          "glb": "c35fdc8c3011c2bc9e19f91efcd5b7c70748ee3e390e3b6e4ff364e0261fca4d",
+          "bytes": 208224,
+          "geometry": {
+            "calls": 27,
+            "vertices": 7092,
+            "bytes": 195168,
+            "triangles": 3272,
+            "original": 3272
+          },
+          "ms": {
+            "Hip100": [
+              9.5,
+              10.6,
+              10.9
+            ],
+            "Hip65": [
+              4.9,
+              5.3,
+              5.6
+            ]
+          }
+        },
+        "Peregrine": {
+          "glb": "ec75f645d7ae00e885e75ab125f1be3d21966d8e44de706e23d8e770b7b99c03",
+          "bytes": 190428,
+          "geometry": {
+            "calls": 28,
+            "vertices": 6406,
+            "bytes": 176432,
+            "triangles": 2944,
+            "original": 2944
+          },
+          "ms": {
+            "Hip100": [
+              7.7,
+              8.4,
+              8.9
+            ],
+            "Hip65": [
+              3.6,
+              3.9,
+              4
+            ]
+          }
+        },
+        "Kestrel-PDW": {
+          "glb": "c3911d3dafb58ec6d7493c225b81c0557436bcbfc00a4d7ded74d70a9f526f1e",
+          "bytes": 715876,
+          "geometry": {
+            "calls": 39,
+            "vertices": 23488,
+            "bytes": 691368,
+            "triangles": 21020,
+            "original": 21020
+          },
+          "ms": {}
+        },
+        "Archive-Kestrel": {
+          "glb": "bb90daddab4728e5c38290e438844b38fd7b198d2351853f5803c08a226de59b",
+          "bytes": 1567176,
+          "geometry": {
+            "calls": 40,
+            "vertices": 57282,
+            "bytes": 1544784,
+            "triangles": 27600,
+            "original": 27600
+          },
+          "ms": {}
+        },
+        "Archive-Kestrel-PDW": {
+          "glb": "4b3ed7e5308089fdeb53a613da7a140b007a4f47fc7e456321f44788076c402b",
+          "bytes": 1455008,
+          "geometry": {
+            "calls": 39,
+            "vertices": 53134,
+            "bytes": 1431912,
+            "triangles": 25604,
+            "original": 25604
+          },
+          "ms": {}
+        }
+      }
+    },
+    "art-gpu": {
+      "chrome": "159.0.8154.107",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "baseline": "7e7524b9150f908ec5c763125ebc26cf0d5197fa0f35066c6ccec56a6c3e57dd",
+      "columns": [
+        "median",
+        "p95",
+        "max"
+      ],
+      "rows": {
+        "Kestrel": {
+          "glb": "688a82e26234c6d313fa30455209156d22e557d6e101051de12cf131f53de4e2",
+          "bytes": 746776,
+          "geometry": {
+            "calls": 40,
+            "vertices": 24556,
+            "bytes": 722456,
+            "triangles": 21796,
+            "original": 21796
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              1.2,
+              1.4
+            ],
+            "Hip65": [
+              0.7,
+              0.8,
+              1
+            ]
+          }
+        },
+        "Tern": {
+          "glb": "5187a0d7c1d323878312595ac7d262aac355ee6a9f24682a0983c1064278b47c",
+          "bytes": 301824,
+          "geometry": {
+            "calls": 29,
+            "vertices": 10534,
+            "bytes": 288312,
+            "triangles": 4900,
+            "original": 4900
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.9,
+              2.5
+            ],
+            "Hip65": [
+              0.7,
+              0.8,
+              0.9
+            ]
+          }
+        },
+        "Swift": {
+          "glb": "ac1aaf0c3c446acf0be3f2475ada6466abcf1f1816a9029ae406ebee7767d764",
+          "bytes": 278136,
+          "geometry": {
+            "calls": 29,
+            "vertices": 9654,
+            "bytes": 265584,
+            "triangles": 4472,
+            "original": 4472
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.9,
+              1
+            ],
+            "Hip65": [
+              0.7,
+              0.7,
+              2.3
+            ]
+          }
+        },
+        "Heron": {
+          "glb": "dc53ce0e0092cdef5b066175920628198b532f7c5ae70bcf512142d246856485",
+          "bytes": 287392,
+          "geometry": {
+            "calls": 32,
+            "vertices": 9932,
+            "bytes": 272880,
+            "triangles": 4600,
+            "original": 4600
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.8,
+              0.9
+            ],
+            "Hip65": [
+              0.65,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        "Osprey": {
+          "glb": "db60ede39767e339bae910776b325c1276e83be66b797cd7ead97e6be2eab181",
+          "bytes": 208044,
+          "geometry": {
+            "calls": 29,
+            "vertices": 7038,
+            "bytes": 194704,
+            "triangles": 3256,
+            "original": 3256
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              1.5,
+              2.5
+            ],
+            "Hip65": [
+              0.7,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        "Puffin": {
+          "glb": "20cb1236f1759a6fdc10bde76d42350caf68fd6cf9b501e574160456bbc83f8d",
+          "bytes": 238700,
+          "geometry": {
+            "calls": 28,
+            "vertices": 8184,
+            "bytes": 227496,
+            "triangles": 3884,
+            "original": 3884
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.8,
+              0.9
+            ],
+            "Hip65": [
+              0.7,
+              1,
+              2.5
+            ]
+          }
+        },
+        "Kingfisher": {
+          "glb": "132578d76dd69aaca26bcc962704aad7104f7481de9d849ad96091fb6faf64fc",
+          "bytes": 235136,
+          "geometry": {
+            "calls": 28,
+            "vertices": 8074,
+            "bytes": 221856,
+            "triangles": 3728,
+            "original": 3728
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.8,
+              0.8
+            ],
+            "Hip65": [
+              0.6,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        "Ibis": {
+          "glb": "c35fdc8c3011c2bc9e19f91efcd5b7c70748ee3e390e3b6e4ff364e0261fca4d",
+          "bytes": 208224,
+          "geometry": {
+            "calls": 27,
+            "vertices": 7092,
+            "bytes": 195168,
+            "triangles": 3272,
+            "original": 3272
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.8,
+              2.4
+            ],
+            "Hip65": [
+              0.6,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        "Peregrine": {
+          "glb": "ec75f645d7ae00e885e75ab125f1be3d21966d8e44de706e23d8e770b7b99c03",
+          "bytes": 190428,
+          "geometry": {
+            "calls": 28,
+            "vertices": 6406,
+            "bytes": 176432,
+            "triangles": 2944,
+            "original": 2944
+          },
+          "ms": {
+            "Hip100": [
+              0.7,
+              0.9,
+              1
+            ],
+            "Hip65": [
+              0.6,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        "Kestrel-PDW": {
+          "glb": "c3911d3dafb58ec6d7493c225b81c0557436bcbfc00a4d7ded74d70a9f526f1e",
+          "bytes": 715876,
+          "geometry": {
+            "calls": 39,
+            "vertices": 23488,
+            "bytes": 691368,
+            "triangles": 21020,
+            "original": 21020
+          },
+          "ms": {}
+        },
+        "Archive-Kestrel": {
+          "glb": "bb90daddab4728e5c38290e438844b38fd7b198d2351853f5803c08a226de59b",
+          "bytes": 1567176,
+          "geometry": {
+            "calls": 40,
+            "vertices": 57282,
+            "bytes": 1544784,
+            "triangles": 27600,
+            "original": 27600
+          },
+          "ms": {}
+        },
+        "Archive-Kestrel-PDW": {
+          "glb": "4b3ed7e5308089fdeb53a613da7a140b007a4f47fc7e456321f44788076c402b",
+          "bytes": 1455008,
+          "geometry": {
+            "calls": 39,
+            "vertices": 53134,
+            "bytes": 1431912,
+            "triangles": 25604,
+            "original": 25604
+          },
+          "ms": {}
+        }
+      }
+    }
+  },
+  "pending": [
+    "owner art review",
+    "physical mobile and touch",
+    "another physical GPU family"
+  ],
+  "reopen": {
+    "archive": "77a9f7f53e626e3b9733738261774130058566a0b5036a5ea7a1f0fba2d58746",
+    "blender": "4.3.2",
+    "native3DLab": true,
+    "boundsErrors": {
+      "assets/01-kestrel/Close.glb": 0.0,
+      "assets/02-tern/Close.glb": 0.0,
+      "assets/02-tern/Close-Animated.glb": 0.0,
+      "assets/03-swift/Close.glb": 0.0,
+      "assets/04-heron/Close.glb": 0.0,
+      "assets/05-osprey/Close.glb": 0.0,
+      "assets/06-puffin/Close.glb": 0.0,
+      "assets/07-kingfisher/Close.glb": 0.0,
+      "assets/08-ibis/Close.glb": 0.0,
+      "assets/09-peregrine/Close.glb": 0.0,
+      "assets/10-vector-paint/Close.glb": 0.0,
+      "assets/11-tern-paint/Close.glb": 0.0,
+      "assets/11-tern-paint/Close-Animated.glb": 0.0
+    }
+  }
+}
