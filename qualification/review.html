@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Art review · Weapon Model Foundry</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1620px;background:#0c131a;color:#f1f4f6;padding:24px 3.6vw 40px;font:15px Arial,sans-serif;color-scheme:dark}
+header,.line,.tools,.controls,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line,.tools,footer{justify-content:space-between}
+header{border-bottom:1px solid #34414a;padding-bottom:19px}
+.brand{display:flex;align-items:center;font-size:19px;letter-spacing:-.4px}
+.brand:before{content:"";width:30px;height:23px;margin:0 13px 0 3px;transform:skew(-19deg);background:repeating-linear-gradient(90deg,#ff8c5c 0 6px,transparent 6px 10px)}
+button,select,textarea{font:600 14px Arial;color:#ebf2f3;background:#1a2934;border:1px solid #3e535f;border-radius:6px;padding:10px 13px;cursor:pointer}
+button:hover,select:hover,summary:hover{color:white;border-color:#ffac83}
+button[aria-pressed=true]{background:#4c2c20;border-color:#b16b4c;color:#ffc4a1}
+#save{background:#ff9163;color:#1b110e;border-color:transparent}
+nav{gap:3px}nav button{background:transparent;border-color:transparent}
+h1{font-size:clamp(30px,3vw,46px);margin:0;letter-spacing:-1.6px}
+h2{margin:0;font-size:21px;letter-spacing:-.6px}
+p{color:#b3c4ce;margin:8px 0 0;line-height:1.45}
+small,footer,.number,.tag{font:700 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#acc1cb}
+.number{color:#ffab82;font-size:13px;margin-right:12px}
+.tag{color:#90d3d0}#progress{margin-right:10px}
+.tools{margin:23px 0 20px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+article{border-radius:10px;border:1px solid #36434c;background:#17232d;overflow:hidden;min-width:0}
+.line{padding:16px 17px}img{width:100%;display:block;cursor:zoom-in}
+details{border-top:1px solid #30434f;padding:14px 17px}
+summary{cursor:pointer;font-size:14px;color:#c5d3dd}
+details select,textarea{margin-top:12px;width:100%}textarea{font-weight:400;cursor:text;resize:vertical;min-height:68px}
+#pairs{grid-template-columns:1fr 1fr}footer{margin-top:24px;padding-top:19px;border-top:1px solid #34414a;line-height:1.5}
+dialog{width:min(1320px,96vw);padding:10px;background:#121f29;border:1px solid #45606d;border-radius:12px}
+dialog::backdrop{background:#03090de0}dialog img{cursor:zoom-out}
+[hidden]{display:none!important}
+@media(max-width:1060px){main{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){main,#pairs{grid-template-columns:1fr}nav{flex-wrap:wrap}button,select{padding:10px}.brand{width:100%}}
+</style>
+<header><strong class="brand">Weapon Model Foundry</strong>
+<nav id="pages"><button aria-pressed="true">Catalogue</button><button aria-pressed="false">Kestrel comparison</button></nav>
+<div class="controls"><small id="progress"></small><button id="save">Export notes ↓</button></div></header>
+<div class="tools">
+<div><h1>Art review</h1><p id="guide">Open each image for a closer look. Export your notes before closing.</p></div>
+<div class="controls"><nav id="views"><button aria-pressed="true">Orbit</button><button>Side</button><button>Hip</button><button>ADS</button></nav>
+<nav id="scale"><button aria-pressed="true">100%</button><button>65%</button></nav></div></div>
+<main id="grid"></main><main id="pairs" hidden></main>
+<footer><span id="stamp"></span><span>WMF-R012 &nbsp; / &nbsp; QSOL-IMC &nbsp; / &nbsp; Apache-2.0</span></footer>
+<dialog><div class="line"><h2></h2><button>Close</button></div><img alt="Enlarged capture"></dialog>
+<script>
+const data=/* CAPTURES */,images=/* IMAGES */;
+const $=id=>document.getElementById(id);
+const cues={
+  Kestrel:'Compare both stocks and the Reflex opening in the Kestrel tab.',
+  Tern:'Check the Halo opening, index bars and porcelain upper plane.',
+  Swift:'Check the rear brace, open loop and orange inset.',
+  Heron:'Check the twin cowl, white index and orange marker.',
+  Osprey:'Check the open bridge and Crown frame.',
+  Puffin:'Check the lamp ring and crescent of negative space.',
+  Kingfisher:'Check both fork tips, centre gap and sight clearance.',
+  Ibis:'Check the two vane slots and three coloured caps.',
+  Peregrine:'Check the red band, stock profile and sight opening.'
+};
+const notes=Object.keys(cues).map(family=>({family,decision:'Unreviewed',notes:''}));
+const dialog=document.querySelector('dialog');
+dialog.querySelector('button').onclick=dialog.querySelector('img').onclick=()=>dialog.close();
+function progress(){
+  $('progress').textContent=notes.filter(item=>item.decision!=='Unreviewed').length+' / 9 reviewed';
+}
+function card(key,heading,label,owner){
+  const article=document.createElement('article'),row=data.rows[key];
+  article.innerHTML='<div class="line"><h2>'+heading+'</h2><span class="tag">'+label+'</span></div>'+
+    '<img tabindex="0" role="button" alt="'+row.id+' enlarged view"><div class="line"><small>'+
+    Object.values(row.preset.parts).filter(x=>x!=='None').join(' / ')+'</small><small>'+
+    row.stats.triangles.toLocaleString('en-US')+' tri</small></div>';
+  const img=article.querySelector('img');
+  img.dataset.frame=key;
+  img.onclick=()=>{
+    dialog.querySelector('h2').textContent=row.id+' · '+label+' · '+img.title;
+    dialog.querySelector('img').src=img.src;dialog.showModal();
+  };
+  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click();}};
+  if(owner){
+    const d=document.createElement('details');
+    d.innerHTML='<summary>Unreviewed</summary><p>'+cues[key]+'</p>'+
+      '<select aria-label="Decision for '+key+'"><option>Unreviewed</option><option>Accept artwork</option><option>Revise</option></select>'+
+      '<textarea aria-label="Notes for '+key+'" placeholder="Pose, scale and observations" maxlength="2000"></textarea>';
+    d.querySelector('select').onchange=e=>{
+      owner.decision=e.target.value;d.querySelector('summary').textContent=owner.decision;progress();
+    };
+    d.querySelector('textarea').oninput=e=>owner.notes=e.target.value;
+    article.append(d);
+  }
+  return article;
+}
+notes.forEach((owner,i)=>{
+  const key=owner.family,row=data.rows[key];
+  $('grid').append(card(key,'<span class="number">0'+(i+1)+'</span>'+row.id.replace('-',' '),row.preset.finish,owner));
+});
+for(const suffix of ['','-PDW'])for(const prefix of ['Archive-','']){
+  const key=prefix+'Kestrel'+suffix;
+  $('pairs').append(card(key,'Kestrel C9 · '+(suffix?'Compact':'Field'),prefix?'WMF-001':'Candidate'));
+}
+const chosen=id=>$(id).querySelector('[aria-pressed=true]').textContent;
+function show(){
+  const compare=chosen('pages')!=='Catalogue',mode=chosen('views'),scale=chosen('scale').slice(0,-1);
+  $('grid').hidden=compare;$('pairs').hidden=!compare;
+  $('guide').textContent=compare?'Same camera and neutral lights. Record both stock decisions on the Kestrel card.':
+    'Open each image for a closer look. Export your notes before closing.';
+  const {w,h}=data.rows.Kestrel.shots[mode+scale].camera;
+  for(const img of document.querySelectorAll('img[data-frame]')){
+    img.src=images[img.dataset.frame+mode+scale];img.title=mode+' · '+w+' × '+h;
+  }
+  $('stamp').textContent='Neutral  /  '+w+' × '+h+'  /  ZIP '+data.archive.slice(0,12);
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{
+  for(const other of button.parentElement.children)other.setAttribute('aria-pressed',other===button);
+  show();
+};
+$('save').onclick=()=>{
+  const result={format:'wmf-art-review/1',candidateSHA256:data.archive,workshopSHA256:data.installed,notes};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)+'\n'],{type:'application/json'}));
+  a.download='wmf-art-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+progress();show();
+</script></html>
