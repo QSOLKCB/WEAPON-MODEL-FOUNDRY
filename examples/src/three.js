@@ -3,9 +3,8 @@
 import * as T from 'three';
 import {applyViewCamera} from '../../presentation.js';
 
-export function client(canvas){
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-  renderer.autoClear=false;
+export function client(canvas,host){
+  const renderer=host??new T.WebGLRenderer({canvas,alpha:true,antialias:true});
   const camera=new T.PerspectiveCamera(),scene=new T.Scene();
   const key=new T.DirectionalLight(0xfff2dc,3.5),rim=new T.DirectionalLight(0xa7ddff,2.4);
   key.position.set(-.58,.73,.36);rim.position.set(.67,.43,-.6);
@@ -62,8 +61,18 @@ export function client(canvas){
             camera.position.fromArray(bench.eye);camera.lookAt(...bench.target);camera.updateProjectionMatrix();
           }else applyViewCamera(camera,rig,aspect,travel);
           if(root.parent!==scene)scene.add(root);
-          renderer.setViewport(0,0,canvas.width,canvas.height);
-          renderer.clear();renderer.render(scene,camera);
+          // PhaseOne-style second pass. Keep the host's colour buffer,
+          // viewport and renderer ownership when drawing over a world.
+          const auto=renderer.autoClear;
+          try{
+            renderer.autoClear=false;
+            if(host)renderer.clearDepth();
+            else{
+              renderer.setViewport(0,0,canvas.width,canvas.height);
+              renderer.clear();
+            }
+            renderer.render(scene,camera);
+          }finally{renderer.autoClear=auto;}
           const vp=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
           return {vp:vp.elements,world:nodes.map(node=>node.matrixWorld.elements)};
         },
@@ -71,10 +80,10 @@ export function client(canvas){
           mixer.stopAllAction();mixer.uncacheRoot(root);
           scene.remove(root);
           for(const resource of [...geometry,...materials,...maps])resource.dispose();
-          renderer.renderLists.dispose();
+          if(!host)renderer.renderLists.dispose();
         }
       };
     },
-    dispose(){renderer.dispose();}
+    dispose(){if(!host)renderer.dispose();}
   };
 }

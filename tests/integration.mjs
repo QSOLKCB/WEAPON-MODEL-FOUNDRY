@@ -15,7 +15,7 @@ export {T,catalogue,choose,state,applyDesign,pack,selectDetail,defaultView,viewR
 `);
 const {profiles,samples}=JSON.parse(read('examples/samples.js').split('const wmfSamples=')[1].trim().slice(0,-1));
 const out=rebuilt?'build/rebuilt-clients':'build/integration';
-fs.mkdirSync(out,{recursive:true});
+fs.mkdirSync(out+'/rail',{recursive:true});
 const buffer=key=>Uint8Array.from(Buffer.from(samples[key].glb,'base64'));
 const parse=bytes=>readAsset(bytes,profiles);
 const identity=new app.T.Matrix4().elements;
@@ -59,6 +59,14 @@ for(const orig of app.originals()){
   }
   app.applyDesign(orig.design,true);app.selectDetail('Close');
   fs.writeFileSync(out+'/'+family+'.glb',app.pack());
+  // Match RailShooterLab/tools/foundry.py. Its four vehicle mounts take
+  // only the body, housing and sight from the complete example GLBs.
+  if(family!=='Kestrel'){
+    app.selectDetail('Distant');
+    if(family==='Tern')app.state.front='Stub';
+    if(family==='Swift')Object.assign(app.state,{optic:'Blade',front:'Fin'});
+    fs.writeFileSync(out+'/rail/'+family+'.glb',app.pack());
+  }
 }
 assert.equal(cases,680);assert.equal(cameras,1800);
 for(const key of Object.keys(samples)){
@@ -101,6 +109,10 @@ for(const defect of [
   d=>d.accessors[0].count=1e9,d=>d.bufferViews[0].byteOffset=-1,d=>d.materials[0].alphaMode='BLEND',
   d=>d.materials[0].pbrMetallicRoughness.roughnessFactor=-1,d=>d.animations[0].channels[1].target.node=42,
   d=>d.animations[0].samplers[0].interpolation='STEP',
+  d=>d.animations[1].name=d.animations[0].name,
+  d=>d.meshes[2].primitives=[],
+  (d,b,start)=>{const i=d.meshes[0].primitives[0].attributes.NORMAL;
+    b.fill(0,start+d.bufferViews[d.accessors[i].bufferView].byteOffset,start+d.bufferViews[d.accessors[i].bufferView].byteOffset+12);},
   (d,b,start)=>b[start+16]=255,
   (d,b,start)=>new DataView(b.buffer).setFloat32(start+d.bufferViews[d.accessors[0].bufferView].byteOffset,NaN,true),
   (d,b,start)=>{const i=d.meshes[0].primitives[0].indices;

@@ -17,7 +17,8 @@ export function readAsset(bytes,profiles){
   const doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,start-8)));
   const {nodes,meshes,materials,bufferViews,accessors,buffers,images=[],textures=[],animations=[]}=doc;
   const id=doc.asset.generator.split(' · ').at(-1);
-  check(Object.hasOwn(profiles,id)&&doc.asset.version==='2.0'&&!doc.extensionsRequired,'model');
+  check(Object.hasOwn(profiles,id)&&doc.asset.version==='2.0'&&!doc.extensionsRequired&&
+    [nodes,meshes,materials,bufferViews,accessors,buffers,images,textures,animations].every(Array.isArray),'model');
   const profile=profiles[id],detail=doc.asset.extras?.detail??'Close';
   check(['Close','World','Distant'].includes(detail)&&nodes.length<=16&&meshes.length<=12&&materials.length<=16&&
     animations.length<=4&&images.length<=2&&textures.length===images.length&&accessors.length<=512,'inventory');
@@ -53,7 +54,8 @@ export function readAsset(bytes,profiles){
     check(typeof m.name==='string'&&base.length===4&&base[3]===1&&base.every(unit)&&unit(metal)&&unit(rough)&&
       (!m.alphaMode||m.alphaMode==='OPAQUE'),'opaque material');
     const colour=p.baseColorTexture?.index,packed=p.metallicRoughnessTexture?.index;
-    check((colour===undefined||colour===0&&images.length)&&(packed===undefined||packed===1&&images.length===2),'map');
+    check((colour===undefined||colour===0&&images.length)&&
+      (packed===undefined||packed===1&&colour===0&&images.length===2),'map');
     return {name:m.name,base,metal,rough,colour,packed};
   });
   const names=nodes.map(n=>n.name),parts=[],order=[],seen=new Set();
@@ -62,6 +64,7 @@ export function readAsset(bytes,profiles){
   const optic=names.find(name=>Object.hasOwn(profile.rigs,name));
   const rig=profile.rigs[optic];
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+  const drawable=new Set();
   let triangles=0,vertices=0;
   // WMF rest pivots undo the local part translations. Retain the hierarchy
   // for animation and use the untransformed POSITION data for rest bounds.
@@ -69,13 +72,16 @@ export function readAsset(bytes,profiles){
     check(index(nodes,i)&&!seen.has(i),'node tree');
     seen.add(i);
     const {name,mesh,children=[],translation=[0,0,0],rotation,scale,matrix}=nodes[i];
-    check(!rotation&&!scale&&!matrix&&translation.length===3&&translation.every(x=>Number.isFinite(x)&&Math.abs(x)<2),'rest transform');
+    check(!rotation&&!scale&&!matrix&&Array.isArray(children)&&Array.isArray(translation)&&
+      translation.length===3&&translation.every(x=>Number.isFinite(x)&&Math.abs(x)<2),'rest transform');
     const world=origin.map((v,k)=>v+translation[k]);
     order.push({i,parent,name,translation});
     if(mesh===undefined){
       check(animations.length&&['Tern_Wrist','Tern_Hinge'].includes(name),'pivot');
     }else{
-      check(index(meshes,mesh)&&world.every(v=>Math.abs(v)<1e-6)&&profile.parts.includes(name),'mesh pivot');
+      check(index(meshes,mesh)&&meshes[mesh].primitives.length>0&&!drawable.has(mesh)&&
+        world.every(v=>Math.abs(v)<1e-6)&&profile.parts.includes(name),'mesh pivot');
+      drawable.add(mesh);
       for(const {attributes:a,material,indices,mode=4} of meshes[mesh].primitives){
         check(mode===4&&index(surfaces,material)&&parts.length<96,'triangles');
         const position=stream(a.POSITION,'VEC3'),normal=stream(a.NORMAL,'VEC3');
@@ -88,6 +94,10 @@ export function readAsset(bytes,profiles){
         const tint=a.COLOR_0===undefined?null:stream(a.COLOR_0,'VEC4',[5123]);
         check((!uv||uv.length===count*2)&&(!tint||tint.length===count*4&&accessors[a.COLOR_0].normalized)&&
           (surfaces[material].colour===undefined||uv),'surface data');
+        for(let j=0;j<normal.length;j+=3){
+          const norm=normal[j]**2+normal[j+1]**2+normal[j+2]**2;
+          check(Math.abs(norm-1)<.01,'unit normals');
+        }
         for(let j=0;j<position.length;j++){
           const k=j%3,x=position[j];
           check(Math.abs(x)<2,'metre scale');
@@ -99,7 +109,9 @@ export function readAsset(bytes,profiles){
     for(const child of children)visit(child,i,world);
   }
   for(const i of doc.scenes[doc.scene].nodes)visit(i);
-  check(rig&&parts.length&&nodes.length===order.length&&hi[2]>lo[2],'complete scene');
+  check(rig&&parts.length&&nodes.length===order.length&&drawable.size===meshes.length&&hi[2]>lo[2],'complete scene');
+  if(animations.length)check(animations.length===4&&new Set(animations.map(a=>a.name)).size===4&&
+    names.includes('Tern_Wrist')&&names.includes('Tern_Hinge'),'Tern tracks');
   const clips=animations.map(({name,samplers,channels})=>{
     check(id==='Tern-P4'&&['Inspect','Idle','Equip','Reload'].includes(name)&&channels.length===3,'Tern clip');
     const tracks=channels.map(({target:{node,path},sampler})=>{
@@ -110,8 +122,14 @@ export function readAsset(bytes,profiles){
       const times=stream(input,'SCALAR'),values=stream(output,'VEC'+width);
       check(times.length>1&&times.length<=4096&&times[0]===0&&times.at(-1)<=60&&
         times.every((t,k)=>!k||t>times[k-1])&&values.length===times.length*width,'key times');
+      if(width===4){
+        for(let i=0;i<values.length;i+=4)
+          check(Math.abs(Math.hypot(...values.subarray(i,i+4))-1)<.001,'unit rotation');
+      }else check(values.every(x=>Math.abs(x)<2),'pivot translation');
       return {node,path,width,times,values};
     });
+    const targets=tracks.map(t=>names[t.node]+'.'+t.path);
+    check(['Tern_Wrist.translation','Tern_Wrist.rotation','Tern_Hinge.rotation'].every(s=>targets.includes(s)),'clip bindings');
     return {name,tracks,duration:Math.max(...tracks.map(t=>t.times.at(-1)))};
   });
   return {id,detail,parts,surfaces,order,clips,rig,pngs,triangles,vertices,lo,hi};
