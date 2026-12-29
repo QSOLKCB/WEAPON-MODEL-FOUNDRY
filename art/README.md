@@ -8,6 +8,14 @@ Use [kestrel.py](kestrel.py) for Kestrel. Keep the section markers consumed by t
 
 Build closed exterior solids. Share a material slot for like surfaces within a named part. Let flat faces end at the chamfer, and use smooth normals only on shallow transitions. A split normal, UV or colour can require another glTF vertex. A smaller vertex count can coexist with a higher triangle count. Confirm the sight opening, negative spaces and accent visibility with the browser after a bevel change.
 
+## Add compatible cosmetics
+
+The first export in [kestrel.py](kestrel.py) preserves the original 11-part `build/kestrel.glb`. The second adds two optional enamel plates in `build/kestrel-workshop.glb`. Author both flanks as one named part. Keep its bounds inside the family envelope so the coat projection remains stable. The two alternatives occupy the same space. Choose at most one. Each graphic uses five existing material roles, cut corners and shallow layers. Vector adds 248 triangles and Horizon adds 456.
+
+Register the part ID in the family's `badges` list in [app.js](../app.js). The screen label can change independently of the stored ID. Kestrel supports `None` as an empty slot. The other families omit the slot entirely. Preserve the [versioned preset contract](../docs/WMF-R003.md#portable-designs) and run the geometry, preset and interchange checks before replacing the standalone. Keep the approved master and proof archives intact.
+
+**Signal colour** remaps only the existing Signal or signal material. Factory keeps the authored colour. Glacier, Citrine, Flare and Amber use sRGB swatches converted to linear factors for both Three.js and glTF. A custom colour adds no texture or material. Check it on the rear indices as well as the plate.
+
 ## Author a finish
 
 The [ten panels](skins.json) use a 256 × 128 indexed grid. [Validation](livery.py) checks names, distinct designs, dimensions, ink coverage and numeric bounds. Grain offsets live in the deterministic palette raster in [livery.js](../livery.js). UI swatches, WebGL and PNG export use that raster. Pattern scale follows the entire family envelope. Signed X contributes to both UV axes to unwrap transverse caps. The projection is continuous in object space, with clamp-to-edge sampling. It can stretch on shallow angles and crop at the image boundary. Inspect matching positions across a seam. This projection is unsuitable for readable two-sided text without a dedicated decal layout.
@@ -43,6 +51,8 @@ Keep [the approved profiles](tern.json) unchanged. Edit [tern-motion.json](tern-
 | hinge | Tern_Hinge angle in degrees about its local X axis. Negative values lower either front profile. |
 
 Use the editor ranges for authored poses. Pitch runs from −20° to 20°, yaw from −60° to 60°, roll from −45° to 45° and hinge from −60° to 0°. Keep a middle pose to edit. End each clip with zero displacement and angles. Only Equip starts away from rest. Idle loops from rest to rest. The controls lock rest keys. Test any change against both interchangeable fronts and sights. In particular, the Low opening is sensitive to vertical motion.
+
+A [Tern preset](../docs/r003/Tern.wmf.json) stores edited angles against the version 1 timing and displacement columns. A change to key layout, order, timings or pivots needs a preset version or migration.
 
 The animated scene has a Tern_Wrist root. Frame, Grip, Shell, the selected sight and Tern_Hinge are its children. Only the selected front is under Tern_Hinge. Each mesh carries the inverse translation of its bind pivot. At rest those translations cancel through the hierarchy. The meshes retain the static geometry, normals, material assignments, colours and UVs. Preserve the hierarchy when playing clips. Read the scene without playing a clip for the rest pose.
 
