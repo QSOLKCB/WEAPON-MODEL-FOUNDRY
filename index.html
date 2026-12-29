@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Optimiser</title>
+<title>Weapon Model Foundry · The Presentation Engine</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -235,6 +235,48 @@ aside:has(#studioPanel:not([hidden]))>:not(#studioPanel,#studioTitle,#lights,#st
 #detailCost{white-space:pre-line;color:#adced0;font:12px/1.6 monospace}
 #optimiser p{font-size:12px;color:#bac7cd;margin:7px 0 0;line-height:1.45}
 #optimiser summary:focus-visible{outline:2px solid #ffd39e;outline-offset:4px}
+#gameOpen{grid-column:1/-1;text-align:left;border-color:#84523b;color:#ffceb5;background:linear-gradient(120deg,#412d25,#241f1d)}
+#gameOpen:hover{border-color:#ff895c}#gameOpen kbd{float:right;color:#f9a77f}
+aside:has(#gamePanel:not([hidden])){display:flex;gap:14px}
+aside:has(#gamePanel:not([hidden]))>:not(#gamePanel,#optimiser,#animator,#lights,#stats),
+aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
+#gamePanel:not([hidden]){display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#gamePanel label{margin:0;font-size:11px;letter-spacing:.35px}
+#gamePanel select{width:60%;padding:7px}
+#gamePanel button{font-size:12px;padding:9px 6px}
+#gamePanel small{border-top:1px solid #354146;padding-top:12px;margin-top:3px}
+#gamePanel input[type=checkbox]{width:auto;vertical-align:middle}
+#gamePanel .row{gap:8px}#gameBack{max-width:65px}
+#gamePanel p{font:12px/1.45 Arial;color:#b6c4cb;margin:0}
+#gameHeader{display:none}
+#canvasRow[data-game=true]{top:60px;bottom:76px;background:#0c1114}
+#canvasRow[data-game=true]~:is(#title,#hint,#layerLabel){display:none}
+#canvasRow[data-game=true]~#gameHeader{display:flex;position:absolute;inset:0 0 auto;height:60px;gap:16px;align-items:center;padding:0 22px;background:#151d22}
+#gameHeader b{color:#ffe9dd;font-size:18px}#gameReadout{color:#a4dace;font:13px monospace}
+#canvasRow[data-game=true]~#actions{top:12px;bottom:auto;right:16px}
+#canvasRow[data-game=true]~nav{bottom:12px;left:50%;transform:translateX(-50%)}
+#canvasRow[data-game=true] .pane{container-type:size;background:#0c1114}
+#canvasRow[data-game=true].paired .pane{border-top:60px solid #182127;overflow:visible}
+#canvasRow[data-game=true] .caption{top:-50px;left:14px;white-space:nowrap;overflow:hidden}
+#canvasRow[data-game=true] .caption div{margin-top:4px}
+#canvasRow[data-game=true] .pane :is(#stage,#reference),#canvasRow[data-game=true] .pane:after{
+  width:min(100cqw,calc(100cqh * var(--ratio)));height:min(100cqh,calc(100cqw / var(--ratio)));
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);cursor:default}
+#canvasRow[data-game=true] .pane canvas{background:radial-gradient(ellipse,#405561,#131e27)}
+#canvasRow[data-game=true][data-guides=true] .pane:after{content:'';position:absolute;box-sizing:border-box;
+  pointer-events:none;outline:1px dashed #f4ead0aa;transform:translate(-50%,-50%) scale(.9);box-shadow:0 0 0 1px #2229 inset}
+#canvasRow[data-game=true] .pane :is(#referenceDot,#dot){top:50%;width:6px;height:6px;border:1px solid #17282d;background:#fff}
+#canvasRow[data-game=true][data-marker=false] .pane i{display:none}
+@media(max-width:1000px){
+  #canvasRow[data-game=true]~#gameHeader{display:grid;align-content:center;gap:3px;padding:0 12px}
+  #gameHeader b{font-size:15px}#gameReadout{font-size:11px}
+  #canvasRow[data-game=true]~#actions{top:9px;right:7px;gap:4px}
+  #canvasRow[data-game=true]~#actions button{padding:6px;font-size:11px}
+}
+@media(max-width:540px){
+  #canvasRow[data-game=true]{bottom:58px}#canvasRow[data-game=true]~nav{bottom:6px}
+  #canvasRow[data-game=true].paired .pane{border-top-width:52px}#canvasRow[data-game=true] .caption{top:-47px}
+}
 </style><!--
 The MIT License
 
@@ -264,7 +306,7 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R006</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R007</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
@@ -282,11 +324,40 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <div class="pane"><canvas id="stage" aria-label="Interactive game model"></canvas><i id="dot" hidden></i>
 <div class="caption" id="liveCaption" hidden><b id="liveName"></b><div id="liveDetails"></div></div></div>
 </div><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
+<div id="gameHeader"><b id="gameName"></b><span id="gameReadout"></span></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <small id="layerLabel" hidden></small>
 <div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration <button id="studioOpen" aria-controls="studioPanel" aria-expanded="false">Lighting Studio</button></h2>
+<button id="gameOpen" aria-controls="gamePanel" aria-expanded="false" aria-keyshortcuts="p">First-person preview <kbd>P</kbd></button>
+<div id="gamePanel" hidden>
+<div class="row"><h2>Presentation</h2><button id="gameBack">Done</button></div>
+<div class="row"><label for="viewport">Viewport</label>
+<select id="viewport">
+<option value="HD">1280 × 720</option><option value="FullHD">1920 × 1080</option>
+<option value="QHD">2560 × 1440</option><option value="Wide">3440 × 1440</option>
+<option value="Landscape">844 × 390</option><option value="Portrait">390 × 844</option>
+</select></div>
+<div class="row"><label for="viewScene">Scene</label><select id="viewScene">
+<option value="Quay">Quay 07</option><option value="Grid">Calibration grid</option><option value="Clear">Transparent</option></select></div>
+<label class="dial">World<input type="range" id="worldFov"><output id="worldFovOut"></output></label>
+<div class="row"><label><input id="marker" type="checkbox"> Centre</label><label><input id="guides" type="checkbox"> 5% safe area</label></div>
+<small>Viewmodel · vertical FOV</small>
+<label class="dial">Hip<input type="range" id="hipFov"><output id="hipFovOut"></output></label>
+<label class="dial">ADS<input type="range" id="adsFov"><output id="adsFovOut"></output></label>
+<label class="dial">Hip shift<input type="range" id="offset"><output id="offsetOut"></output></label>
+<label class="dial">Hip drop<input type="range" id="drop"><output id="dropOut"></output></label>
+<small>Camera motion</small>
+<label class="dial">Blend<input type="range" min="0" max="1000" id="travel"><output id="travelOut"></output></label>
+<label class="dial">Travel<input type="range" step="1" id="duration"><output id="durationOut"></output></label>
+<label class="dial">Sway<input type="range" min="0" max="1000" id="phase"><output id="phaseOut"></output></label>
+<div class="row"><button id="sway" aria-pressed="false">Play sway</button><button id="gameReset">Reset view</button></div>
+<small>Capture B · without guides</small>
+<div class="row"><button id="gamePNG" class="primary">Frame PNG ↓</button><button id="gameShot">Save shot ↓</button></div>
+<button id="gameCamera" title="Export camera endpoints and framing for a Three.js consumer">Camera JSON ↓</button>
+<p>3 Hip · 4 ADS · P Done. Scrub Blend to hold a transition. Load a shot with Load preset. Camera JSON is for game integration.</p>
+</div>
 <details id="optimiser">
 <summary>Optimiser <span id="levelTag"></span></summary>
 <div id="detailButtons" role="group" aria-label="Model and export detail">
@@ -1271,6 +1342,93 @@ function geometryStats(){
   return {calls,vertices,bytes,triangles,original};
 }
 
+// WMF-R007 · QSOL-IMC · Apache-2.0
+// Reusable with a dedicated, unparented Three.js PerspectiveCamera. The rig
+// lives in the GLB's rest frame (Y up, -Z forward). Angles are vertical degrees.
+export function applyViewCamera(camera,rig,aspect,travel,phase=0){
+  if(!Number.isFinite(aspect)||aspect<=0||!Number.isFinite(travel)||travel<0||travel>1||
+     !Number.isFinite(phase))throw RangeError('Invalid presentation sample');
+  const t=travel*travel*(3-2*travel),hip=1-t;
+  // Interpolate the image plane, keeping horizontal room on narrow screens.
+  const slope=(angle,width)=>Math.tan(angle*Math.PI/360)*Math.max(1,width/aspect);
+  // Reserve room for the sight after shifting the projection. hipFloor
+  // bounds the sight's downward slope at the original Hip position.
+  const width=rig.hipWidth/(1-Math.abs(rig.offset)/50);
+  const floor=rig.hipFloor/(1-rig.drop/50);
+  const radius=hip*Math.max(slope(rig.hipFov,width),floor)+t*slope(rig.adsFov,rig.adsWidth);
+  camera.fov=Math.atan(radius)*360/Math.PI;
+  camera.near=.002;camera.far=12;camera.aspect=aspect;camera.zoom=1;
+  camera.position.fromArray(rig.hipEye);
+  camera.lookAt(...rig.hipTarget);
+  if(t){
+    camera.position.lerp(camera.position.clone().fromArray(rig.adsEye),t);
+    camera.quaternion.slerp(camera.quaternion.clone().identity(),t);
+  }
+  // Closed four-second loop. Camera-local displacement fades out at ADS.
+  const wave=phase*Math.PI*2;
+  if(hip&&phase){
+    camera.translateX(.0024*Math.sin(wave)*hip);
+    camera.translateY(.0016*Math.sin(wave*2)*hip);
+    camera.rotateZ(.005*Math.sin(wave)*hip);
+  }
+  // Off-axis framing keeps perspective intact. Never shift the sight line.
+  const shift=hip*rig.offset/100,drop=hip*rig.drop/100;
+  if(shift||drop)camera.setViewOffset(aspect,1,-shift*aspect,-drop,aspect,1);
+  else camera.clearViewOffset();
+  camera.updateMatrixWorld();
+  return camera;
+}
+
+// One reversible playhead. Changing direction during a blend retraces the
+// same curve without restarting at the other endpoint.
+export function advanceView(travel,target,elapsed,duration){
+  if(!duration)return target;
+  const step=elapsed/duration;
+  return target>travel?Math.min(target,travel+step):Math.max(target,travel-step);
+}
+
+const viewports={
+  HD:[1280,720],FullHD:[1920,1080],QHD:[2560,1440],Wide:[3440,1440],
+  Landscape:[844,390],Portrait:[390,844]
+};
+const lensLimits={worldFov:[45,95],hipFov:[58,80],adsFov:[40,58],offset:[-8,8],drop:[0,24],duration:[0,600]};
+let presentation=null;
+function defaultView(){
+  return {size:'HD',background:'Quay',worldFov:68,hipFov:58,adsFov:40,offset:0,drop:0,
+    duration:260,travel:0,phase:0,guides:false,marker:true};
+}
+function checkPresentation(v){
+  requireFields(v,Object.keys(defaultView()),'presentation');
+  if(typeof v.size!=='string'||!Object.hasOwn(viewports,v.size)||
+     !['Quay','Grid','Clear'].includes(v.background)||
+     typeof v.marker!=='boolean'||typeof v.guides!=='boolean')throw RangeError('Invalid viewport');
+  for(const [k,[min,max]] of Object.entries(lensLimits)){
+    if(!Number.isInteger(v[k])||v[k]<min||v[k]>max)throw RangeError('Invalid '+k);
+  }
+  for(const k of ['travel','phase']){
+    if(!Number.isFinite(v[k])||v[k]<0||v[k]>1)throw RangeError('Invalid '+k);
+  }
+}
+function viewRig({spec,optic},v){
+  const tern=spec===catalogue.Tern;
+  return {hipEye:[...spec.hip[0]],hipTarget:[...spec.hip[1]],adsEye:[0,spec.ads[optic],spec.eye],
+    hipWidth:tern?1.42:spec===catalogue.Kestrel?1.15:1.05,adsWidth:tern?1.65:.65,
+    hipFloor:spec===catalogue.Kestrel?.45:.326,hipFov:v.hipFov,adsFov:v.adsFov,offset:v.offset,drop:v.drop};
+}
+function viewDimensions(v,eco){
+  const [w,h]=viewports[v.size],factor=eco?.65:1;
+  return {w:Math.round(w*factor),h:Math.round(h*factor),aspect:w/h};
+}
+function viewCamera(view,v){
+  const {aspect}=viewDimensions(v,false);
+  return applyViewCamera(new T.PerspectiveCamera(),viewRig(view,v),aspect,v.travel,v.phase);
+}
+function cameraFile(){
+  return {format:'wmf-camera',version:1,asset:filename(),rig:viewRig(viewFrame(),presentation),
+    viewport:viewports[presentation.size],scale:eco?.65:1,worldFov:presentation.worldFov,
+    durationMs:presentation.duration,travel:presentation.travel,phase:presentation.phase};
+}
+
 const $=id=>document.getElementById(id);
 function pigment(m){
   if(accent!=='Factory'&&m.name.toLowerCase()==='signal')return new T.Color(accents[accent]).toArray();
@@ -1561,15 +1719,16 @@ function illuminate(settings,renderer){
 
 // Presentation settings stay outside the design history and the asset.
 function studioShot(){
-  const lod=detail==='Close'&&distance===1?{version:1}:{version:2,detail,distance};
+  const lod=presentation?{version:3,detail,distance,presentation:{...presentation},eco}:
+    detail==='Close'&&distance===1?{version:1}:{version:2,detail,distance};
   return {format:'wmf-shot',...lod,design:design(),lighting:{...lamps},pass,photoSize,rate,
     view:{mode:state.modes==='Spin'?'Orbit':state.modes,yaw:wrapAngle(yaw),elevation,zoom},
     pose:player?{clip:player.name,time:player.time}:null};
 }
 function checkShot(value){
-  const lod=value?.version===2;
+  const first=value?.version===3,lod=first||value?.version===2;
   requireFields(value,['format','version','design','lighting','pass','photoSize','rate','view','pose',
-    ...(lod?['detail','distance']:[])],'shot');
+    ...(lod?['detail','distance']:[]),...(first?['presentation','eco']:[])],'shot');
   if(value.format!=='wmf-shot'||(!lod&&value.version!==1))throw RangeError('Unsupported studio shot version');
   if(lod&&(!levels.includes(value.detail)||!distances.includes(value.distance)))throw RangeError('Invalid shot detail');
   checkDesign(value.design);
@@ -1589,6 +1748,10 @@ function checkShot(value){
   if(!['Orbit','Side','Hip','ADS'].includes(view.mode)||!Number.isFinite(view.yaw)||Math.abs(view.yaw)>Math.PI||
      !Number.isFinite(view.elevation)||Math.abs(view.elevation)>1.48||
      !Number.isFinite(view.zoom)||view.zoom<.74||view.zoom>2.3)throw RangeError('Invalid studio camera');
+  if(first){
+    if(!['Hip','ADS'].includes(view.mode)||typeof value.eco!=='boolean')throw RangeError('Invalid presentation view');
+    checkPresentation(value.presentation);
+  }
   if(value.design.family==='Tern'){
     requireFields(pose,['clip','time'],'pose');
     if(!known(motionSource.clips,pose.clip)||!Number.isFinite(pose.time)||pose.time<0||
@@ -1731,6 +1894,7 @@ gl?.domElement?.addEventListener('webglcontextrestored',()=>{
 const surfaces=['stage','preview'].map(id=>$(id));
 function draw(canvas,mode,view,model=root){
   if(!gl||gl.getContext?.().isContextLost())return;
+  if(presentation)return drawGameView(canvas,view||viewFrame(),model);
   const factor=Math.min(devicePixelRatio,1.75)*(eco?.65:1);
   const w=Math.max(1,Math.round(canvas.clientWidth*factor)),h=Math.max(1,Math.round(canvas.clientHeight*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -1743,6 +1907,7 @@ function update(both=true){
 }
 function paint(now){
   token=0;
+  if(presentation)advancePreview(now);
   if(player?.playing){
     advanceMotion(now);
     showTime();
@@ -1756,7 +1921,7 @@ function paint(now){
   }
   prev=state.modes==='Spin'?now:null;
   if(refresh){
-    if($('textureEditor').hidden&&$('studioPanel').hidden)draw(surfaces[1],preview);
+    if(!presentation&&$('textureEditor').hidden&&$('studioPanel').hidden)draw(surfaces[1],preview);
     refresh=false;
   }
   if(pinned){
@@ -1940,7 +2105,14 @@ for(const [name,skin] of liveries){
   $('patterns').appendChild(button);
 }
 for(const b of $('modes').querySelectorAll('button')){
-  b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
+  b.onclick=()=>{
+    const mode=b.dataset.id;
+    if(presentation){
+      if(mode==='Hip'||mode==='ADS')return travelTo(mode);
+      closePreview();
+    }
+    state.modes=mode;zoom=1;sync();
+  };
 }
 $('wear').oninput=()=>{wear=Number($('wear').value);sync('Wear '+wear+'%','wear');};
 $('seed').onchange=()=>{
@@ -1953,7 +2125,7 @@ $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function showDetail(){
   const {triangles,vertices,calls,bytes,original}=geometryStats();
-  $('optimiser').hidden=!Object.hasOwn(profiles,family);
+  $('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
   const fmt=n=>n.toLocaleString('en-AU');
   for(const level of levels)$('lod'+level).setAttribute('aria-pressed',detail===level);
   $('viewDistance').value=distance;
@@ -1978,6 +2150,7 @@ $('matchDistance').onclick=()=>{
   previewDistance(distances[levels.indexOf(detail)]);
 };
 function resetView(label){
+  closePreview();
   selectDetail('Close',1);
   endBrush();
   modelPaint(false);
@@ -2119,6 +2292,12 @@ window.addEventListener('keydown',e=>{
       e.preventDefault();
       goTo(journal.cursor+(k==='y'||e.shiftKey?1:-1));
     }
+    return;
+  }
+  if(e.key==='Escape'&&presentation)return $('gameBack').click();
+  if(e.key.toLowerCase()==='p'&&!e.repeat){
+    if(presentation)$('gameBack').click();
+    else if($('textureEditor').hidden&&$('studioPanel').hidden)$('gameOpen').click();
     return;
   }
   const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
@@ -2349,10 +2528,10 @@ inspection.onBeforeRender=(renderer,world,cam,geometry,object)=>{
   u.hasMR.value=Boolean(m.roughnessMap);u.mr.value=m.roughnessMap;
   inspection.uniformsNeedUpdate=true;
 };
-function renderPhoto(ctx,x,y,w,h,cam,model,mode){
+function renderPhoto(ctx,x,y,w,h,cam,model,mode,plate){
   const previous=scene.overrideMaterial;
   try{
-    if(pass!=='Lit')scene.overrideMaterial=inspection;
+    if(plate===undefined&&pass!=='Lit')scene.overrideMaterial=inspection;
     else if(lamps.floor&&key.castShadow&&(mode==='Orbit'||mode==='Spin')){
       const bounds=new T.Box3();
       model.updateMatrixWorld(true);
@@ -2365,7 +2544,8 @@ function renderPhoto(ctx,x,y,w,h,cam,model,mode){
     // ANGLE/GL can drop late material draws if we resize before the copy.
     gl.getContext?.().finish();
     ctx.clearRect(x,y,w,h);
-    if(lamps.backdrop!=='Clear'){
+    if(plate)ctx.drawImage(plate,x,y);
+    else if(plate===undefined&&lamps.backdrop!=='Clear'){
       const colors=backdrops[lamps.backdrop];
       const grad=ctx.createRadialGradient(x+w*.48,y+h*.42,0,x+w*.48,y+h*.42,Math.hypot(w,h)*.56);
       grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);
@@ -2478,12 +2658,16 @@ function freezeShot(){
 function restoreShot(value){
   if(value.lighting.reflect&&!reflectReady)throw RangeError('Reflections unavailable on this device.');
   restoreDesign(value.design,'Load shot');
-  if(value.version===2)selectDetail(value.detail,value.distance);
+  if(value.version>=2)selectDetail(value.detail,value.distance);
   if(value.pose){seekMotion(value.pose.clip,value.pose.time);showClip();}
   lamps={...value.lighting};pass=value.pass;rate=value.rate;photoSize=value.photoSize;
   state.modes=value.view.mode;
   ({yaw,elevation,zoom}=value.view);
-  openStudio(true);applyLights();sync();
+  if(value.version===3){
+    eco=value.eco;
+    openPreview({...value.presentation});
+  }else openStudio(true);
+  applyLights();sync();
 }
 $('saveShot').onclick=()=>{
   try{
@@ -2520,6 +2704,311 @@ function photograph(sheet){
 }
 $('photo').onclick=()=>photograph(false);
 $('sheet').onclick=()=>photograph(true);
+
+// Quay 07 · original procedural backdrop, painted once per size and lens.
+// The illustration uses a 720-unit sketch plane and a central vanishing point.
+// Changing the world lens scales about that point, independently of the prop.
+function drawBackplate(c,scene,fov,aspect){
+  const {width:w,height:h}=c.canvas;
+  const scale=Math.tan(34*Math.PI/180)/Math.tan(fov*Math.PI/360);
+  c.translate(w/2,h/2);c.scale(w/720/aspect*scale,h/720*scale);
+  function box(x,y,w,h,colour){c.fillStyle=colour;c.fillRect(x,y,w,h);}
+  function stroke(colour,size,...p){
+    c.beginPath();c.lineWidth=size;c.strokeStyle=colour;
+    for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);
+    c.stroke();
+  }
+  function shape(colour,...p){
+    c.beginPath();c.fillStyle=colour;
+    for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);
+    c.closePath();c.fill();
+  }
+  function gradient(a,b,...colours){
+    const g=c.createLinearGradient(0,a,0,b);
+    colours.forEach((v,i)=>g.addColorStop(i/(colours.length-1),v));
+    return g;
+  }
+  if(scene==='Grid'){
+    box(-1800,-600,3600,1200,'#19282f');
+    for(let i=-32;i<=32;i++){
+      const color=i%4?'#2a4149':'#50717c';
+      box(60*i,-600,1,1200,color);box(-1800,60*i,3600,1,color);
+    }
+    for(let r=1;r<=5;r++){
+      c.beginPath();c.arc(0,0,60*r,0,2*Math.PI);c.strokeStyle='#92b8bc87';c.stroke();
+    }
+    box(-1800,0,3600,1,'#e19668');box(0,-600,1,1200,'#e19668');
+    return;
+  }
+  let seed=711;
+  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+  function halo(x,y,r,colour){
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,colour);g.addColorStop(1,colour.slice(0,7)+'00');
+    box(x-r,y-r,r*2,r*2,g);
+  }
+  box(-1800,-600,3600,640,gradient(-500,0,'#17334c','#4a7d98','#96b9bd','#f4be8b','#ffdfac'));
+  for(let i=0;i<150;i++){
+    const x=rand()*3000-1500,y=-rand()*420,r=16+rand()*155;
+    shape('#fff2c31c',x,y,x+r*.32,y-r*.024,x+r*.5,y-r*.018,x+r*.6,y-r*.05,x+r,y);
+  }
+  halo(116,-97,230,'#ffbe78ed');
+  c.beginPath();c.arc(116,-97,37,0,Math.PI*2);c.fillStyle='#fff9d4';c.fill();
+  for(let i=0;i<4;i++){
+    const y=i*16-44;
+    for(let x=-1600;x<1600;x+=75){
+      const top=y-rand()*36;
+      shape(['#af9e91','#a1968e','#838b8b','#617580'][i],
+        x-110,30,x-52,top+18,x,top,x+47,top+14,x+110,30);
+    }
+  }
+  function crane(x,y,k,colour){
+    c.save();c.translate(x,y);c.scale(k,k);
+    for(const i of [-1,1]){
+      stroke(colour,10,i*36,0,i*15,-110,i*9,-157);
+      stroke(colour,3,i*20,-82,-i*12,-141);
+    }
+    box(-23,-155,46,13,colour);box(-14,-181,26,30,colour);
+    stroke(colour,4,-5,-170,1,-235,9,-173);
+    for(const u of [-67,75,161])stroke(colour,1.7,0,-232,u,-164);
+    box(-75,-175,242,5,colour);box(-75,-164,242,4,colour);
+    box(-72,-164,33,19,colour);
+    for(let i=-71;i<161;i+=12)stroke(colour,2,i,-174,i+6,-163,i+12,-174);
+    for(const u of [126,131])box(u,-161,1,76,colour);
+    box(124,-85,10,6,colour);box(-1,-238,4,4,'#ff8054');
+    c.restore();
+  }
+  crane(225,10,.55,'#9c8e80');
+  crane(-168,10,.63,'#797d7e');
+  for(let i=0;i<140;i++){
+    const x=rand()*1400-700,r=rand()*30+5;
+    box(x,9-r,rand()*32+4,r,'#627783');
+    if(i%4===0)box(x,7-r-17,2,20,'#627783');
+  }
+  box(-1800,8,3600,77,gradient(8,85,'#c1bc9d','#537985','#335260'));
+  for(let i=0;i<260;i++)box(rand()*1000-500,9+rand()*66,rand()*36,1,rand()>.7?'#ffdfad80':'#1c50643b');
+  halo(118,-30,174,'#ffd49894');
+  crane(-315,26,1.21,'#3a4b54');
+  // Deck joints, lane paint and service covers converge on the same horizon.
+  box(-1800,59,3600,600,gradient(59,490,'#77828a','#415564','#1b2e3a'));
+  for(let i=-24;i<=24;i++)stroke('#1c334380',1.6,i*32,59,i*322,595);
+  for(let i=1;i<=14;i++){
+    const z=55+i*i*3;
+    box(-1800,z,3600,1+i*.16,'#17293666');box(-1800,z+2,3600,1,'#b4c4c240');
+  }
+  for(let i=0;i<600;i++)box(rand()*2400-1200,rand()*480+64,rand()*30,.75,'#e3deb921');
+  function lamp(x,y){
+    box(x-11,y-2,22,4,'#fff4c9');halo(x,y,28,'#ffba5966');
+  }
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    shape('#e3a269',102,59,108,59,1080,590,1020,590);
+    for(let i=0;i<9;i++){
+      const y=70+i*i*7;
+      shape('#cbd2bb',y*1.35,y,y*1.46,y,(y+7)*1.46,y+7,(y+7)*1.35,y+7);
+    }
+    box(24,52,410,9,'#233843');
+    for(let i=0;i<13;i++)box(25+i*34,26,3,30,'#2d434d');
+    for(const y of [26,38])box(24,y,410,2.4,'#384d54');
+    // Stacked cargo and recessed ribs.
+    for(const [x,y,d,l] of [[155,16,110,48],[219,-26,110,42],[285,3,138,77],[340,-58,126,61]]){
+      const fill=side<0?'#994f35':'#32566a';
+      box(x,y,d,l,fill);box(x,y,d,3,'#f3b67b');box(x,y+l-3,d,3,'#182934');
+      for(let i=x+5;i<x+d-3;i+=8){box(i,y+4,3,l-9,'#101d2a55');box(i+3,y+4,1,l-9,'#ffecd62d');}
+      box(x+5,y+8,16,6,'#e3d9b5');box(x+5,y+16,10,2,'#e3d9b5');
+    }
+    const x=side===1?364:430;
+    // A warehouse façade in the foreground, with a receding service wall.
+    shape('#182d3b',x,-165,x+135,-265,1800,-265,1800,420,x,96);
+    shape('#263f4f',x,-132,x+135,-216,x+135,135,x,96);
+    shape('#d97945',x,-155,x+136,-246,x+136,-223,x,-139);
+    box(x+135,-245,1450,22,'#a64f32');
+    for(let i=0;i<11;i++){
+      const a=x+i*12;
+      box(a,-125-i*7,3,220+i*10,'#172b39');
+      box(a+3,-125-i*7,1,220+i*10,'#536673');
+    }
+    for(let i=0;i<40;i++)box(x+150+i*42,-204,3,338,'#32485a');
+    box(x+139,-88,1450,16,'#304958');
+    box(x+139,-59,1450,118,'#101f2a');
+    for(let i=0;i<13;i++)lamp(x+188+i*95,-71);
+    box(x+8,-97,63,94,'#19313e');
+    box(x+8,-97,63,6,'#ea7845');
+    if(side===1){
+      c.font='bold 42px monospace';c.fillStyle='#e2ddc9';c.fillText('07',x+14,-42);
+      box(x+15,-30,43,3,'#e2ddc9');
+    }else for(let i=0;i<3;i++)box(x+14+i*17,-77,10,53,'#f78a4e');
+    stroke('#2c3e46',4,x-31,63,x-31,-109,x-47,-124,x-63,-124);
+    lamp(x-56,-123);
+    for(let i=0;i<4;i++){
+      const a=245+i*84,y=83+i*23;
+      box(a,y-39,14,45,'#182b36');box(a,y-34,14,9,'#ef9a57');box(a,y-21,14,4,'#ef9a57');
+    }
+    c.restore();
+  }
+  // Overhead utility lines and position beacons.
+  for(const sag of [8,33]){
+    c.beginPath();c.moveTo(-600,-353);c.quadraticCurveTo(-85,-60+sag,515,-282);
+    c.lineWidth=2;c.strokeStyle='#283746c9';c.stroke();
+  }
+  for(const x of [-32,32]){box(x,23,5,37,'#223442');box(x,21,5,6,'#ffd27a');halo(x,23,14,'#ff9b4b99');}
+  const shade=c.createRadialGradient(0,-30,140,0,0,810);
+  shade.addColorStop(0,'#08142400');shade.addColorStop(1,'#0814249e');
+  box(-1800,-600,3600,1200,shade);
+}
+
+// The composited view shares one cached background between both canvases.
+// Its timing, optics and guides stay outside the design and GLB.
+let destination=null,sway=false,viewTime=null,backplate=null,plateKey='';
+const lensNames=Object.keys(lensLimits);
+function drawGameView(canvas,view,model){
+  const v=presentation,{w,h,aspect}=viewDimensions(v,eco);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const id=[v.background,v.worldFov,w,h].join('/');
+  if(v.background==='Clear'){
+    // Skip the draw entirely. A resized blank canvas can retain the previous
+    // accelerated source image until the next paint in Chrome.
+    backplate=null;plateKey='';
+  }else if(id!==plateKey){
+    backplate??=document.createElement('canvas');
+    backplate.width=w;backplate.height=h;
+    drawBackplate(backplate.getContext('2d',{willReadFrequently:true}),v.background,v.worldFov,aspect);
+    plateKey=id;
+  }
+  const cam=viewCamera(view,v);
+  renderPhoto(canvas.getContext('2d'),0,0,w,h,cam,model,state.modes,backplate);
+  if(canvas===surfaces[0]){
+    const readout=w+' × '+h+'  /  '+(eco?'65':'100')+'%  ·  '+cam.fov.toFixed(1)+'° vertical';
+    if($('gameReadout').textContent!==readout)$('gameReadout').textContent=readout;
+  }
+}
+function motionReadout(){
+  const v=presentation;
+  $('travel').value=Math.round(1000*v.travel);
+  $('travelOut').textContent=Math.round(100*v.travel)+'%';
+  $('phase').value=Math.round(1000*v.phase);
+  $('phaseOut').textContent=(4*v.phase).toFixed(2)+'s';
+  $('sway').setAttribute('aria-pressed',sway);
+  $('sway').textContent=sway?'Pause sway':'Play sway';
+}
+function advancePreview(now){
+  if(destination===null&&!sway)return;
+  const dt=viewTime===null?0:now-viewTime;
+  viewTime=now;
+  if(dt>=0&&dt<1000){
+    const v=presentation;
+    if(destination!==null){
+      v.travel=advanceView(v.travel,destination,dt,v.duration);
+      if(v.travel===destination)destination=null;
+    }
+    if(sway)v.phase=(v.phase+dt/4000)%1;
+  }
+  motionReadout();
+  if((sway||destination!==null)&&gl&&!gl.getContext?.().isContextLost())update(false);
+  else viewTime=null;
+}
+function travelTo(mode){
+  state.modes=mode;
+  destination=Number(mode==='ADS');
+  if(!presentation.duration||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    presentation.travel=destination;destination=null;
+  }
+  motionReadout();sync();
+}
+function showPreview(){
+  const v=presentation,frame=$('canvasRow');
+  frame.dataset.game='true';
+  frame.dataset.guides=String(v.guides);
+  frame.dataset.marker=String(v.marker);
+  frame.style.setProperty('--ratio',viewDimensions(v,false).aspect);
+  $('viewport').value=v.size;
+  $('viewScene').value=v.background;
+  $('worldFov').disabled=v.background==='Clear';
+  $('guides').checked=v.guides;
+  $('marker').checked=v.marker;
+  for(const k of lensNames){
+    $(k).value=v[k];
+    $(k+'Out').textContent=v[k]+(k==='duration'?'ms':(k==='offset'||k==='drop')?'%':'°');
+  }
+  motionReadout();update();
+}
+function openPreview(v){
+  presentation=v;
+  drag=null;destination=null;viewTime=null;sway=false;
+  $('gamePanel').hidden=false;
+  $('gameOpen').setAttribute('aria-expanded',true);
+  $('gameName').textContent=family+' '+spec.series;
+  showPreview();
+}
+function closePreview(){
+  if(!presentation)return;
+  presentation=backplate=destination=viewTime=null;
+  plateKey='';sway=false;
+  $('gamePanel').hidden=true;
+  $('canvasRow').dataset.game='false';
+  $('gameOpen').setAttribute('aria-expanded',false);
+}
+$('gameOpen').onclick=()=>{
+  if(!Object.hasOwn(profiles,family))return;
+  const v=defaultView();
+  if(state.modes==='ADS')v.travel=1;
+  else state.modes='Hip';
+  openPreview(v);sync();$('gameBack').focus();
+};
+$('gameBack').onclick=()=>{closePreview();sync();$('gameOpen').focus();};
+$('gameReset').onclick=()=>{
+  state.modes='Hip';eco=false;
+  openPreview(defaultView());sync();
+};
+$('viewport').onchange=()=>{presentation.size=$('viewport').value;showPreview();};
+$('viewScene').onchange=()=>{presentation.background=$('viewScene').value;showPreview();};
+for(const k of ['marker','guides'])$(k).onchange=()=>{presentation[k]=$(k).checked;showPreview();};
+for(const k of lensNames){
+  const [min,max]=lensLimits[k];
+  $(k).min=min;$(k).max=max;
+  $(k).oninput=()=>{presentation[k]=Number($(k).value);showPreview();};
+}
+$('travel').oninput=()=>{
+  presentation.travel=Number($('travel').value)/1000;
+  destination=null;
+  state.modes=presentation.travel<.5?'Hip':'ADS';
+  motionReadout();sync();
+};
+$('sway').onclick=()=>{sway=!sway;viewTime=null;motionReadout();update();};
+$('phase').oninput=()=>{
+  sway=false;
+  presentation.phase=Number($('phase').value)/1000;
+  motionReadout();update();
+};
+function pauseView(){
+  freezeShot();
+  sway=false;destination=viewTime=null;motionReadout();
+}
+$('gameShot').onclick=()=>{
+  try{pauseView();$('saveShot').click();}
+  catch(e){note(e.message,true);}
+};
+$('gameCamera').onclick=()=>{
+  try{
+    pauseView();
+    saveBlob(new Blob([JSON.stringify(cameraFile(),null,2)+'\n'],{type:'application/json'}),
+      designName()+detailSuffix()+'.camera.json');
+  }catch(e){note(e.message,true);}
+};
+$('gamePNG').onclick=()=>{
+  try{
+    if(!gl||gl.getContext().isContextLost())throw Error('WebGL 2 required');
+    pauseView();
+    const canvas=surfaces[0],name=designName()+detailSuffix()+'-Preview.png';
+    drawGameView(canvas,viewFrame(),root);
+    if(gl.getContext().drawingBufferWidth!==canvas.width||gl.getContext().drawingBufferHeight!==canvas.height)
+      throw Error('Frame size unavailable');
+    canvas.toBlob(blob=>{
+      if(blob)saveBlob(blob,name);
+      else note('PNG encoding failed',true);
+    },'image/png');
+  }catch(e){note(e.message,true);}
+};
 
 for(const stage of [surfaces[0],$('reference')]){
   stage.onpointerdown=e=>{

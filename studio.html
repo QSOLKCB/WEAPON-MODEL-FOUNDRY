@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Optimiser</title>
+<title>Weapon Model Foundry · The Presentation Engine</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -235,11 +235,53 @@ aside:has(#studioPanel:not([hidden]))>:not(#studioPanel,#studioTitle,#lights,#st
 #detailCost{white-space:pre-line;color:#adced0;font:12px/1.6 monospace}
 #optimiser p{font-size:12px;color:#bac7cd;margin:7px 0 0;line-height:1.45}
 #optimiser summary:focus-visible{outline:2px solid #ffd39e;outline-offset:4px}
+#gameOpen{grid-column:1/-1;text-align:left;border-color:#84523b;color:#ffceb5;background:linear-gradient(120deg,#412d25,#241f1d)}
+#gameOpen:hover{border-color:#ff895c}#gameOpen kbd{float:right;color:#f9a77f}
+aside:has(#gamePanel:not([hidden])){display:flex;gap:14px}
+aside:has(#gamePanel:not([hidden]))>:not(#gamePanel,#optimiser,#animator,#lights,#stats),
+aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
+#gamePanel:not([hidden]){display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#gamePanel label{margin:0;font-size:11px;letter-spacing:.35px}
+#gamePanel select{width:60%;padding:7px}
+#gamePanel button{font-size:12px;padding:9px 6px}
+#gamePanel small{border-top:1px solid #354146;padding-top:12px;margin-top:3px}
+#gamePanel input[type=checkbox]{width:auto;vertical-align:middle}
+#gamePanel .row{gap:8px}#gameBack{max-width:65px}
+#gamePanel p{font:12px/1.45 Arial;color:#b6c4cb;margin:0}
+#gameHeader{display:none}
+#canvasRow[data-game=true]{top:60px;bottom:76px;background:#0c1114}
+#canvasRow[data-game=true]~:is(#title,#hint,#layerLabel){display:none}
+#canvasRow[data-game=true]~#gameHeader{display:flex;position:absolute;inset:0 0 auto;height:60px;gap:16px;align-items:center;padding:0 22px;background:#151d22}
+#gameHeader b{color:#ffe9dd;font-size:18px}#gameReadout{color:#a4dace;font:13px monospace}
+#canvasRow[data-game=true]~#actions{top:12px;bottom:auto;right:16px}
+#canvasRow[data-game=true]~nav{bottom:12px;left:50%;transform:translateX(-50%)}
+#canvasRow[data-game=true] .pane{container-type:size;background:#0c1114}
+#canvasRow[data-game=true].paired .pane{border-top:60px solid #182127;overflow:visible}
+#canvasRow[data-game=true] .caption{top:-50px;left:14px;white-space:nowrap;overflow:hidden}
+#canvasRow[data-game=true] .caption div{margin-top:4px}
+#canvasRow[data-game=true] .pane :is(#stage,#reference),#canvasRow[data-game=true] .pane:after{
+  width:min(100cqw,calc(100cqh * var(--ratio)));height:min(100cqh,calc(100cqw / var(--ratio)));
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);cursor:default}
+#canvasRow[data-game=true] .pane canvas{background:radial-gradient(ellipse,#405561,#131e27)}
+#canvasRow[data-game=true][data-guides=true] .pane:after{content:'';position:absolute;box-sizing:border-box;
+  pointer-events:none;outline:1px dashed #f4ead0aa;transform:translate(-50%,-50%) scale(.9);box-shadow:0 0 0 1px #2229 inset}
+#canvasRow[data-game=true] .pane :is(#referenceDot,#dot){top:50%;width:6px;height:6px;border:1px solid #17282d;background:#fff}
+#canvasRow[data-game=true][data-marker=false] .pane i{display:none}
+@media(max-width:1000px){
+  #canvasRow[data-game=true]~#gameHeader{display:grid;align-content:center;gap:3px;padding:0 12px}
+  #gameHeader b{font-size:15px}#gameReadout{font-size:11px}
+  #canvasRow[data-game=true]~#actions{top:9px;right:7px;gap:4px}
+  #canvasRow[data-game=true]~#actions button{padding:6px;font-size:11px}
+}
+@media(max-width:540px){
+  #canvasRow[data-game=true]{bottom:58px}#canvasRow[data-game=true]~nav{bottom:6px}
+  #canvasRow[data-game=true].paired .pane{border-top-width:52px}#canvasRow[data-game=true] .caption{top:-47px}
+}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R006</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R007</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
@@ -257,11 +299,40 @@ aside:has(#studioPanel:not([hidden]))>:not(#studioPanel,#studioTitle,#lights,#st
 <div class="pane"><canvas id="stage" aria-label="Interactive game model"></canvas><i id="dot" hidden></i>
 <div class="caption" id="liveCaption" hidden><b id="liveName"></b><div id="liveDetails"></div></div></div>
 </div><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
+<div id="gameHeader"><b id="gameName"></b><span id="gameReadout"></span></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <small id="layerLabel" hidden></small>
 <div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration <button id="studioOpen" aria-controls="studioPanel" aria-expanded="false">Lighting Studio</button></h2>
+<button id="gameOpen" aria-controls="gamePanel" aria-expanded="false" aria-keyshortcuts="p">First-person preview <kbd>P</kbd></button>
+<div id="gamePanel" hidden>
+<div class="row"><h2>Presentation</h2><button id="gameBack">Done</button></div>
+<div class="row"><label for="viewport">Viewport</label>
+<select id="viewport">
+<option value="HD">1280 × 720</option><option value="FullHD">1920 × 1080</option>
+<option value="QHD">2560 × 1440</option><option value="Wide">3440 × 1440</option>
+<option value="Landscape">844 × 390</option><option value="Portrait">390 × 844</option>
+</select></div>
+<div class="row"><label for="viewScene">Scene</label><select id="viewScene">
+<option value="Quay">Quay 07</option><option value="Grid">Calibration grid</option><option value="Clear">Transparent</option></select></div>
+<label class="dial">World<input type="range" id="worldFov"><output id="worldFovOut"></output></label>
+<div class="row"><label><input id="marker" type="checkbox"> Centre</label><label><input id="guides" type="checkbox"> 5% safe area</label></div>
+<small>Viewmodel · vertical FOV</small>
+<label class="dial">Hip<input type="range" id="hipFov"><output id="hipFovOut"></output></label>
+<label class="dial">ADS<input type="range" id="adsFov"><output id="adsFovOut"></output></label>
+<label class="dial">Hip shift<input type="range" id="offset"><output id="offsetOut"></output></label>
+<label class="dial">Hip drop<input type="range" id="drop"><output id="dropOut"></output></label>
+<small>Camera motion</small>
+<label class="dial">Blend<input type="range" min="0" max="1000" id="travel"><output id="travelOut"></output></label>
+<label class="dial">Travel<input type="range" step="1" id="duration"><output id="durationOut"></output></label>
+<label class="dial">Sway<input type="range" min="0" max="1000" id="phase"><output id="phaseOut"></output></label>
+<div class="row"><button id="sway" aria-pressed="false">Play sway</button><button id="gameReset">Reset view</button></div>
+<small>Capture B · without guides</small>
+<div class="row"><button id="gamePNG" class="primary">Frame PNG ↓</button><button id="gameShot">Save shot ↓</button></div>
+<button id="gameCamera" title="Export camera endpoints and framing for a Three.js consumer">Camera JSON ↓</button>
+<p>3 Hip · 4 ADS · P Done. Scrub Blend to hold a transition. Load a shot with Load preset. Camera JSON is for game integration.</p>
+</div>
 <details id="optimiser">
 <summary>Optimiser <span id="levelTag"></span></summary>
 <div id="detailButtons" role="group" aria-label="Model and export detail">
