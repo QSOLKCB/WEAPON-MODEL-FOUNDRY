@@ -46,6 +46,7 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('/* PANELS */', 'const panels=' + collection() + ';'),
         ('/* LIVERY */', (root / 'livery.js').read_text()),
         ('/* MOTION */', motion()),
+        ('/* WORKSHOP */', (root / 'workshop.js').read_text()),
         ('/* MODEL */', (root / 'app.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),
@@ -60,4 +61,4 @@ if __name__ == '__main__':
     elif sys.argv[1:]:
         raise SystemExit('usage: python3 build.py [--baseline]')
     else:
-        assemble(build/'kestrel.glb', root/'index.html')
+        assemble(build/'kestrel-workshop.glb', root/'index.html')

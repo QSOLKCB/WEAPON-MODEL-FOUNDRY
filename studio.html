@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Animator</title>
+<title>Weapon Model Foundry · The Workshop</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -87,14 +87,104 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
 #editor .row{margin-top:8px}#editor label{display:grid;grid-template-columns:56px 1fr 48px;align-items:center;gap:6px;margin-top:5px}
 #editor output{text-align:right}#poseKey{flex:2}
 @media(max-width:780px){aside:has(#animator:not([hidden])) #mini{grid-column:1/-1;max-height:145px;justify-self:center;width:min(100%,260px)}}
+#tools,#tools .cluster{display:flex;gap:6px;align-items:center}
+#tools{padding:9px 3vw;background:#131c21;border-bottom:1px solid var(--b);justify-content:space-between}
+#tools button,#tools select{font-size:13px;padding:8px 12px;height:35px;white-space:nowrap}
+#tools button:disabled{opacity:.45;cursor:default}
+#tools select{width:200px}
+#tools #compare[aria-pressed=true],#tools #savePreset{color:#ffd1bc;border-color:#97563d;background:#36251e}
+#tools #compare{margin-left:8px}
+#notice{padding:10px 3vw;overflow-wrap:anywhere;background:#1a3231;color:#adebd9;border-bottom:1px solid #35504c}
+#notice[data-error=true]{background:#3e2520;color:#ffd0b4;border-color:#8c4738}
+#tints button{border-radius:50%;height:29px;border:3px solid #151b1e;background:var(--sw);width:29px;flex:none}
+#tints button:first-child{width:auto;background:#202c32;border-radius:5px;padding:5px 10px;border:1px solid var(--b);font:12px Arial}
+#tints button[aria-pressed=true]{outline:2px solid var(--a);outline-offset:1px}
+#tints{gap:6px}#tintName{float:right;color:#ffd3bf;text-transform:none}
+#canvasRow{position:absolute;inset:0;display:flex}
+.pane{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+#reference{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#referencePane{border-right:1px solid #74838b}
+.caption{position:absolute;left:18px;top:18px;right:8px;pointer-events:none;line-height:1.4}
+.caption b{font:700 17px Arial;letter-spacing:.3px}
+.caption b:before{background:#9dd6ce;color:#102323;display:inline-block;border-radius:4px;padding:4px 8px;font-size:13px;margin-right:9px;content:'A'}
+#liveName:before{content:'B';background:#ff9568}
+.caption div{font:12px monospace;color:#d3dfe3;margin-top:7px}
+#referenceDot{position:absolute;top:50%;left:50%;height:4px;width:4px;background:#fff5bc;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#canvasRow.paired .pane{background:radial-gradient(ellipse at 48% 45%,#52636c,#263136 62%,#141b20 100%)}
+#canvasRow.paired{top:0;bottom:88px}
+#canvasRow.paired~#actions{top:auto;bottom:34px;right:16px}
+#canvasRow.paired~#actions button{font-size:12px;padding:8px}
+#canvasRow.paired~#hint{display:none}
+#canvasRow.paired~nav{bottom:19px}
+#canvasRow.paired~nav button{font-size:12px;padding:9px}
+#canvasRow.paired .pane canvas{top:62px;height:calc(100% - 62px)}
+#canvasRow.paired .pane i{top:calc(50% + 31px)}
+@media(min-width:781px){
+  section{height:max(500px,calc(100dvh - 174px))}
+}
+@media(min-width:781px) and (max-width:1200px){
+  section{height:max(460px,calc(100dvh - 244px))}
+}
+@media(max-width:1040px){
+  #canvasRow.paired~nav{left:9px;transform:none}
+  #canvasRow.paired~nav button{padding:8px 6px}
+  #canvasRow.paired~#actions{bottom:26px;right:9px}
+  #canvasRow.paired~#actions button{padding:7px}
+  .caption{top:11px;left:10px}.caption div{font-size:11px}
+  #tools select{width:130px}
+}
+@media(max-width:780px){
+  #tools{padding:7px 4vw;flex-wrap:wrap}
+  #tools button,#tools select{font-size:12px;padding:7px}
+  #tools #compare{margin:0}
+  #tools select{flex:1;min-width:0;width:90px}
+  #tools .cluster:first-child{flex:1}
+  section:has(.paired){min-height:495px}
+  #canvasRow.paired{bottom:66px}
+}
+@media(max-width:660px){
+  #tools .cluster:first-child,#tools .cluster:last-child{flex:1 0 100%;min-width:0}
+  #tools .cluster:last-child button{flex:1}
+  #tools button,#tools select{font-size:11px;padding:6px;height:32px}
+}
+@media(max-width:540px){
+  #canvasRow.paired{flex-direction:column;bottom:91px}
+  #referencePane{border:0;border-bottom:1px solid #586c74}
+  #canvasRow.paired~nav{bottom:6px;left:50%;transform:translateX(-50%)}
+  #canvasRow.paired~#actions{bottom:55px}
+  #canvasRow.paired~#actions button{padding:5px 10px;font-size:11px}
+  section:has(.paired){height:80dvh;min-height:565px}
+  .caption b{font-size:14px}.caption div{margin-top:3px}
+}
+@media(max-width:400px){
+  #tools #undo span,#tools #redo span{display:none}
+  #tools #undo,#tools #redo{font-size:16px;padding:4px 7px}
+  #tools .cluster{gap:4px}
+}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R002</span><button id="save" class="primary">Export GLB ↓</button></div></header>
-<main><section><canvas id="stage" aria-label="Interactive game model"></canvas><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R003</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+<div id="tools" role="group" aria-label="Design tools">
+<div class="cluster">
+<button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
+<select id="history" aria-label="Design history"></select>
+<button id="compare" aria-pressed="false" title="Pin this pose as A and keep editing B">Compare</button>
+<button id="useA" hidden title="Restore the pinned design at rest">Use A</button></div>
+<div class="cluster"><button id="loadPreset">Load preset</button>
+<input hidden type="file" id="presetFile" accept=".json,application/json">
+<button id="savePreset" title="Download a portable JSON design">Save preset ↓</button></div></div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<main><section>
+<div id="canvasRow">
+<div class="pane" id="referencePane" hidden><canvas id="reference" aria-label="Pinned design A"></canvas><i id="referenceDot" hidden></i>
+<div class="caption"><b id="referenceName"></b><div id="referenceDetails"></div></div></div>
+<div class="pane"><canvas id="stage" aria-label="Interactive game model"></canvas><i id="dot" hidden></i>
+<div class="caption" id="liveCaption" hidden><b id="liveName"></b><div id="liveDetails"></div></div></div>
+</div><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
-<i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
+<div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration</h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
@@ -120,6 +210,8 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
 <div id="treatment"><input type="range" id="wear" min="0" max="100" value="0">
 <input type="number" id="seed" min="0" max="65535" value="41" title="Wear seed" aria-label="Wear seed">
 <button id="clean" title="Remove wear and reset seed">Clean</button></div></div>
+<div><label>Signal colour <span id="tintName"></span></label><div class="row" id="tints" role="group" aria-label="Signal colour"></div></div>
+<div id="badgeRow" hidden><label>Enamel badge</label><div class="row" id="badges" role="group" aria-label="Enamel badge"></div></div>
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
@@ -145,6 +237,7 @@ const models={
 /* PANELS */
 /* LIVERY */
 /* MOTION */
+/* WORKSHOP */
 /* MODEL */
 </script>
 </body></html>

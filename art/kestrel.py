@@ -55,10 +55,12 @@ def finish(name,width=.012):
     for face,i in zip(mesh.polygons,slots):face.material_index=i
     bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(mesh);bm.free()
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
-    bevel=obj.modifiers.new('Highlights','BEVEL');bevel.width=width*.1;bevel.segments=1;bevel.limit_method='ANGLE'
-    # Weld coincident vertices produced where bevels meet on thin details.
-    bpy.context.view_layer.objects.active=obj
-    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    # The small enamel graphics use cut corners without extra subdivisions.
+    if width:
+        bevel=obj.modifiers.new('Highlights','BEVEL');bevel.width=width*.1;bevel.segments=1;bevel.limit_method='ANGLE'
+        # Weld coincident vertices produced where bevels meet on thin details.
+        bpy.context.view_layer.objects.active=obj
+        bpy.ops.object.modifier_apply(modifier=bevel.name)
     bm=bmesh.new();bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0000003)
     bmesh.ops.dissolve_degenerate(bm,edges=bm.edges[:],dist=.0000003)
@@ -227,3 +229,27 @@ block(ink,-2.807,.773,0,.106,.19,.051)
 block(gold,-2.753,.855,0,.016,.044,.046)
 finish('Irons')
 bpy.ops.export_scene.gltf(filepath=str(base/'kestrel.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)
+
+# WMF-R003 · Optional enamel badges, mirrored across the ribbed lower panel.
+# The original master above remains an independent, undecorated export.
+for badge in ('Vector','Horizon'):
+    for s in (-1,1):
+        def tile(m,x,y,z,w,h,d,c=0):
+            block(m,-.807+x+.196*y,-1.012+y,z*s,w,h,d,c,.196)
+        tile(ink,0,0,.221,.59,.535,.028,.057)
+        tile(steel,0,0,.237,.555,.497,.012,.05)
+        tile(gap,0,0,.244,.505,.447,.011,.044)
+        if badge=='Vector':
+            # Two folded chevrons and an ivory index.
+            for i,m in enumerate((gold,white)):
+                y=.087-i*.161
+                pts=[(0,y+.096),(.188,y-.004),(.188,y-.091),(0,y+.009),
+                     (-.188,y-.091),(-.188,y-.004)]
+                side(m,.253*s,.012,[(-.807+x+.196*t,-1.012+t) for x,t in pts])
+        else:
+            disc(gold,-.797,-.95,.253*s,.012,.124,16)
+            tile(ink,0,-.064,.256,.44,.074,.018,.008)
+            for i in range(2):
+                tile(white,0,-.064-.079*i,.253 if i else .268,.384-.112*i,.036,.012,.009)
+    finish(badge,0)
+bpy.ops.export_scene.gltf(filepath=str(base/'kestrel-workshop.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)
