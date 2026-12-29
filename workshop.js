@@ -36,8 +36,8 @@ function checkMotion(motion){
     });
   }
 }
-function readFileData(text){
-  if(new TextEncoder().encode(text).length>presetLimit)throw RangeError('Preset exceeds 16 KiB');
+function readFileData(text,limit=presetLimit){
+  if(new TextEncoder().encode(text).length>limit)throw RangeError('Preset exceeds '+limit/1024+' KiB');
   let d;
   try{d=JSON.parse(text);}catch{throw RangeError('Invalid JSON. Choose a Foundry preset or shot.');}
   // JSON.parse keeps only the last duplicate. Reject ambiguous designs,

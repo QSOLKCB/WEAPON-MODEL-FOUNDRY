@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Presentation Engine</title>
+<title>Weapon Model Foundry · The Interchange</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -277,20 +277,51 @@ aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
   #canvasRow[data-game=true]{bottom:58px}#canvasRow[data-game=true]~nav{bottom:6px}
   #canvasRow[data-game=true].paired .pane{border-top-width:52px}#canvasRow[data-game=true] .caption{top:-47px}
 }
+#tools #exchange{background:#223732;color:#a8ebd3;border-color:#476a60}
+@media(max-width:930px){#tools{flex-wrap:wrap}#tools .cluster:last-child{margin-left:auto}}
+#packagePanel{background:#151e22;color:inherit;border:1px solid #46565d;border-radius:12px;padding:22px;width:min(426px,96vw);max-height:94dvh;margin:auto 3vw auto auto;box-shadow:0 24px 80px #0008}
+#packagePanel::backdrop{background:#050b1044}
+#packagePanel h2{font-size:26px;margin:6px 0;letter-spacing:-.6px}
+#packagePanel p{color:#b7c3c8;font-size:13px;line-height:1.5;margin:12px 0}
+#packagePanel label{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer;text-transform:none;font:14px Arial;letter-spacing:0;color:#eef3f1}
+#packagePanel label[hidden]{display:none}
+#packagePanel input{width:17px;height:17px;margin:0}
+#packageFiles{background:#101719;border-block:1px solid #354346;padding:8px 12px;margin-top:12px;font:12px monospace;color:#a9b9bf}
+#packageFiles .row{gap:6px;padding:6px 0}
+#packageFiles b{flex:1;color:#f2f3ed}
+#packageFiles .selected b,#packagePanel #packageCost{color:#a8ebd3}
+#packageFiles span{min-width:66px;text-align:right}
+#packagePanel #packageCost{font:13px monospace}
+#packagePanel #packageCost[data-error=true]{color:#ffb398}
+#packagePanel button:disabled{opacity:.5;cursor:wait}
+@media(max-width:500px){#packagePanel{margin:auto;padding:16px}#packageFiles{padding:5px;font-size:11px}}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R007</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R008</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
 <select id="history" aria-label="Design history"></select>
 <button id="compare" aria-pressed="false" title="Pin this pose as A and keep editing B">Compare</button>
 <button id="useA" hidden title="Restore the pinned design at rest">Use A</button></div>
-<div class="cluster"><button id="loadPreset">Load preset</button>
-<input hidden type="file" id="presetFile" accept=".json,application/json">
-<button id="savePreset" title="Download a portable JSON design">Save preset ↓</button></div></div>
+<div class="cluster"><button id="loadPreset" title="Open a Foundry preset, shot or original ZIP">Load preset</button>
+<input hidden type="file" id="presetFile" accept=".json,.zip,application/json,application/zip">
+<button id="savePreset" title="Download a portable JSON design">Save preset ↓</button>
+<button id="exchange" aria-haspopup="dialog">Interchange</button></div></div>
+<dialog id="packagePanel" aria-labelledby="packageTitle">
+<div class="row"><small>Interchange / Portable ZIP</small><button id="closePackage">Close</button></div>
+<h2 id="packageTitle"></h2>
+<p id="packageSummary"></p>
+<label><input id="allLevels" type="checkbox">Include all three detail levels</label>
+<label id="motionOption"><input id="withMotion" type="checkbox">Add animated GLBs with all four clips</label>
+<label><input id="withShot" type="checkbox">Keep this shot and camera settings</label>
+<div id="packageFiles"></div>
+<p id="packageCost" role="status"></p>
+<p>Open the ZIP in 3DLab or extract the GLBs for other engines. Load the original ZIP here to rebuild the editable design.</p>
+<div class="row"><button id="loadPackage">Load ZIP…</button><button class="primary" id="savePackage">Download ZIP ↓</button></div>
+</dialog>
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <main><section>
 <div id="canvasRow">

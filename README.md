@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R007 · The Presentation Engine** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot. Compare three levels of detail at gameplay sizes and export each one separately. Preview Hip and ADS through a calibrated lens and take that camera into Three.js.
+**WMF-R008 · The Interchange** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot. Compare three levels of detail at gameplay sizes and export each one separately. Preview Hip and ADS through a calibrated lens and take that camera into Three.js. Send an editable design, its GLBs and optional shot to another computer in one ZIP.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![Portable Tern P4 package with all levels and clips](docs/r008/panel.jpg)
+
+[Exchange a design](#exchange-a-design) · [Matched imports](docs/r008/matched.jpg) · [3DLab playback](docs/r008/lab-Tern.jpg) · [Interchange report](docs/WMF-R008.md)
 
 ![Kestrel C9 moving between Hip and ADS in the Quay 07 preview](docs/r007/transition.gif)
 
@@ -39,6 +43,15 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## Exchange a design
+
+1. Choose **Interchange** alongside **Save preset**. The highlighted row opens first in 3DLab. Keep all three detail levels or untick the first option for the current level. Tern can include animated GLBs alongside the static files.
+2. For a reproducible pose, pause or scrub first and tick **Keep this shot and camera settings**. First-person shots also include a camera recipe. The panel captures the state when the options change. The preview lists the exact ZIP size.
+3. Select **Download ZIP**. Use **Open project** in 3DLab to inspect the package offline. For Blender, Three.js or Godot, extract the numbered GLBs under `models/`. Find their original names, detail levels and SHA-256 values in `manifest.json`. Use a 120 Hz bake for [tested Godot playback](docs/WMF-R008.md#animation).
+4. Keep the original ZIP. **Load preset** or **Interchange → Load ZIP** checks the transfer and rebuilds from the editable source. A project saved again by 3DLab drops the Foundry source. ZIP checksums need Web Crypto, available from the standalone file, localhost or HTTPS.
+
+Try the [painted Kestrel](docs/r007/Vector.studio.json) or [edited Tern](docs/r007/Tern.studio.json) in **Load preset**. See the [format and importer checks](docs/WMF-R008.md). Single GLB and JSON downloads remain available.
 
 ## Preview at gameplay size
 
@@ -292,6 +305,7 @@ git diff --exit-code -- index.html
 - `bun tests/lighting.mjs` checks framing, shot validation and GLB isolation. See [lighting reproduction](docs/WMF-R005.md#reproduction) for the archived build comparison, resource measurements and sheets.
 - `art/optimiser.py` packs the source outlines. `optimiser.js` builds indexed meshes on demand. `bun tests/optimiser.mjs` checks every detail budget and writes 31 [Blender import samples](tests/optimiser.py) under `build/lod/`. See [Optimiser reproduction](docs/WMF-R006.md#reproduction) for both renderers and matched captures.
 - `presentation.js` is a reusable camera module. `framing.js`, `backplate.js` and `game-view.js` connect it to the workshop. `bun tests/presentation.mjs` checks all 40 silhouettes and three detail levels. See [presentation reproduction](docs/WMF-R007.md#reproduction) for camera reopens, screenshots and the motion proof.
+- `interchange.js` assembles the package, `archive.js` handles the stored ZIP and `package-panel.js` manages previews. `bun tests/package.mjs` generates 12 [reference packages](docs/r008/ZIP-SHA256SUMS) for Blender and [optional consumers](docs/WMF-R008.md#reproduction).
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -307,6 +321,7 @@ uv run --no-project --with playwright==1.56.0 python tests/texture_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/lighting_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/optimiser_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/presentation_browser.py
+uv run --no-project --with playwright==1.56.0 python tests/package_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 

@@ -81,9 +81,19 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** RailShooterLab's framing is approximate. Its bitmap and the Foundry silhouette differ. Headless NVIDIA display-buffer import comparisons intermittently differed on both first and subsequent draws. A private render target passed repeated checks. The cause of the display-buffer differences, physical mobile, visible-window and other renderer checks, deployed Pages and owner artistic review remain open. See [the report](docs/WMF-R007.md#verification).
 
-### Next · WMF-R008 · The Interchange
+### Eighth · Can another editor reopen the design and play the clips?
 
-Qualify static and animated GLBs in Blender, Three.js, Godot and 3DLab. Check orientations, material maps, pivots, playback and portable offline packages independently. Keep camera recipes optional and distinguish geometry equivalence from framebuffer or byte identity.
+**WMF-R008 · The Interchange** adds [portable offline projects](README.md#exchange-a-design) with editable Foundry source, static and animated GLBs and optional shot and camera data.
+
+- [x] Restore a design in Foundry, open the same ZIP in [3DLab](docs/r008/lab-Tern.jpg) and compare re-exported originals. Preserve the 31 WMF-R006 hashes.
+- [x] Import 42 GLBs across all nine families in Blender, Three.js and Godot. Check orientation, material maps, part bounds, pivots and Tern playback. Validate the packages with the native 3DLab reader.
+- [x] Record [matched Three.js views](docs/r008/matched.jpg) separately from geometry checks and byte comparisons.
+
+**Open limits.** Godot 4.8 at 30 and 60 Hz exceeded the sampled pose tolerance. [120 Hz passed](docs/WMF-R008.md#animation). Blender and Godot checks are headless data and playback tests. Cross-engine pixel parity, arbitrary GLB editing, physical mobile, other GPU and browser combinations, visible-window checks, deployed Pages and owner art review remain open. Only the original ZIP retains the editable source after a trip through 3DLab.
+
+### Next · WMF-R009 · The Arsenal
+
+Complete WMF-007 with searchable offline inventory, thumbnails, authorship and licence records, tags, favourites, batch operations and catalogue export. Start with the existing nine designs and keep the original handoffs available.
 
 ### Portable designs and reduced models
 
@@ -189,7 +199,7 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R007 cover the first seven reviews. WMF-R008 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R008 cover the first eight reviews. WMF-R009 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
@@ -199,7 +209,7 @@ WMF-R001 through WMF-R007 cover the first seven reviews. WMF-R008 through WMF-R0
 | WMF-R005 · The Lighting Studio | Implemented local studio lights, environment reflections, shadow filters, channel inspection, turntable sheets and repeatable catalogue shots. |
 | WMF-R006 · The Optimiser | Implemented three detail levels, profile-based reduction, matched distance previews, export and budget checks for WMF-006. |
 | WMF-R007 · The Presentation Engine | Implemented first-person travel, cosmetic sway, calibrated previews, portable shots and a Three.js camera example. |
-| WMF-R008 · The Interchange | Qualify static and animated Blender, Three.js, Godot and 3DLab exchange, materials, orientation, portable packaging and independent validation. |
+| WMF-R008 · The Interchange | Implemented portable projects and checked static and animated GLBs, maps, orientation and playback in Blender, Three.js, Godot and 3DLab. |
 | WMF-R009 · The Arsenal | Complete WMF-007 with searchable offline inventory, thumbnails, metadata, authors and licences, favourites, tags, batch operations and catalogue export. |
 | WMF-R010 · The Integration Engine | Complete WMF-008 in RailShooterLab, PhaseOne, VANILLAJS and other existing QSOL-IMC consumers. Test scale, orientation, materials, presentation, animation and resource disposal. |
 | WMF-R011 · The Agent Workbench | Versioned JSON interfaces, procedural asset generation, headless Blender builds, inspection, batch export and SDK documentation. Evaluate a Rust CLI only if justified. |

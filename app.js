@@ -135,7 +135,7 @@ function surface(m){
       m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
 }
-function pack(animated=false){
+function pack(animated=false,encodePaint=coatPNG){
   setModel();
   const skin=liveries.get(state.swatches);
   const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
@@ -150,7 +150,7 @@ function pack(animated=false){
   if(skin||coat){
     if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
     j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
-      bufferView:append(coatPNG(channel))})):
+      bufferView:append(encodePaint(channel))})):
       [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
     j.textures=j.images.map((_,source)=>({source,sampler:0}));
@@ -351,6 +351,8 @@ function setModel(){
   });
   return count;
 }
+/* ARCHIVE */
+/* INTERCHANGE */
 // UI
 let gl,reflectReady=false;
 try{
@@ -618,7 +620,7 @@ $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function showDetail(){
   const {triangles,vertices,calls,bytes,original}=geometryStats();
-  $('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
+  $('exchange').hidden=$('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
   const fmt=n=>n.toLocaleString('en-AU');
   for(const level of levels)$('lod'+level).setAttribute('aria-pressed',detail===level);
   $('viewDistance').value=distance;
@@ -764,19 +766,25 @@ $('presetFile').onchange=async()=>{
   $('presetFile').value='';
   const ticket=++loadTicket,revision=journal.revision;
   try{
-    if(file.size>presetLimit)throw RangeError('Preset exceeds 16 KiB');
-    const text=await file.text();
+    const zip=/\.zip$/i.test(file.name);
+    if(!zip&&file.size>presetLimit)throw RangeError('Preset exceeds 16 KiB');
+    const bundle=zip?await readPackage(file):null;
+    const value=zip?bundle.source:readFileData(await file.text());
     if(ticket!==loadTicket)return;
     if(revision!==journal.revision)throw RangeError('Design changed while reading. Load the file again to replace it.');
-    const value=readFileData(text),shot=value?.format==='wmf-shot';
+    const shot=value?.format==='wmf-shot';
     if(shot)restoreShot(checkShot(value));
-    else restoreDesign(checkDesign(value),'Load preset');
-    note((shot?'Restored shot · ':'Loaded ')+modelName()+' / '+state.swatches);
+    else{
+      restoreDesign(checkDesign(value),zip?'Load package':'Load preset');
+      if(zip){selectDetail(bundle.detail);sync();}
+    }
+    note((zip?'Restored ZIP source · ':shot?'Restored shot · ':'Loaded ')+modelName()+' / '+state.swatches);
   }catch(error){
     if(ticket===loadTicket)note('Preset not loaded · '+error.message,true);
   }
 };
 window.addEventListener('keydown',e=>{
+  if($('packagePanel').open)return;
   if(e.key==='Escape'&&modelBrush){endBrush();modelPaint(false);return;}
   if(e.altKey||e.target.matches('input,select,textarea'))return;
   if(e.ctrlKey||e.metaKey){
@@ -796,6 +804,7 @@ window.addEventListener('keydown',e=>{
   const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
   if(mode)mode.click();
 });
+/* PACKAGE PANEL */
 /* PAINT */
 /* PHOTOGRAPHY */
 /* BACKPLATE */

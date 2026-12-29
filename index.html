@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Presentation Engine</title>
+<title>Weapon Model Foundry · The Interchange</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -277,6 +277,24 @@ aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
   #canvasRow[data-game=true]{bottom:58px}#canvasRow[data-game=true]~nav{bottom:6px}
   #canvasRow[data-game=true].paired .pane{border-top-width:52px}#canvasRow[data-game=true] .caption{top:-47px}
 }
+#tools #exchange{background:#223732;color:#a8ebd3;border-color:#476a60}
+@media(max-width:930px){#tools{flex-wrap:wrap}#tools .cluster:last-child{margin-left:auto}}
+#packagePanel{background:#151e22;color:inherit;border:1px solid #46565d;border-radius:12px;padding:22px;width:min(426px,96vw);max-height:94dvh;margin:auto 3vw auto auto;box-shadow:0 24px 80px #0008}
+#packagePanel::backdrop{background:#050b1044}
+#packagePanel h2{font-size:26px;margin:6px 0;letter-spacing:-.6px}
+#packagePanel p{color:#b7c3c8;font-size:13px;line-height:1.5;margin:12px 0}
+#packagePanel label{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer;text-transform:none;font:14px Arial;letter-spacing:0;color:#eef3f1}
+#packagePanel label[hidden]{display:none}
+#packagePanel input{width:17px;height:17px;margin:0}
+#packageFiles{background:#101719;border-block:1px solid #354346;padding:8px 12px;margin-top:12px;font:12px monospace;color:#a9b9bf}
+#packageFiles .row{gap:6px;padding:6px 0}
+#packageFiles b{flex:1;color:#f2f3ed}
+#packageFiles .selected b,#packagePanel #packageCost{color:#a8ebd3}
+#packageFiles span{min-width:66px;text-align:right}
+#packagePanel #packageCost{font:13px monospace}
+#packagePanel #packageCost[data-error=true]{color:#ffb398}
+#packagePanel button:disabled{opacity:.5;cursor:wait}
+@media(max-width:500px){#packagePanel{margin:auto;padding:16px}#packageFiles{padding:5px;font-size:11px}}
 </style><!--
 The MIT License
 
@@ -306,16 +324,29 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R007</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R008</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
 <select id="history" aria-label="Design history"></select>
 <button id="compare" aria-pressed="false" title="Pin this pose as A and keep editing B">Compare</button>
 <button id="useA" hidden title="Restore the pinned design at rest">Use A</button></div>
-<div class="cluster"><button id="loadPreset">Load preset</button>
-<input hidden type="file" id="presetFile" accept=".json,application/json">
-<button id="savePreset" title="Download a portable JSON design">Save preset ↓</button></div></div>
+<div class="cluster"><button id="loadPreset" title="Open a Foundry preset, shot or original ZIP">Load preset</button>
+<input hidden type="file" id="presetFile" accept=".json,.zip,application/json,application/zip">
+<button id="savePreset" title="Download a portable JSON design">Save preset ↓</button>
+<button id="exchange" aria-haspopup="dialog">Interchange</button></div></div>
+<dialog id="packagePanel" aria-labelledby="packageTitle">
+<div class="row"><small>Interchange / Portable ZIP</small><button id="closePackage">Close</button></div>
+<h2 id="packageTitle"></h2>
+<p id="packageSummary"></p>
+<label><input id="allLevels" type="checkbox">Include all three detail levels</label>
+<label id="motionOption"><input id="withMotion" type="checkbox">Add animated GLBs with all four clips</label>
+<label><input id="withShot" type="checkbox">Keep this shot and camera settings</label>
+<div id="packageFiles"></div>
+<p id="packageCost" role="status"></p>
+<p>Open the ZIP in 3DLab or extract the GLBs for other engines. Load the original ZIP here to rebuild the editable design.</p>
+<div class="row"><button id="loadPackage">Load ZIP…</button><button class="primary" id="savePackage">Download ZIP ↓</button></div>
+</dialog>
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <main><section>
 <div id="canvasRow">
@@ -993,8 +1024,8 @@ function checkMotion(motion){
     });
   }
 }
-function readFileData(text){
-  if(new TextEncoder().encode(text).length>presetLimit)throw RangeError('Preset exceeds 16 KiB');
+function readFileData(text,limit=presetLimit){
+  if(new TextEncoder().encode(text).length>limit)throw RangeError('Preset exceeds '+limit/1024+' KiB');
   let d;
   try{d=JSON.parse(text);}catch{throw RangeError('Invalid JSON. Choose a Foundry preset or shot.');}
   // JSON.parse keeps only the last duplicate. Reject ambiguous designs,
@@ -1453,7 +1484,7 @@ function surface(m){
       m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
 }
-function pack(animated=false){
+function pack(animated=false,encodePaint=coatPNG){
   setModel();
   const skin=liveries.get(state.swatches);
   const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
@@ -1468,7 +1499,7 @@ function pack(animated=false){
   if(skin||coat){
     if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
     j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
-      bufferView:append(coatPNG(channel))})):
+      bufferView:append(encodePaint(channel))})):
       [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
     j.textures=j.images.map((_,source)=>({source,sampler:0}));
@@ -1858,6 +1889,203 @@ function setModel(){
   });
   return count;
 }
+// Adapted from 3D Lab · QSOL-IMC, site/src/archive.js at
+// 870b2ccfacd05aa6c5648a1d7191ae7381a9c019. Copyright 2026 Trent Slade
+// and contributors. Apache-2.0. Integrated into WMF's inline module,
+// with a Foundry-specific error. See docs/WMF-R008.md and LICENSE.
+// A deliberately small ZIP profile for 3D Lab projects. Stored entries only,
+// fixed timestamps, generated ASCII paths, no ZIP64, descriptors or extra fields.
+// The reader checks the local headers and directory against the same layout.
+const encode=new TextEncoder();
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+  for(let bit=0;bit<8;bit++)i=(i>>>1)^((i&1)?0xedb88320:0);
+  return i;
+});
+function crc32(bytes){
+  let c=0xffffffff;
+  for(let i=0;i<bytes.length;i++)c=crcTable[(c^bytes[i])&255]^(c>>>8);
+  return (c^0xffffffff)>>>0;
+}
+function header(name,data,offset){
+  const path=encode.encode(name),size=data.length;
+  const local=new Uint8Array(30+path.length),v=new DataView(local.buffer);
+  v.setUint32(0,0x04034b50,true);
+  v.setUint16(4,20,true);
+  v.setUint16(12,33,true); // 1980-01-01
+  v.setUint32(14,crc32(data),true);
+  v.setUint32(18,size,true);
+  v.setUint32(22,size,true);
+  v.setUint16(26,path.length,true);
+  local.set(path,30);
+  const directory=new Uint8Array(46+path.length),d=new DataView(directory.buffer);
+  d.setUint32(0,0x02014b50,true);
+  d.setUint16(4,20,true);
+  directory.set(local.subarray(4,30),6);
+  d.setUint32(42,offset,true);
+  directory.set(path,46);
+  return {local,directory};
+}
+function footer(count,size,offset){
+  const bytes=new Uint8Array(22),d=new DataView(bytes.buffer);
+  d.setUint32(0,0x06054b50,true);
+  d.setUint16(8,count,true);d.setUint16(10,count,true);
+  d.setUint32(12,size,true);d.setUint32(16,offset,true);
+  return bytes;
+}
+function writeArchive(entries){
+  const parts=[],directory=[];
+  let offset=0,size=0;
+  for(const [path,data] of entries){
+    const h=header(path,data,offset);
+    parts.push(h.local,data);directory.push(h.directory);
+    size+=h.directory.length;offset+=h.local.length+data.length;
+  }
+  return new Blob([...parts,...directory,footer(entries.length,size,offset)],{type:'application/zip'});
+}
+function readArchive(bytes,paths){
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  function check(ok){if(!ok)throw Error('Damaged or unsupported ZIP. Open the original downloaded archive.');}
+  let offset=0;
+  function match(expected){
+    check(expected.every((value,i)=>bytes[offset+i]===value));
+    offset+=expected.length;
+  }
+  const end=bytes.length-22;
+  check(end>=0&&v.getUint32(end,true)===0x06054b50);
+  const count=v.getUint16(end+10,true);
+  check(count>=2&&count<=paths.length);
+  const files=[],directory=[];
+  for(const [name,limit] of paths.slice(0,count)){
+    check(offset+30<=end);
+    const size=v.getUint32(offset+18,true),start=offset+30+name.length;
+    check(size>0&&size<=limit&&start+size<=end);
+    const data=bytes.subarray(start,start+size);
+    const h=header(name,data,offset);
+    match(h.local);offset+=size;
+    directory.push(h.directory);files.push(data);
+  }
+  const start=offset;
+  for(const entry of directory)match(entry);
+  check(offset===end);
+  match(footer(count,end-start,start));
+  return files;
+}
+
+// WMF-R008. A 3dlab.portable/1 project with a hash-bound Foundry source.
+// The standard studio settings come from 3DLab's project('studio',initialMap,{}).
+const labStudio={"format":"3dlab.project/1","scene":"studio","map":{"format":"le/1","name":"Signal Rush","rows":["###############","#......E......#","#.####...####.#","#....#A.B#....#","#.a..#...#..b.#","#....#...#....#","###.........###","#...##...##...#","#.............#","#..##..S..##..#","###############"]},"config":{"road":{"model":0,"paint":0,"grip":110,"power":100,"speed":100,"response":100,"time":"Sunset","haze":55,"shadow":true,"wire":false,"gun":"Swift S6","coat":0,"sight":"Blade","stock":"Loop","asset":"Loadout","sun":100,"fill":100,"resolution":100,"mass":100,"thrust":100,"jump":100,"sens":100,"invert":false,"walk":100,"strafe":100,"cull":true},"range":{"model":0,"paint":0,"grip":110,"power":100,"speed":100,"response":100,"time":"Sunset","haze":55,"shadow":true,"wire":false,"gun":"Swift S6","coat":0,"sight":"Blade","stock":"Loop","asset":"Loadout","sun":100,"fill":100,"resolution":100,"mass":100,"thrust":100,"jump":100,"sens":100,"invert":false,"walk":100,"strafe":100,"cull":true},"sky":{"model":0,"paint":0,"grip":110,"power":100,"speed":100,"response":100,"time":"Daylight","haze":55,"shadow":true,"wire":false,"gun":"Swift S6","coat":0,"sight":"Blade","stock":"Loop","asset":"Loadout","sun":100,"fill":100,"resolution":100,"mass":100,"thrust":100,"jump":100,"sens":100,"invert":false,"walk":100,"strafe":100,"cull":true,"seed":1983,"terrain":false},"flag":{"model":0,"paint":0,"grip":110,"power":100,"speed":100,"response":100,"time":"Twilight","haze":55,"shadow":true,"wire":false,"gun":"Swift S6","coat":0,"sight":"Blade","stock":"Loop","asset":"Loadout","sun":100,"fill":100,"resolution":100,"mass":100,"thrust":100,"jump":100,"sens":100,"invert":false,"walk":100,"strafe":100,"cull":true},"studio":{"model":0,"paint":0,"grip":110,"power":100,"speed":100,"response":100,"time":"Sunset","haze":55,"shadow":true,"wire":false,"gun":"Swift S6","coat":0,"sight":"Blade","stock":"Loop","asset":"Loadout","sun":100,"fill":100,"resolution":100,"mass":100,"thrust":100,"jump":100,"sens":100,"invert":false,"walk":100,"strafe":100,"cull":true},"editor":{"model":0,"paint":0,"grip":110,"power":100,"speed":100,"response":100,"time":"Sunset","haze":55,"shadow":true,"wire":false,"gun":"Swift S6","coat":0,"sight":"Blade","stock":"Loop","asset":"Loadout","sun":100,"fill":100,"resolution":100,"mass":100,"thrust":100,"jump":100,"sens":100,"invert":false,"walk":100,"strafe":100,"cull":true}},"sounds":{"drive":{"duration":1000,"seed":1983,"variation":0,"throttle":60,"hz":930,"end":1440,"patch":"engine","tone":false},"air":{"duration":1500,"seed":1983,"variation":0,"throttle":60,"hz":930,"end":1440,"patch":"wind","tone":false},"shot":{"duration":174,"seed":1983,"variation":0,"throttle":60,"hz":930,"end":1440,"patch":"blaster","tone":false},"rack":{"duration":310,"seed":1983,"variation":0,"throttle":60,"hz":930,"end":1440,"patch":"machinery","tone":false},"ping":{"duration":110,"seed":1983,"variation":0,"throttle":60,"hz":930,"end":1440,"patch":"impact","tone":true},"bump":{"duration":362,"seed":1983,"variation":0,"throttle":60,"hz":930,"end":1440,"patch":"impact","tone":false}}};
+const exchangeLicense="                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n";
+const metaLimit=256*1024,modelLimit=2*1024*1024;
+const exchangePaths=[['manifest.json',metaLimit],['project.json',metaLimit],
+  ...Array.from({length:6},(_,i)=>['models/0'+(i+1)+'.glb',modelLimit])];
+const packageLimit=2*metaLimit+6*modelLimit+4096;
+async function sha256(bytes){
+  if(!globalThis.crypto?.subtle)throw Error('ZIP checksums need the offline HTML, localhost or HTTPS.');
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function projectJSON(value){
+  const bytes=encode.encode(JSON.stringify(value)+'\n');
+  if(bytes.length>metaLimit)throw RangeError('Project metadata exceeds 256 KiB');
+  return bytes;
+}
+function inventory(){
+  const {vertices,triangles,calls}=geometryStats();
+  const parts={};
+  for(const group of root.children)if(group.visible){
+    const box=new T.Box3();
+    for(const m of group.children)box.union(new T.Box3().setFromBufferAttribute(m.geometry.attributes.position));
+    parts[group.name]={min:box.min.toArray(),max:box.max.toArray(),roles:group.children.map(m=>m.material.name)};
+  }
+  return {vertices,triangles,primitives:calls,parts};
+}
+// Do all work touching live meshes synchronously. Once hashing starts the
+// workshop is free to switch family, dispose textures or scrub another clip.
+function exchangeSnapshot({all=false,animated=false,shot=false}={}){
+  if(animated&&!player)throw RangeError('Only Tern has animation clips');
+  if(shot&&player?.blend)throw RangeError('Scrub to a pose or wait for the transition.');
+  const source=shot?checkShot(studioShot()):checkDesign(design());
+  const wmf={format:'wmf-interchange/1',detail,source,
+    axes:{unit:'metre',up:'+Y',forward:'-Z',handedness:'right'},
+    maps:coat?['baseColor sRGB','linear G roughness B metallic']:
+      liveries.has(state.swatches)?['baseColor sRGB']:[],
+    levels:{},author:'QSOL-IMC',license:'Apache-2.0'};
+  if(shot&&presentation)wmf.camera=cameraFile();
+  if(animated){
+    wmf.pivots=motionSource.pivots;
+    wmf.clips=Object.fromEntries(Object.entries(player.clips).map(([name,c])=>[name,c.duration]));
+  }
+  const models=[];
+  // The rest-space coat is identical across LODs and rigs. Encode each PNG
+  // once per snapshot without keeping stale pixels across edits.
+  const images={};
+  const sharedPaint=channel=>images[channel]??=coatPNG(channel);
+  try{
+    for(const level of all?levels:[detail]){
+      selectDetail(level);
+      for(const motion of animated?[false,true]:[false]){
+        const asset=designName()+detailSuffix()+(motion?'-Animated':'')+'.glb';
+        // Put the distinguishing fields first in the narrow 3DLab file menu.
+        const name=level+(motion?'-Animated':'')+'-'+modelName()+'-'+(coat?.pattern??state.swatches);
+        const bytes=pack(motion,sharedPaint);
+        if(bytes.length>modelLimit||name.length>128)throw RangeError('Model exceeds the exchange profile');
+        if(!motion)wmf.levels[level]=inventory();
+        const pose=motion&&source.pose?{clip:Object.keys(wmf.clips).indexOf(source.pose.clip),
+          time:source.pose.time,rate:1,weights:[]}:null;
+        models.push({name,asset,level,motion,pose,bytes});
+      }
+    }
+  }finally{
+    selectDetail(wmf.detail);
+    setModel();
+  }
+  const selected=models.findIndex(m=>m.level===detail&&m.motion===animated);
+  const project=projectJSON({...labStudio,wmf,
+    notice:'Weapon Model Foundry and 3D Lab · QSOL-IMC. Copyright 2026 Trent Slade and contributors. '+
+      '3D Lab studio settings and Signal Rush map. WMF adds the editable source and model measurements.',
+    license:exchangeLicense});
+  return {name:designName()+'.wmf.zip',selected,project,models,wmf};
+}
+async function packageProject(snapshot){
+  const {models,project,selected}=snapshot;
+  const entries=models.map((m,i)=>[exchangePaths[i+2][0],m.bytes]);
+  const manifest={format:'3dlab.portable/1',projectSHA256:await sha256(project),selected,showModel:true,
+    models:await Promise.all(entries.map(async([path,bytes],i)=>{
+      const {name,asset,level,motion,pose}=models[i];
+      return {path,name,asset,level,motion,pose,size:bytes.length,sha256:await sha256(bytes)};
+    }))};
+  return writeArchive([['manifest.json',projectJSON(manifest)],['project.json',project],...entries]);
+}
+// Integrity checks detect transfer damage. Rebuild solely from a validated
+// preset against the installed masters. No GLB decoder or external paths.
+async function readPackage(file){
+  if(file.size>packageLimit)throw RangeError('Package too large');
+  const [manifest,project,...files]=readArchive(new Uint8Array(await file.arrayBuffer()),exchangePaths);
+  const decode=new TextDecoder('utf-8',{fatal:true});
+  const m=readFileData(decode.decode(manifest),metaLimit);
+  if(m?.format!=='3dlab.portable/1'||!Array.isArray(m.models)||!files.length||
+    m.models.length!==files.length||!Number.isInteger(m.selected)||!files[m.selected]||
+    m.showModel!==true||m.projectSHA256!==await sha256(project))throw Error('Invalid project or checksum');
+  for(const [i,data] of files.entries()){
+    const entry=m.models[i];
+    if(entry?.path!==exchangePaths[i+2][0]||entry.size!==data.length||entry.sha256!==await sha256(data))
+      throw Error('Model '+(i+1)+' failed its integrity check');
+  }
+  const settings=readFileData(decode.decode(project),metaLimit);
+  const w=settings?.wmf;
+  if(settings?.format!=='3dlab.project/1'||w?.format!=='wmf-interchange/1'||!levels.includes(w.detail))
+    throw Error('Choose an original Foundry ZIP with editable source');
+  if(m.models[m.selected].level!==w.detail)throw Error('Selected level differs from the package');
+  const source=readFileData(JSON.stringify(w.source));
+  const shot=source?.format==='wmf-shot';
+  if(shot){
+    checkShot(source);
+    if((source.detail??'Close')!==w.detail)throw Error('Shot and package levels differ');
+  }else checkDesign(source);
+  if(!Object.hasOwn(profiles,shot?source.design.family:source.family))throw Error('Missing detail profile');
+  return {source,detail:w.detail};
+}
+
 // UI
 let gl,reflectReady=false;
 try{
@@ -2125,7 +2353,7 @@ $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function showDetail(){
   const {triangles,vertices,calls,bytes,original}=geometryStats();
-  $('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
+  $('exchange').hidden=$('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
   const fmt=n=>n.toLocaleString('en-AU');
   for(const level of levels)$('lod'+level).setAttribute('aria-pressed',detail===level);
   $('viewDistance').value=distance;
@@ -2271,19 +2499,25 @@ $('presetFile').onchange=async()=>{
   $('presetFile').value='';
   const ticket=++loadTicket,revision=journal.revision;
   try{
-    if(file.size>presetLimit)throw RangeError('Preset exceeds 16 KiB');
-    const text=await file.text();
+    const zip=/\.zip$/i.test(file.name);
+    if(!zip&&file.size>presetLimit)throw RangeError('Preset exceeds 16 KiB');
+    const bundle=zip?await readPackage(file):null;
+    const value=zip?bundle.source:readFileData(await file.text());
     if(ticket!==loadTicket)return;
     if(revision!==journal.revision)throw RangeError('Design changed while reading. Load the file again to replace it.');
-    const value=readFileData(text),shot=value?.format==='wmf-shot';
+    const shot=value?.format==='wmf-shot';
     if(shot)restoreShot(checkShot(value));
-    else restoreDesign(checkDesign(value),'Load preset');
-    note((shot?'Restored shot · ':'Loaded ')+modelName()+' / '+state.swatches);
+    else{
+      restoreDesign(checkDesign(value),zip?'Load package':'Load preset');
+      if(zip){selectDetail(bundle.detail);sync();}
+    }
+    note((zip?'Restored ZIP source · ':shot?'Restored shot · ':'Loaded ')+modelName()+' / '+state.swatches);
   }catch(error){
     if(ticket===loadTicket)note('Preset not loaded · '+error.message,true);
   }
 };
 window.addEventListener('keydown',e=>{
+  if($('packagePanel').open)return;
   if(e.key==='Escape'&&modelBrush){endBrush();modelPaint(false);return;}
   if(e.altKey||e.target.matches('input,select,textarea'))return;
   if(e.ctrlKey||e.metaKey){
@@ -2303,6 +2537,64 @@ window.addEventListener('keydown',e=>{
   const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
   if(mode)mode.click();
 });
+// Keep the exact previewed bytes until the artist changes an option or closes
+// the panel. A pending digest from an older preview cannot publish its result.
+const packagePanel=$('packagePanel');
+let packageRevision=0;
+function clearPackage(){
+  packageRevision++;
+  $('savePackage').disabled=true;
+  $('savePackage').onclick=null;
+  $('packageFiles').replaceChildren();
+}
+async function previewPackage(){
+  clearPackage();
+  const revision=packageRevision,cost=$('packageCost');
+  cost.dataset.error='false';
+  cost.textContent='Computing SHA-256…';
+  try{
+    const snapshot=exchangeSnapshot({all:$('allLevels').checked,
+      animated:$('withMotion').checked,shot:$('withShot').checked});
+    const {models,wmf,selected}=snapshot;
+    const maps=wmf.maps.length===2?'Paint + response':wmf.maps.length?'Pattern':'Classic';
+    const pose=wmf.source.pose;
+    $('packageSummary').textContent=state.swatches+' · '+maps+' · '+wmf.detail+
+      (pose?' · '+pose.clip+' '+pose.time.toFixed(2)+' s':'')+(wmf.camera?' · Camera JSON':'');
+    models.forEach(({level,motion,bytes},i)=>{
+      const row=document.createElement('div');
+      row.className=i===selected?'row selected':'row';
+      const title=document.createElement('b'),tri=document.createElement('span'),size=document.createElement('span');
+      title.textContent='0'+(i+1)+'  '+level+(motion?' + clips':'');
+      tri.textContent=wmf.levels[level].triangles.toLocaleString('en-AU')+' tri';
+      size.textContent=Math.ceil(bytes.length/1024)+' KiB';
+      row.append(title,tri,size);
+      $('packageFiles').appendChild(row);
+    });
+    const zip=await packageProject(snapshot);
+    if(revision!==packageRevision||!packagePanel.open)return;
+    cost.textContent=zip.size.toLocaleString('en-AU')+' bytes · 3DLab opens 0'+(selected+1)+'.glb';
+    $('savePackage').disabled=false;
+    $('savePackage').onclick=()=>{saveBlob(zip,snapshot.name);packagePanel.close();};
+  }catch(e){
+    if(revision!==packageRevision)return;
+    cost.dataset.error='true';
+    cost.textContent=e.message;
+  }
+}
+$('exchange').onclick=()=>{
+  $('packageTitle').textContent=family+' '+spec.series;
+  $('allLevels').checked=true;
+  $('motionOption').hidden=!player;
+  $('withMotion').checked=Boolean(player);
+  $('withShot').checked=false;
+  packagePanel.showModal();
+  previewPackage();
+};
+for(const id of ['allLevels','withMotion','withShot'])$(id).onchange=previewPackage;
+$('closePackage').onclick=()=>packagePanel.close();
+packagePanel.onclose=()=>{if(!packagePanel.open)clearPackage();};
+$('loadPackage').onclick=()=>{packagePanel.close();$('presetFile').click();};
+
 // Texture Foundry controls. The panel and the live canvas write the same
 // projected coordinates. Brush settings are tools, only marks enter history.
 let modelBrush=false,strokeDrag=null;

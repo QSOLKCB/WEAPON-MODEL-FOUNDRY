@@ -209,6 +209,12 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
           let ext=gl.getExtension('WEBGL_debug_renderer_info');
           return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)}"""))
         page.context.set_offline(True)
+        # The Pages URL still has Web Crypto after going offline. Check the
+        # real browser ZIP against the published standalone module in Bun.
+        page.click('#exchange')
+        with page.expect_download() as event:
+            page.click('#savePackage')
+        assert event.value.path().read_bytes() == (out/'exchange/Kestrel.zip').read_bytes()
         # Import a non-default design under the Pages prefix while offline.
         page.locator('#presetFile').set_input_files(out/'presets/Vector.json')
         page.wait_for_selector('#notice')
