@@ -28,6 +28,9 @@ jobs:
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/presentation.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/package.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/arsenal.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" examples/build.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/integration.mjs
+          (cd examples && sha256sum -c SHA256SUMS)
           (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)
       - uses: actions/setup-python@v6
         with:
@@ -67,6 +70,7 @@ jobs:
           python tests/presentation_browser.py
           python tests/package_browser.py
           python tests/arsenal_browser.py
+          python tests/integration_browser.py
           python tests/review.py index.html build/after
       - name: Re-import the published exports and the Chrome download
         run: |
@@ -90,6 +94,7 @@ jobs:
           bun tests/presentation.mjs build/rebuilt.html
           bun tests/package.mjs build/rebuilt.html
           bun tests/arsenal.mjs build/rebuilt.html
+          bun tests/integration.mjs build/rebuilt.html
           python tests/arsenal.py build/rebuilt-arsenal/All.zip
           python art/verify.py
       - uses: actions/upload-artifact@v6
@@ -113,6 +118,8 @@ jobs:
             build/presentation/
             build/exchange/
             build/arsenal/
+            build/clients/
+            build/integration/
             build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS
