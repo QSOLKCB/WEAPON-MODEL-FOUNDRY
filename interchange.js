@@ -43,6 +43,10 @@ function exchangeSnapshot({all=false,animated=false,shot=false}={}){
     wmf.clips=Object.fromEntries(Object.entries(player.clips).map(([name,c])=>[name,c.duration]));
   }
   const models=[];
+  // The rest-space coat is identical across LODs and rigs. Encode each PNG
+  // once per snapshot without keeping stale pixels across edits.
+  const images={};
+  const sharedPaint=channel=>images[channel]??=coatPNG(channel);
   try{
     for(const level of all?levels:[detail]){
       selectDetail(level);
@@ -50,7 +54,7 @@ function exchangeSnapshot({all=false,animated=false,shot=false}={}){
         const asset=designName()+detailSuffix()+(motion?'-Animated':'')+'.glb';
         // Put the distinguishing fields first in the narrow 3DLab file menu.
         const name=level+(motion?'-Animated':'')+'-'+modelName()+'-'+(coat?.pattern??state.swatches);
-        const bytes=pack(motion);
+        const bytes=pack(motion,sharedPaint);
         if(bytes.length>modelLimit||name.length>128)throw RangeError('Model exceeds the exchange profile');
         if(!motion)wmf.levels[level]=inventory();
         const pose=motion&&source.pose?{clip:Object.keys(wmf.clips).indexOf(source.pose.clip),

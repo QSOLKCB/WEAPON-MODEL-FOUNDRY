@@ -18,6 +18,11 @@ export function failPack(){
   pack=()=>{throw Error('Failed export')};
   try{exchangeSnapshot({all:true});}finally{pack=saved;}
 }
+export function paintCalls(){
+  const saved=coatPNG,calls=[];
+  coatPNG=k=>{calls.push(k);return saved(k);};
+  try{exchangeSnapshot({all:true,animated:true});return calls;}finally{coatPNG=saved;}
+}
 `);
 const {choose,exchangeSnapshot,packageProject,readPackage,design,pack,selectDetail}=app;
 const folder=process.argv[2]?'build/rebuilt-exchange':'build/exchange';
@@ -37,7 +42,7 @@ function poses(){
         .map(g=>[g.name,g.matrixWorld.toArray()]))};
     })]));
 }
-let count=0;
+let count=0,matched=0;
 async function exercise(label,shot=false){
   const original=design(),level=app.detail,range=app.distance;
   const animated=Boolean(app.player);
@@ -47,6 +52,16 @@ async function exercise(label,shot=false){
   const before=pack(animated);
   const options={all:true,animated,shot};
   const snapshot=exchangeSnapshot(options);
+  if(process.env.WMF_BENCH&&['Kestrel','Vector','Isobar'].includes(label)){
+    const times=[];
+    for(let i=0;i<28;i++){
+      const start=performance.now();
+      await packageProject(exchangeSnapshot(options));
+      if(i>=3)times.push(performance.now()-start);
+    }
+    times.sort((a,b)=>a-b);
+    console.log(label,'pack ms p50/p95/max',...[12,23,24].map(i=>times[i].toFixed(2)));
+  }
   assert.equal(app.detail,level);
   assert.equal(app.distance,range);
   assert.deepEqual(before,pack(animated));
@@ -63,7 +78,14 @@ async function exercise(label,shot=false){
     selectDetail(level);
     const direct=pack(motion);
     assert.deepEqual(files[i],direct);
-    if(hashes[asset])assert.equal(await hash(direct),hashes[asset]);
+    // R006 uses shorter labels for the two decorated handoffs. Its hashes
+    // pin the published 4.3.2 masters. CI also builds with bpy 4.3.0.
+    const legacy=label==='Vector'||(label==='Isobar'&&motion);
+    const key=legacy&&level!=='Close'?(label==='Vector'?'Vector':'Tern')+'-'+level+'.glb':asset;
+    if(!process.argv[2]&&hashes[key]){
+      assert.equal(await hash(direct),hashes[key]);
+      matched++;
+    }
     count++;
   }
   selectDetail(level);
@@ -92,7 +114,9 @@ for(const id of ['Vector','Tern']){
 }
 fs.writeFileSync(folder+'/reference.json',JSON.stringify(refs));
 assert.equal(count,42);
+if(!process.argv[2])assert.equal(matched,31);
 const last=pack(true);
+assert.deepEqual(app.paintCalls(),['Colour','Packed']);
 assert.throws(app.failPack,/Failed export/);
 assert.equal(app.detail,'World');
 assert.deepEqual(last,pack(true));

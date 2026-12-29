@@ -135,7 +135,7 @@ function surface(m){
       m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
 }
-function pack(animated=false){
+function pack(animated=false,encodePaint=coatPNG){
   setModel();
   const skin=liveries.get(state.swatches);
   const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
@@ -150,7 +150,7 @@ function pack(animated=false){
   if(skin||coat){
     if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
     j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
-      bufferView:append(coatPNG(channel))})):
+      bufferView:append(encodePaint(channel))})):
       [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
     j.textures=j.images.map((_,source)=>({source,sampler:0}));
