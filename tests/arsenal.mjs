@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {load} from './load.mjs';
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
 const app=await load(html.split('<script type="module">')[1].split('// UI')[0]+`
-export {choose,applyDesign,design,root,player,seekMotion,selectDetail,detail,pack,sha256,
+export {catalogue,liveries,choose,applyDesign,design,root,player,seekMotion,selectDetail,detail,pack,sha256,
   records,filterRecords,emptyShelf,checkShelf,saveVariant,tagItems,removeVariant,readCatalogue,
   catalogueJSON,catalogueTotals,withAsset,catalogueAsset,arsenalPack};
 `);
@@ -124,3 +124,30 @@ if(process.env.WMF_BENCH){
   console.log('All pack ms (11 warm runs)',times.sort((a,b)=>a-b).join(', '));
 }
 console.log('Arsenal · nine original GLBs, two edited variants, metadata, filters, limits, cancellation and isolated batches passed');
+
+// Optional larger fixtures. Keep these out of the default CI artifact.
+if(process.env.WMF_MATRIX){
+  const all=originals.flatMap(({design})=>{
+    let group=[design];
+    for(const [slot,choices] of Object.entries(app.catalogue[design.family].choices))
+      group=group.flatMap(row=>Object.keys(choices).map(id=>({...row,parts:{...row.parts,[slot]:id}})));
+    return group;
+  });
+  assert.equal(all.length,40);
+  async function fixture(name,items,clips=false){
+    const zip=await arsenalPack(items,clips);
+    fs.writeFileSync(folder+'/check-'+name+'.zip',await bytes(zip));
+    console.log(name,items.length,zip.size);
+  }
+  for(const level of ['Close','World','Distant'])for(const section of [0,1]){
+    const group=emptyShelf();
+    for(const [i,design] of all.slice(section*20,(section+1)*20).entries()){
+      const finish=i%2?[...app.liveries.keys()][i>>1]:design.finish;
+      saveVariant(group,design.family+' '+(i+1),{...design,finish,wear:i*5},level);
+    }
+    await fixture(level+section,records(group).filter(e=>e.variant));
+  }
+  const full=emptyShelf();
+  for(let seed=0;seed<32;seed++)saveVariant(full,'Full '+seed,{...input('Vector'),seed},'Close');
+  await fixture('full',records(full),true);
+}
