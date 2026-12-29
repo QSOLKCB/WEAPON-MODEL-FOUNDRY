@@ -1,0 +1,61 @@
+{
+  "pins": {
+    "FPSJS": "f0cc54bb5b9df01b3a65ea1c90f3cbedb43050e12c1107b0c112890bff8862e7",
+    "RailShooterLab": "9abb67ab8183ce1067499bd8329e25ed7935f4ba",
+    "PhaseOne": "ef4878c1a17a3562379dc45ac30e4d7e9429f608",
+    "VANILLAJS": "3c2940176c20891fcd4c6e6d92d668872c76011f"
+  },
+  "results": {
+    "lengths": {
+      "Tern P4": {
+        "metres": 0.4238,
+        "points": 288
+      },
+      "Swift S6": {
+        "metres": 0.536,
+        "points": 283
+      },
+      "Heron H8": {
+        "metres": 0.5528,
+        "points": 290
+      },
+      "Peregrine S9": {
+        "metres": 0.546,
+        "points": 214
+      },
+      "Ibis I8": {
+        "metres": 0.414,
+        "points": 160
+      },
+      "Osprey R7": {
+        "metres": 0.4388,
+        "points": 161
+      },
+      "Kingfisher K7": {
+        "metres": 0.39,
+        "points": 179
+      },
+      "Puffin P6": {
+        "metres": 0.3682,
+        "points": 190
+      }
+    },
+    "report": {
+      "Kestrel": {
+        "coverage": 22009,
+        "draws": 40,
+        "clips": 0
+      },
+      "Tern": {
+        "coverage": 31040,
+        "draws": 29,
+        "clips": 4
+      },
+      "Kingfisher": {
+        "coverage": 16609,
+        "draws": 28,
+        "clips": 0
+      }
+    }
+  }
+}

@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R009 · The Arsenal** adds a searchable offline inventory to the Three.js workshop. Browse nine original game props, 40 silhouettes and 600 base configurations. Save painted variants alongside the originals and export a selection with illustrated previews, editable presets and credits.
+**WMF-R010 · The Integration Engine** brings exported art into three offline clients. Compare the same model in Three.js, FPSJS and native WebGL 2. Inspect first-person framing, surface detail and Tern animation. The standalone workshop offers nine original game props, 40 silhouettes and 600 base configurations.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![Three.js view of the Kestrel at Quay 07](docs/r010/three.jpg)
+
+[Try the clients](#try-the-integration-clients) · [Matched views](docs/r010/comparison.jpg) · [Integration report](docs/WMF-R010.md) · [Adapter source](examples/src/)
 
 ![All nine originals with Tern, Swift and Heron selected for a pack](docs/r009/arsenal.jpg)
 
@@ -47,6 +51,16 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## Try the integration clients
+
+Open [Three.js](examples/three.html), [FPSJS](examples/fpsjs.html) or [WebGL 2](examples/webgl2.html) from the checkout. Keep [samples.js](examples/samples.js) beside the pages. On GitHub, download the repository first. No server is needed.
+
+1. Compare Kestrel C9 in **Studio**, **Hip** and **ADS**. The renderer links keep your sample, view and resolution. Try **65%** to check the sight at reduced resolution.
+2. Select Tern P4, choose **Inspect** and scrub to 1.25 seconds. Check the hinge in **Reload**. Try Kingfisher K7 to compare the Kintsugi pattern on Distant geometry.
+3. Use **Open GLB** with a static or animated Foundry export, including a GLB extracted from an Arsenal pack. Select local files separately in each client. **Release** removes the current model and frees its resources.
+
+The clients use the default Foundry camera calibration for the selected optic. Each reads the workshop's GLB profile up to 4 MiB. See the [host integration guide](docs/WMF-R010.md#using-the-adapters) for renderer ownership and limitations.
 
 ## Browse the Arsenal
 
@@ -320,6 +334,7 @@ git diff --exit-code -- index.html
 - `presentation.js` is a reusable camera module. `framing.js`, `backplate.js` and `game-view.js` connect it to the workshop. `bun tests/presentation.mjs` checks all 40 silhouettes and three detail levels. See [presentation reproduction](docs/WMF-R007.md#reproduction) for camera reopens, screenshots and the motion proof.
 - `interchange.js` assembles the package, `archive.js` handles the stored ZIP and `package-panel.js` manages previews. `bun tests/package.mjs` generates 12 [reference packages](docs/r008/ZIP-SHA256SUMS) for Blender and [optional consumers](docs/WMF-R008.md#reproduction).
 - `arsenal.js` manages the collection and batches, `thumbnail.js` draws the preview and `arsenal-panel.js` handles the inventory. Run `bun tests/arsenal.mjs` then `uv run --no-project python tests/arsenal.py` to [check the gallery against the GLBs](docs/WMF-R009.md#reproduction).
+- `bun examples/build.mjs` verifies the published examples and writes single-file copies with embedded samples to `build/clients/`. After intentional source changes, use `bun examples/build.mjs --write` to refresh the checked-in pages and their [checksums](examples/SHA256SUMS). Run `bun tests/integration.mjs` before the [client browser and host checks](docs/WMF-R010.md#reproduction).
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -337,6 +352,7 @@ uv run --no-project --with playwright==1.56.0 python tests/optimiser_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/presentation_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/package_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/arsenal_browser.py
+uv run --no-project --with playwright==1.56.0 python tests/integration_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 
