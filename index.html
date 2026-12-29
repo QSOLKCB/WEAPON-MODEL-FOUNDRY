@@ -656,17 +656,18 @@ function coatMap(data,colour){
   map.needsUpdate=true;
   return map;
 }
+function disposePaint(layer){
+  layer?.map.dispose();
+  layer?.mr.dispose();
+}
 function releaseCoat(){
-  if(painted){
-    painted.map.dispose();
-    painted.mr.dispose();
-    painted=null;
-  }
+  disposePaint(painted);
+  painted=null;
 }
 
 // Project the actual visible coat triangles, including sloping bevels.
 // UV overlap uses the greatest exposure, independent of triangle order.
-function coatExposure(){
+function coatExposure({root,sources}){
   const mask=new Uint8Array(panelSize),w=panelWidth,h=panelHeight;
   for(const part of root.children)if(part.visible)for(const mesh of part.children){
     // Bake against the bevelled master even when opening a distant shot first.
@@ -727,12 +728,13 @@ function stencil(pattern,u,v,ink,seed){
   }
   return null;
 }
-function substrate(target,settings){
+function substrate(target,settings,model){
+  const {doc,spec,state}=model;
   const {pattern,grain,chips,seed,scale,angle}=settings;
   const ink=rgbBytes(settings.ink),[rough,metallic]=treatments[settings.material];
   const original=liveries.get(state.swatches)?.map.image.data;
   const role=doc.materials.find(m=>m.name===spec.roles[0]);
-  const base=rgbBytes('#'+new T.Color(...pigment(role)).getHexString());
+  const base=rgbBytes('#'+new T.Color(...pigment(role,model)).getHexString());
   const a=angle*Math.PI/180,cs=100*Math.cos(a)/scale,sn=100*Math.sin(a)/scale;
   const {colour,response,mask}=target;
   for(let y=0;y<panelHeight;y++)for(let x=0;x<panelWidth;x++){
@@ -793,26 +795,31 @@ function paintStroke(target,stroke){
   }
 }
 function bakeCoat(){
-  if(!coat){releaseCoat();return;}
+  painted=bakeSelection(liveModel());
+}
+function bakeSelection(model){
+  const {coat,state}=model;
+  let {painted}=model;
+  if(!coat){disposePaint(painted);return null;}
   checkCoat(coat);
-  const shape=selected().join('/');
+  const shape=selected(model).join('/');
   if(!painted||painted.shape!==shape){
-    releaseCoat();
-    painted={shape,mask:coatExposure(),colour:new Uint8ClampedArray(panelSize*4),response:new Uint8ClampedArray(panelSize*4),
+    disposePaint(painted);
+    painted={shape,mask:coatExposure(model),colour:new Uint8ClampedArray(panelSize*4),response:new Uint8ClampedArray(panelSize*4),
       map:coatMap(new Uint8Array(panelSize*4),true),mr:coatMap(new Uint8Array(panelSize*4),false)};
   }
   const {strokes,...layers}=coat;
   const base=JSON.stringify([state.swatches,layers]),path=JSON.stringify(strokes);
-  if(painted.base===base&&painted.path===path)return;
-  if(painted.base!==base)substrate(painted,coat);
+  if(painted.base===base&&painted.path===path)return painted;
+  if(painted.base!==base)substrate(painted,coat,model);
   painted.map.image.data.set(painted.colour);
   painted.mr.image.data.set(painted.response);
   for(const stroke of strokes)paintStroke(painted,stroke);
   painted.map.needsUpdate=painted.mr.needsUpdate=true;
-  Object.assign(painted,{base,path});
+  return Object.assign(painted,{base,path});
 }
-function coatPixels(channel){
-  const image=(channel==='Colour'?painted.map:painted.mr).image;
+function coatPixels(channel,layer=painted){
+  const image=(channel==='Colour'?layer.map:layer.mr).image;
   if(image.width!==panelWidth||image.height!==panelHeight||image.data?.length!==panelSize*4)
     throw RangeError('Invalid painted texture');
   if(channel==='Colour'||channel==='Packed')return image.data;
@@ -821,8 +828,8 @@ function coatPixels(channel){
   for(let i=0;i<data.length;i+=4)data[i]=data[i+1]=data[i+2]=data[i+c];
   return data;
 }
-function coatPNG(channel){
-  const pixels=coatPixels(channel);
+function coatPNG(channel,layer=painted){
+  const pixels=coatPixels(channel,layer);
   // Pack repeated response values losslessly. Never quantise a 257th colour.
   const palette=[],indices=new Map(),indexed=new Uint8Array(panelSize+panelHeight);
   for(let p=0;p<panelSize;p++){
@@ -957,7 +964,7 @@ function advanceMotion(now){
 }
 
 // Core glTF TRS only. Pivots are editable empties on import in Blender.
-function appendMotion(j,append){
+function appendMotion(j,append,{player,state,family,spec}){
   if(!player)throw RangeError('No rig for this family');
   const parts=j.scenes[0].nodes,front=parts.find(i=>j.nodes[i].name===state.front);
   const wrist=j.nodes.length,hinge=wrist+1;
@@ -965,7 +972,7 @@ function appendMotion(j,append){
   j.nodes.push({name:'Tern_Wrist',translation:wristPivot.toArray(),children:[...parts.filter(i=>i!==front),hinge]},
     {name:'Tern_Hinge',translation:hingePivot.clone().sub(wristPivot).toArray(),children:[front]});
   j.scenes[0].nodes=[wrist];
-  j.asset.generator='QSOL-IMC / WMF-R002 · '+modelName();
+  j.asset.generator='QSOL-IMC / WMF-R002 · '+family+'-'+spec.series;
   function floats(array,type,width){
     const bufferView=append(new Uint8Array(array.buffer,array.byteOffset,array.byteLength));
     const a={bufferView,type,componentType:5126,count:array.length/width};
@@ -1076,20 +1083,21 @@ function checkDesign(d){
   }
   return d;
 }
+function presetPlayer(d){
+  const next=newPlayer();
+  if(d.motion)for(const [name,keys] of Object.entries(next.keys)){
+    keys.forEach((row,i)=>row.splice(4,4,...d.motion[name][i]));
+    next.clips[name]=bakeMotion(keys);
+  }
+  return next;
+}
 // Only called with a validated file or an internal snapshot. Stage edited
 // tracks before replacing a live family. Bindings never come from the file.
 function applyDesign(d,restart=false){
   const changed=d.family!==family;
   const rebuild=d.family==='Tern'&&(changed||restart||
     JSON.stringify(d.motion)!==JSON.stringify(design().motion));
-  let next;
-  if(rebuild){
-    next=newPlayer();
-    if(d.motion)for(const [name,keys] of Object.entries(next.keys)){
-      keys.forEach((row,i)=>row.splice(4,4,...d.motion[name][i]));
-      next.clips[name]=bakeMotion(keys);
-    }
-  }
+  const next=rebuild?presetPlayer(d):null;
   if(changed)choose(d.family);
   for(const slot of Object.keys(spec.choices))state[slot]=d.parts[slot];
   state.swatches=d.finish;
@@ -1256,7 +1264,12 @@ const accents={Factory:null,Glacier:'#42d9ff',Citrine:'#e4fc45',Flare:'#ff4276',
 let badge='None',accent='Factory',addGroup;
 const state={},scene=new T.Scene();
 let family,spec,doc,bin,data,root,materials,finishes,geometry,wear=0,seed=41;
-const worn=m=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
+// A batch item owns its geometry, materials and paint independently of the UI.
+function liveModel(){
+  return {family,spec,state,accent,badge,wear,seed,coat,painted,root,doc,materials,geometry,
+    sources,data,bin,detail,player,addGroup,shadow:key.shadow};
+}
+const worn=(m,{wear,spec})=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
 function validateFinish(options,id){
   if(typeof id!=='string')throw RangeError('Unknown finish');
   if(Object.hasOwn(options,id))return;
@@ -1276,8 +1289,8 @@ function validate(){
   if(!Number.isInteger(wear)||wear<0||wear>100||!Number.isInteger(seed)||seed<0||seed>65535)
     throw RangeError('Invalid surface settings');
 }
-const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
-const active=name=>name===badge||spec.base.includes(name)||selected().includes(name);
+const selected=({spec,state}=liveModel())=>Object.keys(spec.choices).map(k=>state[k]);
+const active=(name,model)=>name===model.badge||model.spec.base.includes(name)||selected(model).includes(name);
 const modelName=()=>family+'-'+spec.series;
 const designName=()=>[modelName(),...selected(),state.swatches,badge==='None'?'':badge,
   accent==='Factory'?'':accent,coat?'Paint-'+coat.pattern+'-'+coat.seed:''].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
@@ -1333,7 +1346,7 @@ function reducedGeometry(solids){
   g.setIndex(indices);
   return g;
 }
-function useDetail(mesh){
+function useDetail(mesh,{sources,detail,spec,state,family,geometry,shadow}){
   const entry=sources.get(mesh);
   const {master,primitive,project}=entry;
   const name=mesh.parent.name,role=mesh.material.name;
@@ -1351,15 +1364,15 @@ function useDetail(mesh){
   if(mesh.geometry!==next){
     mesh.geometry=next;
     geometry.set(primitive,next);
-    key.shadow.needsUpdate=true;
+    shadow.needsUpdate=true;
   }
 }
-function releaseLevels(){
-  for(const {master,reduced} of sources.values()){
+function releaseLevels(pool=sources){
+  for(const {master,reduced} of pool.values()){
     master.dispose();
     reduced?.dispose();
   }
-  sources.clear();
+  pool.clear();
 }
 function geometryStats(){
   let calls=0,vertices=0,bytes=0,triangles=0,original=0;
@@ -1461,19 +1474,20 @@ function cameraFile(){
 }
 
 const $=id=>document.getElementById(id);
-function pigment(m){
+function pigment(m,{spec,state,accent}){
   if(accent!=='Factory'&&m.name.toLowerCase()==='signal')return new T.Color(accents[accent]).toArray();
   const i=spec.roles.indexOf(m.name);
   const skin=liveries.get(state.swatches);
   if(skin&&i>=0)return i===0?[1,1,1]:new T.Color(skin.trim).toArray();
-  return i<0||state.swatches==='Porcelain'?(m.pbrMetallicRoughness.baseColorFactor??[1,1,1,1]).slice(0,3):new T.Color(finishes[state.swatches][i]).toArray();
+  return i<0||state.swatches==='Porcelain'?(m.pbrMetallicRoughness.baseColorFactor??[1,1,1,1]).slice(0,3):new T.Color(spec.finishes[state.swatches][i]).toArray();
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
-function surface(m){
+function surface(m,model=liveModel()){
+  const {spec,state,wear,coat}=model;
   const skin=m.name===spec.roles[0]&&liveries.get(state.swatches);
   if(!m.name||!m.pbrMetallicRoughness)throw RangeError('Invalid material');
-  const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m),1]};
-  if(worn(m)){
+  const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m,model),1]};
+  if(worn(m,model)){
     pbr.baseColorFactor=[1,1,1,1]; // The tinted substrate moves into COLOR_0.
     pbr.roughnessFactor=Math.max(.2,pbr.roughnessFactor-.08*wear/100);
   }
@@ -1486,8 +1500,13 @@ function surface(m){
 }
 function pack(animated=false,encodePaint=coatPNG){
   setModel();
+  return packModel(liveModel(),animated,encodePaint);
+}
+function packModel(model,animated,encodePaint){
+  const {family,spec,state,doc,bin,data,geometry,coat,wear,seed,detail}=model;
+  const name=family+'-'+spec.series;
   const skin=liveries.get(state.swatches);
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+name},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function append(bytes,props={}){
     blocks.push([length,bytes]);
@@ -1497,7 +1516,7 @@ function pack(animated=false,encodePaint=coatPNG){
   }
   if(wear)j.asset.extras={wear,seed};
   if(skin||coat){
-    if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
+    if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+name;
     j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
       bufferView:append(encodePaint(channel))})):
       [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
@@ -1522,12 +1541,12 @@ function pack(animated=false,encodePaint=coatPNG){
     }
     return j.accessors.push(accessor)-1;
   }
-  for(const n of doc.nodes.filter(n=>active(n.name))){
+  for(const n of doc.nodes.filter(n=>active(n.name,model))){
     const mesh=doc.meshes[n.mesh];
     const primitives=mesh.primitives.map(p=>{
       if(!used.has(p.material)){
         const m=doc.materials[p.material];
-        used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m)})-1);
+        used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m,model)})-1);
       }
       const g=geometry.get(p),{position,normal,uv,color}=g.attributes;
       const reduced=g.userData.reduced;
@@ -1537,7 +1556,7 @@ function pack(animated=false,encodePaint=coatPNG){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
       }
-      if(color&&worn(doc.materials[p.material])){
+      if(color&&worn(doc.materials[p.material],model)){
         const bufferView=append(new Uint8Array(color.array.buffer),{target:34962});
         attributes.COLOR_0=j.accessors.push({bufferView,componentType:5123,type:'VEC4',normalized:true,count:color.count})-1;
       }
@@ -1546,7 +1565,7 @@ function pack(animated=false,encodePaint=coatPNG){
     j.scenes[0].nodes.push(j.nodes.length);
     j.nodes.push({name:n.name,mesh:j.meshes.push({name:mesh.name,primitives})-1});
   }
-  if(animated)appendMotion(j,append);
+  if(animated)appendMotion(j,append,model);
   if(detail!=='Close')j.asset.extras={...j.asset.extras,detail};
   j.buffers.push({byteLength:length});
   const bytes=new TextEncoder().encode(JSON.stringify(j)),size=(bytes.length+3)&~3;
@@ -1583,12 +1602,16 @@ function choose(name){
   finishes=spec.finishes;
   root=null;
   restore();
-  data=models[name];
-  doc=master(name);
-  bin=28+new DataView(data.buffer).getUint32(12,true);
-  root=new T.Group();
+  ({data,doc,bin,root,materials,geometry,addGroup}=assembleModel(name,state,accent,sources));
   scene.add(root);
-  materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,color:new T.Color(...pigment(m)),metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
+}
+function assembleModel(family,state,accent,sources){
+  const spec=catalogue[family],data=models[family],doc=master(family);
+  const bin=28+new DataView(data.buffer).getUint32(12,true);
+  const root=new T.Group();
+  const materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,
+    color:new T.Color(...pigment(m,{spec,state,accent})),metalness:m.pbrMetallicRoughness.metallicFactor,
+    roughness:m.pbrMetallicRoughness.roughnessFactor}));
   function attr(i){
     const a=doc.accessors[i],b=doc.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
     const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType];
@@ -1596,9 +1619,9 @@ function choose(name){
   }
   const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
   const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
-  geometry=new Map();
+  const geometry=new Map();
   const project=p=>projectCoat(p,minZ,length,spec.pivot);
-  addGroup=node=>{
+  const addGroup=node=>{
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
       const geo=new T.BufferGeometry();
@@ -1615,6 +1638,7 @@ function choose(name){
   };
   // Allocate optional badges only when first selected.
   for(const node of doc.nodes)if(!spec.badges?.includes(node.name))addGroup(node);
+  return {family,spec,state,accent,sources,data,doc,bin,root,materials,geometry,addGroup};
 }
 choose('Kestrel');
 const sky=new T.HemisphereLight(0xf4faff,0xc4c9da,1.35);scene.add(sky);
@@ -1841,47 +1865,53 @@ function camera(mode,a,view=viewFrame(),pose={yaw,elevation,zoom}){
 }
 function setModel(){
   validate();
+  const model=liveModel();
+  const count=prepareModel(model);
+  painted=model.painted;
+  const box=new T.Box3();
+  for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
+  centre=(box.min.z+box.max.z)/2;span=box.max.z-box.min.z;
+  return count;
+}
+function prepareModel(model){
+  const {root,badge,doc,addGroup,shadow,geometry,wear,state,seed,materials}=model;
   if(badge!=='None'&&!root.getObjectByName(badge)){
     addGroup(doc.nodes.find(node=>node.name===badge));
-    key.shadow.needsUpdate=true;
+    shadow.needsUpdate=true;
   }
   let count=0;
   for(const g of root.children){
-    const show=active(g.name);
-    if(g.visible!==show)key.shadow.needsUpdate=true;
+    const show=active(g.name,model);
+    if(g.visible!==show)shadow.needsUpdate=true;
     g.visible=show;
     if(g.visible)for(const m of g.children){
-      useDetail(m);
+      useDetail(m,model);
       count+=m.geometry.index.count/3;
     }
   }
-  const box=new T.Box3();
-  for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
-  const start=box.min.z,end=box.max.z;
-  centre=(start+end)/2;span=end-start;
-  bakeCoat();
+  const painted=model.painted=bakeSelection(model);
   for(const [primitive,g] of geometry){
-    const m=doc.materials[primitive.material],enabled=worn(m);
+    const m=doc.materials[primitive.material],enabled=worn(m,model);
     const id=enabled?[state.swatches,wear,seed].join('/'):'';
     if(g.userData.treatment!==id){
       if(enabled){
-        burnish(g,pigment(m),wear,seed);
+        burnish(g,pigment(m,model),wear,seed);
         // r169 can reuse the last shadow pass's attribute upload for the
         // next view. Refresh before binding a newly enabled colour stream.
-        key.shadow.needsUpdate=true;
+        shadow.needsUpdate=true;
       }
       // Retain allocated attributes until geometry.dispose releases the GPU buffers.
       g.userData.treatment=id;
     }
   }
   materials.forEach((m,i)=>{
-    const pbr=surface(doc.materials[i]);
+    const pbr=surface(doc.materials[i],model);
     m.color.fromArray(pbr.baseColorFactor);
     m.metalness=pbr.metallicFactor??1;
     m.roughness=pbr.roughnessFactor??1;
     const map=pbr.baseColorTexture?(painted||liveries.get(state.swatches)).map:null;
     const mr=pbr.metallicRoughnessTexture?painted.mr:null;
-    const colors=worn(m);
+    const colors=worn(m,model);
     if(Boolean(map)!==Boolean(m.map)||Boolean(mr)!==Boolean(m.roughnessMap)||m.vertexColors!==colors)m.needsUpdate=true;
     m.vertexColors=colors;
     m.map=map;

@@ -82,7 +82,12 @@ const accents={Factory:null,Glacier:'#42d9ff',Citrine:'#e4fc45',Flare:'#ff4276',
 let badge='None',accent='Factory',addGroup;
 const state={},scene=new T.Scene();
 let family,spec,doc,bin,data,root,materials,finishes,geometry,wear=0,seed=41;
-const worn=m=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
+// A batch item owns its geometry, materials and paint independently of the UI.
+function liveModel(){
+  return {family,spec,state,accent,badge,wear,seed,coat,painted,root,doc,materials,geometry,
+    sources,data,bin,detail,player,addGroup,shadow:key.shadow};
+}
+const worn=(m,{wear,spec})=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
 function validateFinish(options,id){
   if(typeof id!=='string')throw RangeError('Unknown finish');
   if(Object.hasOwn(options,id))return;
@@ -102,8 +107,8 @@ function validate(){
   if(!Number.isInteger(wear)||wear<0||wear>100||!Number.isInteger(seed)||seed<0||seed>65535)
     throw RangeError('Invalid surface settings');
 }
-const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
-const active=name=>name===badge||spec.base.includes(name)||selected().includes(name);
+const selected=({spec,state}=liveModel())=>Object.keys(spec.choices).map(k=>state[k]);
+const active=(name,model)=>name===model.badge||model.spec.base.includes(name)||selected(model).includes(name);
 const modelName=()=>family+'-'+spec.series;
 const designName=()=>[modelName(),...selected(),state.swatches,badge==='None'?'':badge,
   accent==='Factory'?'':accent,coat?'Paint-'+coat.pattern+'-'+coat.seed:''].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
@@ -112,19 +117,20 @@ const filename=()=>designName()+detailSuffix()+'.glb';
 /* VIEW CAMERA */
 /* FRAMING */
 const $=id=>document.getElementById(id);
-function pigment(m){
+function pigment(m,{spec,state,accent}){
   if(accent!=='Factory'&&m.name.toLowerCase()==='signal')return new T.Color(accents[accent]).toArray();
   const i=spec.roles.indexOf(m.name);
   const skin=liveries.get(state.swatches);
   if(skin&&i>=0)return i===0?[1,1,1]:new T.Color(skin.trim).toArray();
-  return i<0||state.swatches==='Porcelain'?(m.pbrMetallicRoughness.baseColorFactor??[1,1,1,1]).slice(0,3):new T.Color(finishes[state.swatches][i]).toArray();
+  return i<0||state.swatches==='Porcelain'?(m.pbrMetallicRoughness.baseColorFactor??[1,1,1,1]).slice(0,3):new T.Color(spec.finishes[state.swatches][i]).toArray();
 }
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
-function surface(m){
+function surface(m,model=liveModel()){
+  const {spec,state,wear,coat}=model;
   const skin=m.name===spec.roles[0]&&liveries.get(state.swatches);
   if(!m.name||!m.pbrMetallicRoughness)throw RangeError('Invalid material');
-  const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m),1]};
-  if(worn(m)){
+  const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m,model),1]};
+  if(worn(m,model)){
     pbr.baseColorFactor=[1,1,1,1]; // The tinted substrate moves into COLOR_0.
     pbr.roughnessFactor=Math.max(.2,pbr.roughnessFactor-.08*wear/100);
   }
@@ -137,8 +143,13 @@ function surface(m){
 }
 function pack(animated=false,encodePaint=coatPNG){
   setModel();
+  return packModel(liveModel(),animated,encodePaint);
+}
+function packModel(model,animated,encodePaint){
+  const {family,spec,state,doc,bin,data,geometry,coat,wear,seed,detail}=model;
+  const name=family+'-'+spec.series;
   const skin=liveries.get(state.swatches);
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+name},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function append(bytes,props={}){
     blocks.push([length,bytes]);
@@ -148,7 +159,7 @@ function pack(animated=false,encodePaint=coatPNG){
   }
   if(wear)j.asset.extras={wear,seed};
   if(skin||coat){
-    if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+modelName();
+    if(coat)j.asset.generator='QSOL-IMC / WMF-R004 · '+name;
     j.images=coat?['Colour','Packed'].map(channel=>({name:coat.pattern+'-'+channel,mimeType:'image/png',
       bufferView:append(encodePaint(channel))})):
       [{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
@@ -173,12 +184,12 @@ function pack(animated=false,encodePaint=coatPNG){
     }
     return j.accessors.push(accessor)-1;
   }
-  for(const n of doc.nodes.filter(n=>active(n.name))){
+  for(const n of doc.nodes.filter(n=>active(n.name,model))){
     const mesh=doc.meshes[n.mesh];
     const primitives=mesh.primitives.map(p=>{
       if(!used.has(p.material)){
         const m=doc.materials[p.material];
-        used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m)})-1);
+        used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m,model)})-1);
       }
       const g=geometry.get(p),{position,normal,uv,color}=g.attributes;
       const reduced=g.userData.reduced;
@@ -188,7 +199,7 @@ function pack(animated=false,encodePaint=coatPNG){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
       }
-      if(color&&worn(doc.materials[p.material])){
+      if(color&&worn(doc.materials[p.material],model)){
         const bufferView=append(new Uint8Array(color.array.buffer),{target:34962});
         attributes.COLOR_0=j.accessors.push({bufferView,componentType:5123,type:'VEC4',normalized:true,count:color.count})-1;
       }
@@ -197,7 +208,7 @@ function pack(animated=false,encodePaint=coatPNG){
     j.scenes[0].nodes.push(j.nodes.length);
     j.nodes.push({name:n.name,mesh:j.meshes.push({name:mesh.name,primitives})-1});
   }
-  if(animated)appendMotion(j,append);
+  if(animated)appendMotion(j,append,model);
   if(detail!=='Close')j.asset.extras={...j.asset.extras,detail};
   j.buffers.push({byteLength:length});
   const bytes=new TextEncoder().encode(JSON.stringify(j)),size=(bytes.length+3)&~3;
@@ -234,12 +245,16 @@ function choose(name){
   finishes=spec.finishes;
   root=null;
   restore();
-  data=models[name];
-  doc=master(name);
-  bin=28+new DataView(data.buffer).getUint32(12,true);
-  root=new T.Group();
+  ({data,doc,bin,root,materials,geometry,addGroup}=assembleModel(name,state,accent,sources));
   scene.add(root);
-  materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,color:new T.Color(...pigment(m)),metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
+}
+function assembleModel(family,state,accent,sources){
+  const spec=catalogue[family],data=models[family],doc=master(family);
+  const bin=28+new DataView(data.buffer).getUint32(12,true);
+  const root=new T.Group();
+  const materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,
+    color:new T.Color(...pigment(m,{spec,state,accent})),metalness:m.pbrMetallicRoughness.metallicFactor,
+    roughness:m.pbrMetallicRoughness.roughnessFactor}));
   function attr(i){
     const a=doc.accessors[i],b=doc.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
     const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType];
@@ -247,9 +262,9 @@ function choose(name){
   }
   const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
   const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
-  geometry=new Map();
+  const geometry=new Map();
   const project=p=>projectCoat(p,minZ,length,spec.pivot);
-  addGroup=node=>{
+  const addGroup=node=>{
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
       const geo=new T.BufferGeometry();
@@ -266,6 +281,7 @@ function choose(name){
   };
   // Allocate optional badges only when first selected.
   for(const node of doc.nodes)if(!spec.badges?.includes(node.name))addGroup(node);
+  return {family,spec,state,accent,sources,data,doc,bin,root,materials,geometry,addGroup};
 }
 choose('Kestrel');
 const sky=new T.HemisphereLight(0xf4faff,0xc4c9da,1.35);scene.add(sky);
@@ -303,47 +319,53 @@ function camera(mode,a,view=viewFrame(),pose={yaw,elevation,zoom}){
 }
 function setModel(){
   validate();
+  const model=liveModel();
+  const count=prepareModel(model);
+  painted=model.painted;
+  const box=new T.Box3();
+  for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
+  centre=(box.min.z+box.max.z)/2;span=box.max.z-box.min.z;
+  return count;
+}
+function prepareModel(model){
+  const {root,badge,doc,addGroup,shadow,geometry,wear,state,seed,materials}=model;
   if(badge!=='None'&&!root.getObjectByName(badge)){
     addGroup(doc.nodes.find(node=>node.name===badge));
-    key.shadow.needsUpdate=true;
+    shadow.needsUpdate=true;
   }
   let count=0;
   for(const g of root.children){
-    const show=active(g.name);
-    if(g.visible!==show)key.shadow.needsUpdate=true;
+    const show=active(g.name,model);
+    if(g.visible!==show)shadow.needsUpdate=true;
     g.visible=show;
     if(g.visible)for(const m of g.children){
-      useDetail(m);
+      useDetail(m,model);
       count+=m.geometry.index.count/3;
     }
   }
-  const box=new T.Box3();
-  for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
-  const start=box.min.z,end=box.max.z;
-  centre=(start+end)/2;span=end-start;
-  bakeCoat();
+  const painted=model.painted=bakeSelection(model);
   for(const [primitive,g] of geometry){
-    const m=doc.materials[primitive.material],enabled=worn(m);
+    const m=doc.materials[primitive.material],enabled=worn(m,model);
     const id=enabled?[state.swatches,wear,seed].join('/'):'';
     if(g.userData.treatment!==id){
       if(enabled){
-        burnish(g,pigment(m),wear,seed);
+        burnish(g,pigment(m,model),wear,seed);
         // r169 can reuse the last shadow pass's attribute upload for the
         // next view. Refresh before binding a newly enabled colour stream.
-        key.shadow.needsUpdate=true;
+        shadow.needsUpdate=true;
       }
       // Retain allocated attributes until geometry.dispose releases the GPU buffers.
       g.userData.treatment=id;
     }
   }
   materials.forEach((m,i)=>{
-    const pbr=surface(doc.materials[i]);
+    const pbr=surface(doc.materials[i],model);
     m.color.fromArray(pbr.baseColorFactor);
     m.metalness=pbr.metallicFactor??1;
     m.roughness=pbr.roughnessFactor??1;
     const map=pbr.baseColorTexture?(painted||liveries.get(state.swatches)).map:null;
     const mr=pbr.metallicRoughnessTexture?painted.mr:null;
-    const colors=worn(m);
+    const colors=worn(m,model);
     if(Boolean(map)!==Boolean(m.map)||Boolean(mr)!==Boolean(m.roughnessMap)||m.vertexColors!==colors)m.needsUpdate=true;
     m.vertexColors=colors;
     m.map=map;

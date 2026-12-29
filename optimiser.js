@@ -49,7 +49,7 @@ function reducedGeometry(solids){
   g.setIndex(indices);
   return g;
 }
-function useDetail(mesh){
+function useDetail(mesh,{sources,detail,spec,state,family,geometry,shadow}){
   const entry=sources.get(mesh);
   const {master,primitive,project}=entry;
   const name=mesh.parent.name,role=mesh.material.name;
@@ -67,15 +67,15 @@ function useDetail(mesh){
   if(mesh.geometry!==next){
     mesh.geometry=next;
     geometry.set(primitive,next);
-    key.shadow.needsUpdate=true;
+    shadow.needsUpdate=true;
   }
 }
-function releaseLevels(){
-  for(const {master,reduced} of sources.values()){
+function releaseLevels(pool=sources){
+  for(const {master,reduced} of pool.values()){
     master.dispose();
     reduced?.dispose();
   }
-  sources.clear();
+  pool.clear();
 }
 function geometryStats(){
   let calls=0,vertices=0,bytes=0,triangles=0,original=0;

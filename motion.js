@@ -110,7 +110,7 @@ function advanceMotion(now){
 }
 
 // Core glTF TRS only. Pivots are editable empties on import in Blender.
-function appendMotion(j,append){
+function appendMotion(j,append,{player,state,family,spec}){
   if(!player)throw RangeError('No rig for this family');
   const parts=j.scenes[0].nodes,front=parts.find(i=>j.nodes[i].name===state.front);
   const wrist=j.nodes.length,hinge=wrist+1;
@@ -118,7 +118,7 @@ function appendMotion(j,append){
   j.nodes.push({name:'Tern_Wrist',translation:wristPivot.toArray(),children:[...parts.filter(i=>i!==front),hinge]},
     {name:'Tern_Hinge',translation:hingePivot.clone().sub(wristPivot).toArray(),children:[front]});
   j.scenes[0].nodes=[wrist];
-  j.asset.generator='QSOL-IMC / WMF-R002 · '+modelName();
+  j.asset.generator='QSOL-IMC / WMF-R002 · '+family+'-'+spec.series;
   function floats(array,type,width){
     const bufferView=append(new Uint8Array(array.buffer,array.byteOffset,array.byteLength));
     const a={bufferView,type,componentType:5126,count:array.length/width};
