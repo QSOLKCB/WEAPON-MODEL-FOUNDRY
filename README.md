@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R004 · The Texture Foundry** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-R005 · The Lighting Studio** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![The painted Kestrel under the previous neutral lights and three new studio sets](docs/r005/lighting.jpg)
+
+[Open the studio](#photograph-a-design) · [Lighting report](docs/WMF-R005.md) · [Ember shot](docs/r005/Vector.studio.json) · [Loft shot](docs/r005/Tern.studio.json) · [Eight views](docs/r005/turntable.jpg)
 
 ![Original and painted Kestrels reopened under matched studio lighting](docs/r004/lighting.jpg)
 
@@ -28,6 +32,14 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
 
+## Photograph a design
+
+1. Download the raw [Ember shot](docs/r005/Vector.studio.json) and choose **Load preset**. Or open **Lighting Studio** beside Configuration for your current design. Set up a pose in the Tern animator before entering the studio.
+2. Start with Neutral. Try **Loft** for broad daylight reflections, **Ember** for warm grazing light or **Polar** for a cold rim. Adjust key angle and height, rim power, exposure, shadows and the floor. Switch reflections on to rotate the light panels. See [the controls](docs/r005/studio.jpg).
+3. Switch **Lit model** to Base colour, Roughness, Metallic or View normals to [inspect the surface](docs/r005/inspection.jpg). **Reset studio & camera** returns to the neutral view while preserving your design.
+4. Set the orbit and tilt. Step by 45° or spin in either direction. **Photo PNG** saves the current view at the selected size. **8 views PNG** fits a complete turn on one sheet. Both pause motion, omit the controls and photograph B alone in Compare. Choose Transparent and untick Floor for a cutout.
+5. **Save shot** stores a separate `.studio.json` file with the editable design, lights, camera, pass, output size, spin rate and paused pose. **Load shot** and **Load preset** accept both kinds of file. Try the [paused Tern](docs/r005/Tern.studio.json) and compare its [square photograph](docs/r005/Tern.jpg).
+
 ## Paint the coat
 
 1. Choose a finish or load the raw [Vector design](docs/r003/Vector.wmf.json). Select **Compare** to hold the original as A. In Configuration choose **Texture Foundry** to add an editable coating to B.
@@ -45,7 +57,7 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 3. Select **Save preset** to download a small `.wmf.json` file. Open the workshop offline again, choose **Load preset** and select the file. You can also download the raw [Vector](docs/r003/Vector.wmf.json), [Horizon](docs/r003/Horizon.wmf.json) or [edited Tern](docs/r003/Tern.wmf.json) example. Loading an incompatible design explains the problem and keeps your work intact.
 4. **Undo**, **Redo** and the numbered history menu revisit the last 64 designs in this tab, including loads, resets, clip edits and family changes. Each slider drag is one edit. A new edit replaces the redo branch. Use Ctrl or Command with Z to undo, Shift+Z to redo, outside form fields.
 
-Presets keep model, parts, finish, signal colour, wear, seed and edited Tern keys. Loading starts in neutral Orbit at rest. Camera, lighting, playback time, history and pin are session controls. Save the file before closing the tab. See the [version 1 preset contract](docs/WMF-R003.md#portable-designs) and [version 2 texture fields](docs/WMF-R004.md#portable-recipes).
+Presets keep model, parts, finish, signal colour, wear, seed and edited Tern keys. Loading starts in neutral Orbit at rest. Use **Save shot** to include camera, lighting and playback time. History and the pin stay in this tab. Save the file before closing the tab. See the [version 1 preset contract](docs/WMF-R003.md#portable-designs) and [version 2 texture fields](docs/WMF-R004.md#portable-recipes).
 
 ## Animate Tern P4
 
@@ -244,12 +256,13 @@ git diff --exit-code -- index.html
 ```
 
 - `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and thirty-two Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. `workshop.js` handles presets, history and pinned designs. `texture.js` generates painted maps and `paint.js` connects the brushes and controls. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel-workshop.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `studio.html` and `app.js` define the UI and exporter. `workshop.js` handles presets, history and pinned designs. `texture.js` generates painted maps and `paint.js` connects the brushes and controls. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. `lighting.js` defines the light rigs, camera sheet and shot file. `photography.js` renders the studio and captures PNGs. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel-workshop.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
 - `bun tests/test.mjs` checks 200 classic and 400 patterned configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
 - `bun tests/geometry.mjs` compares the part and role inventory to WMF-003A, checks oriented triangles and UVs, exercises seeded transitions and rejects faulty fixtures. Run it on the published workshop or a Blender 4.3.2 rebuild. The [reproduction guide](docs/WMF-R001.md#reproduction) covers independent import and photography.
 - `bun tests/animation.mjs` checks the static catalogue against the merge of PR #12 and produces four animated GLBs. `check.sh` also replays them in Blender and writes editable files under `build/animation/`. See [WMF-R002 reproduction](docs/WMF-R002.md#reproduction) for offline playback and consumer checks.
 - `bun tests/workshop.mjs` round-trips 840 part and finish combinations. `check.sh` imports both decorated examples into Blender. See [workshop verification](docs/WMF-R003.md#reproduction) for the fresh-session and rejection tests.
 - `bun tests/texture.mjs` checks both PNG encodings and all 40 silhouettes. Blender checks both embedded maps against the exported samples. See [texture reproduction](docs/WMF-R004.md#reproduction) for independent 3DLab validation and the lighting sheet.
+- `bun tests/lighting.mjs` checks framing, shot validation and GLB isolation. See [lighting reproduction](docs/WMF-R005.md#reproduction) for the archived build comparison, resource measurements and sheets.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -262,6 +275,7 @@ uv run --no-project --with playwright==1.56.0 python tests/qualify.py
 uv run --no-project --with playwright==1.56.0 python tests/motion_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/workshop.py
 uv run --no-project --with playwright==1.56.0 python tests/texture_browser.py
+uv run --no-project --with playwright==1.56.0 python tests/lighting_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 

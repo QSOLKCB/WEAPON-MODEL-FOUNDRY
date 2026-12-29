@@ -51,9 +51,19 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** The existing projection shares pixels across some faces and can stretch stamps. The editor supports one layer and bounded stroke history. Independent Three.js reopens showed small pixel differences. One headless RTX run failed the combined reload comparison. Separate checks, a full rerun and 20 additional canvas comparisons passed. The original cause remains unconfirmed. Live Pages, physical touch devices, other browser engines, visible-window presentation and owner art review remain open.
 
-### Next · WMF-R005 · The Lighting Studio
+### Fifth · Can an artist reproduce a catalogue shot offline?
 
-Review environment reflections, shadow quality and reproducible studio photography using the same saved designs. Keep a neutral reference and the original lamps available. The full level-of-detail pass remains with WMF-R006.
+**WMF-R005 · The Lighting Studio** adds Loft, Ember and Polar, adjustable reflections and shadows, inspection channels, turntables and portable shots. See [the report](docs/WMF-R005.md), [matched lighting](docs/r005/lighting.jpg) and [the turntable](docs/r005/turntable.jpg).
+
+- [x] Reopen the painted Kestrel and Tern. Compare all four existing rigs with the WMF-R004 build at the same Orbit camera. Keep Neutral as the default.
+- [x] Inspect base colour, roughness, metallic and view normals. Export single PNGs and an eight-view sheet. Test all 40 silhouettes for clipping on the sheet.
+- [x] Reopen a shot offline with its design, lighting and camera intact. Recover an edited Tern pose. Preserve the static and animated GLBs. Exercise context recovery followed by a family switch.
+
+**Open limits.** Reproducibility was checked within each headless Chrome renderer. A concurrent NVIDIA run of the independent Dune comparison lost late draws in one frame. The isolated run passed. Cold frames can differ from settled frames. Physical mobile, visible-window review, other GPU vendors, other browsers, deployed Pages and owner artistic approval remain open. Reflections require float colour buffers.
+
+### Next · WMF-R006 · The Optimiser
+
+Start WMF-006 with the Puffin lamp ring and Kingfisher fork. Compare close-up, world and distant geometry under matched lighting. Measure triangles, bytes, draw calls and frame times at both scales. Preserve the openings and identifying colours before setting budgets.
 
 ### Portable designs and reduced models
 
@@ -159,14 +169,14 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R004 cover the first four reviews. WMF-R005 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R005 cover the first five reviews. WMF-R006 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
 | WMF-R002 · The Animator | Implemented WMF-004 for Tern P4. Inspect, Idle, Equip and Reload share editable pivots, scrubbing, transition preview and animated GLB alongside static export. |
 | WMF-R003 · The Workshop | Implemented WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
 | WMF-R004 · The Texture Foundry | Implemented coat painting, procedural Satin, Enamel and Alloy finishes, original patterns, decals, masks and embedded colour and material maps. |
-| WMF-R005 · The Lighting Studio | Advance studio illumination, reflections, shadows, material inspection, turntables and reproducible catalogue photography. |
+| WMF-R005 · The Lighting Studio | Implemented local studio lights, environment reflections, shadow filters, channel inspection, turntable sheets and repeatable catalogue shots. |
 | WMF-R006 · The Optimiser | Complete WMF-006 with close-up, world and distant levels of detail. Automate reduction and budget tests while protecting silhouettes. |
 | WMF-R007 · The Presentation Engine | Refine first-person transitions, cosmetic motion, viewport calibration, gameplay-scale previews and integration examples. |
 | WMF-R008 · The Interchange | Qualify static and animated Blender, Three.js, Godot and 3DLab exchange, materials, orientation, portable packaging and independent validation. |

@@ -53,7 +53,13 @@ Use the exported selection, since the editable masters contain overlapping alter
 
 Without the additional paint layer, a livery adds float32 TEXCOORD_0 only on the coat and one embedded indexed PNG, sampled without a vertical flip in Three. Linear filtering, mipmaps and clamping match the workshop. Wear adds normalized unsigned-short RGBA COLOR_0 to affected roles with a white base factor, plus optional asset extras for amount and seed. Multiply vertex colour into the base colour in custom consumers. Ignoring COLOR_0 makes those parts white. Export Clean for a factor-only consumer. Signal, steel and rubber retain their own materials.
 
-The generated studio environment, shadows, centre marker, camera, tone mapper and render scale never enter the GLB. The studio uses ACES filmic at exposure 1.21. An engine can legitimately display a different highlight even when all imported factors agree. Use [the round-trip sheet](../docs/r001/reopen.jpg) to separate matched-camera results from independent import checks.
+The generated studio environment, shadows, centre marker, camera, tone mapper and render scale never enter the GLB. The neutral reference uses ACES filmic at exposure 1.21. A studio EV adjustment multiplies this by two per stop. An engine can legitimately display a different highlight even when all imported factors agree. Use [the round-trip sheet](../docs/r001/reopen.jpg) to separate matched-camera results from independent import checks.
+
+## Inspect and photograph a surface
+
+Review a saved design under Neutral first. Then try Loft to check broad highlights on enamel and Polar to separate dark trim from the body. Rotate the environment while keeping the key fixed. A moving highlight can hide a projection seam. Use [Base colour](../docs/r005/inspection.jpg) to examine pigment alone. Roughness and Metallic show the effective linear values, including the texture and material factors. White means one. View normals encode the camera-space normal from −1…1 into 0…1. They change when the camera moves.
+
+For asset exchange, keep the design preset and GLB. To reproduce a review image, keep the [shot JSON](../docs/WMF-R005.md#shot-files) and standalone build as well. Studio sets, inspection passes and the floor never become export materials or nodes. Use **Lit model** before judging the finish. Choose **Transparent** with the floor off if a catalogue will supply its own backdrop.
 
 ## Author a Tern clip
 

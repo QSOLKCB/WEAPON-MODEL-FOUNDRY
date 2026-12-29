@@ -49,6 +49,8 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('/* MOTION */', motion()),
         ('/* WORKSHOP */', (root / 'workshop.js').read_text()),
         ('/* MODEL */', (root / 'app.js').read_text()),
+        ('/* LIGHTING */', (root / 'lighting.js').read_text()),
+        ('/* PHOTOGRAPHY */', (root / 'photography.js').read_text()),
         ('/* PAINT */', (root / 'paint.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),

@@ -36,10 +36,10 @@ function checkMotion(motion){
     });
   }
 }
-function readPreset(text){
+function readFileData(text){
   if(new TextEncoder().encode(text).length>presetLimit)throw RangeError('Preset exceeds 16 KiB');
   let d;
-  try{d=JSON.parse(text);}catch{throw RangeError('Invalid JSON. Choose a Foundry preset.');}
+  try{d=JSON.parse(text);}catch{throw RangeError('Invalid JSON. Choose a Foundry preset or shot.');}
   // JSON.parse keeps only the last duplicate. Reject ambiguous designs,
   // including keys that differ only in their JSON escape spelling.
   const fields=[];
@@ -52,6 +52,12 @@ function readPreset(text){
       fields.at(-1).add(id);
     }
   }
+  return d;
+}
+function readPreset(text){
+  return checkDesign(readFileData(text));
+}
+function checkDesign(d){
   if(d?.format!=='wmf-preset')throw RangeError('Expected a wmf-preset JSON file');
   if(d.version!==1&&d.version!==2)throw RangeError('Unsupported preset version. This workshop reads versions 1 and 2.');
   if(d.version===2&&!Object.hasOwn(d,'texture'))throw RangeError('Missing texture for preset version 2');

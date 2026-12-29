@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Texture Foundry</title>
+<title>Weapon Model Foundry · The Lighting Studio</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -196,11 +196,37 @@ aside:has(#textureEditor:not([hidden]))>:not(#textureEditor,#lights,#stats){disp
 #stage.painting{outline:2px solid #ff814e;outline-offset:-2px}
 section:has(#stage.painting) #hint{color:#ffc09d}
 @media(max-width:780px){#textureEditor{max-width:512px;width:100%;align-self:center}}
+#studioOpen{color:#ffd3bf;border-color:#8c553e;background:#34241e;padding:7px 9px}
+#studioOpen:before{content:'☀';color:#ffa071;margin-right:5px}
+#studioTitle:not([hidden]),aside>h2{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#studioTitle button{padding:7px 10px}
+aside:has(#studioPanel:not([hidden])){display:flex;gap:10px}
+aside:has(#studioPanel:not([hidden]))>:not(#studioPanel,#studioTitle,#lights,#stats){display:none}
+#studioPanel:not([hidden]){display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#studioPanel label,#lights .dial{margin:0;letter-spacing:.35px;font-size:11px}
+#studioPanel select{padding:6px;font-size:12px}
+#studioPanel button{padding:9px 6px;font-size:12px}
+#studioPanel small{display:block;border-top:1px solid var(--b);padding-top:12px;margin-top:4px}
+#studioPanel .row{gap:6px}
+#studioPanel .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#studioPanel input[type=checkbox]{width:auto;vertical-align:middle}
+#studioPanel p,#unavailable{font:12px/1.4 Arial;color:#b6c4cb;margin:0}
+#studioPanel select:disabled,#studioPanel input:disabled{opacity:.45}
+.dial{display:grid;align-items:center;grid-template-columns:68px minmax(0,1fr) 40px;gap:5px}
+.dial output{text-align:right;color:#ffcbaf;font:12px monospace}
+.dial input[type=range]{height:21px}
+#lights .dial{margin-top:6px}
+#layerLabel{position:absolute;bottom:124px;left:50%;transform:translateX(-50%);background:#12191eed;border-radius:4px;padding:6px 10px;pointer-events:none}
+#canvasRow[data-paper=true] :is(.caption b,.caption div),#canvasRow[data-paper=true]~:is(#title,#hint){color:#202a34;text-shadow:none}
+#canvasRow[data-paper=true]~#title :is(span,small,#variant){color:#384553}
+@media(max-width:780px){#layerLabel{bottom:92px}#studioPanel button{min-height:36px}.dial input[type=range]{height:30px}}
+@media(max-width:540px){#canvasRow.paired~#layerLabel{bottom:98px}}
+@media(max-width:370px){aside>h2{font-size:16px}#studioOpen{font-size:12px}}
 </style></head>
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R004</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R005</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
@@ -219,9 +245,10 @@ section:has(#stage.painting) #hint{color:#ffc09d}
 <div class="caption" id="liveCaption" hidden><b id="liveName"></b><div id="liveDetails"></div></div></div>
 </div><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
+<small id="layerLabel" hidden></small>
 <div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
-<aside><h2>Configuration</h2>
+<aside><h2>Configuration <button id="studioOpen" aria-controls="studioPanel" aria-expanded="false">Lighting Studio</button></h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
 <div id="animator" hidden>
 <div class="row"><small>Animator</small><span id="clock"></span></div>
@@ -273,10 +300,40 @@ section:has(#stage.painting) #hint{color:#ffc09d}
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
+<div id="studioTitle" hidden><h2>Lighting Studio</h2><button id="studioBack">Done</button></div>
 <div id="lights"><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
 <option value="Neutral">Neutral studio</option><option value="Warm">Warm industrial</option>
 <option value="Cool">Cool industrial</option><option value="Original">Original · WMF-003A</option>
-</select><input aria-label="Key light angle" type="range" min="-160" max="160" value="-36" id="sun"></div>
+<optgroup label="Studio sets"><option value="Loft">Loft · daylight</option><option value="Ember">Ember · copper</option><option value="Polar">Polar · ice edge</option></optgroup>
+</select>
+<label class="dial">Key angle<input type="range" min="-160" max="160" value="-36" id="sun"><output id="sunOut" for="sun"></output></label>
+<p id="unavailable" hidden>Reflections unavailable · using direct lights</p></div>
+<div id="studioPanel" hidden>
+<label class="dial">Height<input type="range" min="35" max="210" id="height"><output id="heightOut" for="height"></output></label>
+<label class="dial">Key power<input type="range" min="0" max="180" id="power"><output id="powerOut" for="power"></output></label>
+<label class="dial">Rim power<input type="range" min="0" max="200" id="rim"><output id="rimOut" for="rim"></output></label>
+<label class="dial">EV<input type="range" min="-20" max="20" id="ev"><output id="evOut" for="ev"></output></label>
+<div class="row"><label for="shadow">Shadows</label><select id="shadow"><option>Off</option><option>Crisp</option><option>Standard</option><option>Soft</option></select>
+<label><input id="floor" type="checkbox">Floor</label></div>
+<div class="row"><label for="environment">Environment</label><select id="environment"><option>Softboxes</option><option>Windows</option><option>Strips</option></select></div>
+<label class="dial">Rotation<input type="range" min="-180" max="180" id="rotation"><output id="rotationOut" for="rotation"></output></label>
+<label class="dial">Strength<input type="range" min="0" max="200" id="strength"><output id="strengthOut" for="strength"></output></label>
+<small>Surface inspection</small>
+<div class="pair"><select id="pass" aria-label="Material channel"><option value="Lit">Lit model</option><option value="Base">Base colour</option><option>Roughness</option><option>Metallic</option><option value="Normals">View normals</option></select>
+<select id="backdrop" aria-label="Backdrop"><option value="Clear">Transparent</option><option>Paper</option><option>Copper</option><option>Night</option><option>Slate</option></select></div>
+<small>Turntable</small>
+<label class="dial">Orbit<input type="range" min="-180" max="180" id="azimuth"><output id="azimuthOut" for="azimuth"></output></label>
+<label class="dial">Tilt<input type="range" min="-84" max="84" id="tilt"><output id="tiltOut" for="tilt"></output></label>
+<div class="row"><button id="previousView">−45°</button><button id="rotate">Spin</button><button id="nextView">+45°</button>
+<select id="rate" aria-label="Spin rate"><option value="-6">−6 rpm</option><option value="-4">−4 rpm</option><option value="-2">−2 rpm</option><option value="2">2 rpm</option><option value="4">4 rpm</option><option value="6">6 rpm</option></select></div>
+<small>Catalogue photography</small>
+<select id="photoSize" aria-label="Photo size"><option value="HD">Landscape · 1280 × 720</option><option value="FullHD">Landscape · 1920 × 1080</option><option value="Square">Square · 2048 × 2048</option></select>
+<div class="pair"><button id="photo" class="primary">Photo PNG ↓</button><button id="sheet">8 views PNG ↓</button></div>
+<p>Capture pauses motion. Photos use the live design (B) alone. Eight views fit one orbit in a 2560 × 720 sheet.</p>
+<div class="pair"><button id="loadShot">Load shot</button><button id="saveShot">Save shot ↓</button></div>
+<p>A shot saves the design, pose, camera and light settings together. GLBs stay unchanged.</p>
+<button id="studioReset">Reset studio &amp; camera</button>
+</div>
 <div id="stats" aria-live="polite">Loading model…</div></aside></main>
 <footer><span id="status">Offline &nbsp; / &nbsp; Preparing scene</span><span>Blender · Three.js &nbsp; / &nbsp; Game art</span></footer>
 <script type="module">
