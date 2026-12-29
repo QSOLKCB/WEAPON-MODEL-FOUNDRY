@@ -13,8 +13,9 @@ export function rebuild(items,bpy,add){
   const cwd=mkdtempSync(join(tmpdir(),'wmf-'));
   try{
     const args=bpy?[]:['-b','-t','4','--factory-startup','--disable-autoexec','--python-exit-code','1','-P'];
+    const env={...process.env,BLENDER_USER_CONFIG:join(cwd,'config'),BLENDER_USER_EXTENSIONS:join(cwd,'extensions')};
     const proc=spawnSync(bpy?'python':'blender',[...args,script,'--',...families],{
-      cwd,timeout:180000,maxBuffer:8*1024*1024,encoding:'utf8'});
+      cwd,env,timeout:180000,maxBuffer:8*1024*1024,encoding:'utf8'});
     if(proc.error)throw proc.error;
     if(proc.status!==0)throw Error('Blender failed · '+(proc.stdout+proc.stderr).trim().slice(-600));
     const get=f=>readFileSync(join(cwd,'build',f));

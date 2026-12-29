@@ -30,6 +30,7 @@ jobs:
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/arsenal.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" examples/build.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/integration.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/workbench.mjs
           (cd examples && sha256sum -c SHA256SUMS)
           (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)
       - uses: actions/setup-python@v6
@@ -40,6 +41,11 @@ jobs:
       - name: Install pinned Blender Python and browser tools
         run: |
           python -m pip install --only-binary=:all: -r requirements-ci.txt
+      - name: Build Workbench masters and reopen the batch offline
+        run: |
+          bun tests/workbench.mjs --build --bpy
+          python tests/workbench_blender.py
+          python tests/workbench_browser.py
       - name: Repack the published model and render the original for comparison
         run: |
           python tests/repack.py
@@ -120,6 +126,7 @@ jobs:
             build/arsenal/
             build/clients/
             build/integration/
+            build/workbench/
             build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS

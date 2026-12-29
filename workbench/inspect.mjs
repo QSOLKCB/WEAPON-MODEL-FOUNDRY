@@ -5,7 +5,6 @@ import {app,digest} from './engine.mjs';
 import {audit} from './topology.mjs';
 
 const profiles=profilesFor(app);
-export {maxBytes};
 
 // The Foundry writes just two PNG layouts with single, stored IDATs.
 // Round-trip the bounded scanlines to check chunk layout, palette and CRCs.
@@ -29,6 +28,7 @@ function imageInfo(png,i){
 
 export function inspect(bytes){
   if(!(bytes instanceof Uint8Array)||bytes.length<28||bytes.length>maxBytes)throw Error('Expected a Foundry GLB up to 4 MiB');
+  if(bytes.byteOffset%4)bytes=new Uint8Array(bytes);
   // Reject duplicate fields and invalid UTF-8 before consuming glTF JSON.
   const size=new DataView(bytes.buffer,bytes.byteOffset).getUint32(12,true);
   const doc=app.readFileData(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(20,20+size)),256*1024);
@@ -48,7 +48,7 @@ export function inspect(bytes){
     if(names[parent]!==joint)throw Error('Unexpected parent for '+name);
     if(roles.has(name)){
       const actual=parts.filter(p=>p.node===i).map(p=>surfaces[p.material].name);
-      if(actual.sort().join('/')!==roles.get(name).sort().join('/'))throw Error('Invalid roles for '+name);
+      if(JSON.stringify(actual.sort())!==JSON.stringify(roles.get(name).sort()))throw Error('Invalid roles for '+name);
     }
   }
   if(new Set(parts.map(p=>p.material)).size!==surfaces.length||

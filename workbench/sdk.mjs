@@ -72,5 +72,6 @@ export function run(text,{asset,bpy=false,output}={}){
       add('SHA256SUMS',[...files].map(([path,bytes])=>digest(bytes)+'  '+path+'\n').join(''));
     });
   }
-  return {result:structuredClone(result),files};
+  // Match the wire representation exactly, including optional material slots.
+  return {result:JSON.parse(JSON.stringify(result)),files};
 }
