@@ -96,11 +96,26 @@ with sync_playwright() as pw:
     page.click('#modes [data-id=Hip]')
     assert page.input_value('#travel')=='0'
     page.emulate_media(reduced_motion='no-preference')
-    page.fill('#duration','600')
-    page.click('#modes [data-id=ADS]')
-    page.wait_for_function("()=>{const t=+document.querySelector('#travel').value;return t>0&&t<1000}")
-    page.evaluate("document.querySelector('#modes [data-id=Hip]').click()")
-    wait_for_pose(0)
+    # Drive actual UI events at deterministic frame times. Reverse, interrupt
+    # with the slider, wait 300 ms and start again from the scrubbed fraction.
+    settle()
+    travel=page.evaluate("""()=>{
+      const raf=window.requestAnimationFrame;
+      let next;
+      window.requestAnimationFrame=cb=>{next=cb;return 1;};
+      try{
+        const slider=document.getElementById('travel'),values=[];
+        const sample=t=>{next(t);values.push(+slider.value);};
+        const mode=name=>document.querySelector('#modes [data-id='+name+']').click();
+        mode('ADS');sample(0);sample(130);
+        mode('Hip');sample(195);
+        slider.value=400;slider.dispatchEvent(new Event('input'));sample(210);
+        mode('ADS');sample(510);sample(640);
+        mode('Hip');sample(900);
+        return values;
+      }finally{window.requestAnimationFrame=raf;}
+    }""")
+    assert travel==[0,500,250,400,400,900,0],travel
     assert frame(None)==hip
     assert page.input_value('#history')==history
     print('Hip / ADS, reverse, sway, reduced motion, clean capture and history passed')

@@ -49,6 +49,8 @@ function advancePreview(now){
   else viewTime=null;
 }
 function travelTo(mode){
+  // A scrubbed pause must not count towards a newly requested move.
+  if(destination===null&&!sway)viewTime=null;
   state.modes=mode;
   destination=Number(mode==='ADS');
   if(!presentation.duration||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){

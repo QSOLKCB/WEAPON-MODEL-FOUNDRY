@@ -87,12 +87,12 @@ Call `draw(0)` for the saved frame. Pass target 0 or 1 with nonnegative elapsed 
 
 ## Verification
 
-Baseline `11468146c27211fbccf3d11cfa55b3c85277e72e` merged PR #17. Implementation `3e1ea16b786004c6fb3b6628bdc976e25b8fcb7f`. The standalone grew by 23,074 bytes (0.39%). No runtime download or new library is required.
+Baseline `11468146c27211fbccf3d11cfa55b3c85277e72e` merged PR #17. Implementation `3e1ea16b786004c6fb3b6628bdc976e25b8fcb7f`. The standalone grew by 23,189 bytes (0.39%). No runtime download or new library is required.
 
 | Edition | HTML bytes | SHA-256 |
 | --- | ---: | --- |
 | WMF-R006 | 5,926,883 | `e5de06bb81d8b6b90f9a7abd1cf18eb80db527fb1e43fe8af63a5299ac20a5cc` |
-| WMF-R007 | 5,949,957 | `24bd6dffd6e3465cdcb0c162ed1b39d8ef27c7294ddff6dcbe7a94298ffa0347` |
+| WMF-R007 | 5,950,072 | `33875954672da6a5283cf41ab8bf5b6fdc3e90ad83e2afff938476f53cf6f9c2` |
 
 - **Geometry and animation.** [Bun](../tests/presentation.mjs) projected sight vertices at 40 silhouettes × 3 detail levels × 6 sizes × 3 shift/drop settings × 11 playhead positions. Across those 23,760 samples the largest absolute screen coordinate in normalised device space was 0.98235 rounded up. The minimum sight depth was 0.1730 m. Another 6,048 Tern samples exercised four silhouettes, three detail levels, four clips, 21 times, two aspects and three camera positions. Idle kept the opening clear at ADS. Arbitrary user key edits can still cross the frame.
 - **Packaging.** A clean archive with Blender 4.3.2 and Bun 1.4.5 reproduced the standalone and all [31 WMF-R006 hashes](r006/GLB-SHA256SUMS). The existing 600 base cases, 840 designs at three details and 180 animated exports passed. Blender re-imported the samples and the local 3DLab CLI validated them. The browser suite exercised the direct file and loopback project prefix.
@@ -102,6 +102,7 @@ Baseline `11468146c27211fbccf3d11cfa55b3c85277e72e` merged PR #17. Implementatio
 ### Defects and remaining checks
 
 - With a full right shift at 390 × 844 the original aperture let the Kestrel sight reach about 1.13 in horizontal normalised coordinates. The new width and downward slope guards reserve room for off-axis framing. The vertex sweep guards the frame edge.
+- Interrupting a move with Blend, pausing at 40% for 300 ms and then selecting ADS used to snap to 100%. The last frame time survived the interruption. Starting from a stopped playhead now resets that clock. A controlled browser test checks a reversal, a pause, the first resumed frame at 40% and the next sample at 90% after 130 ms.
 - Selecting Transparent after Quay or Grid sometimes copied the previous picture from a resized canvas. Transparent now bypasses the cached canvas. The browser test checks alpha and matches the two clear PNGs across a world lens edit.
 - On NVIDIA, reopening the painted shot changed 12 background pixels by one channel step. The cached illustration now requests a readback-friendly 2D surface. Reopening and restoring the context then recovered identical PNGs. This leaves the WebGL prop pass on the selected renderer.
 - An early test switched scenes and read the browser display buffer directly. Two of five NVIDIA Hip probes differed. A second-frame ADS comparison also differed in a follow-up. Waiting one frame was insufficient. The import test now isolates a private render target and checks both samples. The display-buffer cause remains unresolved. Visible windows, physical mobile, other browsers and GPU vendors, deployed Pages and owner artistic acceptance remain open.
