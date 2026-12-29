@@ -2,6 +2,12 @@
 
 [Workshop](../README.md) · [Measurements](../docs/WMF-R001.md)
 
+## Check an export in a client
+
+Open the same GLB in the [three offline examples](../README.md#try-the-integration-clients). In Studio, check negative space and accent boundaries. In Hip and ADS, compare the optic position at both scales. Use the same clip and timestamp to compare animated Tern. A screen-space match can hide a missing pattern. The [Kingfisher close comparison](../docs/WMF-R010.md#the-missing-gold-seam) shows why the UV stream matters.
+
+Preserve the original node names and glTF metre scale. Keep +Y up and the front towards −Z. The reader uses the family and selected optic to choose its presentation rig. See the [asset contract](../docs/WMF-R010.md#asset-contract) before changing pivots, material roles or packed channels. The examples do not modify your source or exported files.
+
 ## Catalogue credits and previews
 
 [Arsenal records](arsenal.json) associate each original with its art handoff and search tags. [The build](../build.py) adds QSOL-IMC, Apache-2.0 and the SHA-256 of the editable Kestrel script or family JSON. This hash identifies one source file. It does not cover shared generators or a user's paint and animation edits. Every exported GLB, preset and preview has its own checksum in the [pack catalogue](../docs/WMF-R009.md#pack-format).

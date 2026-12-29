@@ -1,0 +1,165 @@
+{
+  "three": {
+    "peak": 8.541194568278954e-08,
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+    "seam": {
+      "gold": 189,
+      "blue": 1463
+    },
+    "swaps": {
+      "count": 350,
+      "empty": {
+        "Buffer": 0,
+        "Texture": 4,
+        "Program": 0,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0,
+        "Bitmap": 0
+      },
+      "live": {
+        "Kestrel": {
+          "Buffer": 75,
+          "Texture": 4,
+          "Program": 1,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 25,
+          "Bitmap": 0
+        },
+        "Kingfisher": {
+          "Buffer": 91,
+          "Texture": 5,
+          "Program": 3,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 26,
+          "Bitmap": 1
+        },
+        "Tern": {
+          "Buffer": 84,
+          "Texture": 6,
+          "Program": 2,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 27,
+          "Bitmap": 2
+        }
+      },
+      "median": 8.300000004470348,
+      "p95": 11.799999997019768,
+      "max": 17.600000001490116
+    }
+  },
+  "fpsjs": {
+    "peak": 4.0324658168860994e-07,
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+    "seam": {
+      "gold": 157,
+      "blue": 1491
+    },
+    "swaps": {
+      "count": 350,
+      "empty": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 2,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0,
+        "Bitmap": 0
+      },
+      "live": {
+        "Kestrel": {
+          "Buffer": 2,
+          "Texture": 0,
+          "Program": 2,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 0,
+          "Bitmap": 0
+        },
+        "Kingfisher": {
+          "Buffer": 2,
+          "Texture": 1,
+          "Program": 2,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 0,
+          "Bitmap": 1
+        },
+        "Tern": {
+          "Buffer": 2,
+          "Texture": 2,
+          "Program": 2,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 0,
+          "Bitmap": 2
+        }
+      },
+      "median": 6,
+      "p95": 14.399999998509884,
+      "max": 20.899999998509884
+    }
+  },
+  "webgl2": {
+    "peak": 4.0324658168860994e-07,
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+    "seam": {
+      "gold": 189,
+      "blue": 1463
+    },
+    "swaps": {
+      "count": 350,
+      "empty": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 1,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0,
+        "Bitmap": 0
+      },
+      "live": {
+        "Kestrel": {
+          "Buffer": 120,
+          "Texture": 0,
+          "Program": 1,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 40,
+          "Bitmap": 0
+        },
+        "Kingfisher": {
+          "Buffer": 97,
+          "Texture": 1,
+          "Program": 1,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 28,
+          "Bitmap": 1
+        },
+        "Tern": {
+          "Buffer": 90,
+          "Texture": 2,
+          "Program": 1,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 29,
+          "Bitmap": 2
+        }
+      },
+      "median": 4.200000002980232,
+      "p95": 7.800000004470348,
+      "max": 11.299999997019768
+    }
+  },
+  "iou": {
+    "Kestrel-Studio": 1.0,
+    "Kestrel-Hip": 1.0,
+    "Kestrel-ADS": 1.0,
+    "Tern-Inspect": 1.0,
+    "Kingfisher-Studio": 1.0
+  }
+}

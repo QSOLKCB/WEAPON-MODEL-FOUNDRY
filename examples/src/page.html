@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src blob: data:">
+<title>@NAME@ · Weapon Model Foundry</title>
+<style>
+:root{color-scheme:dark;--line:#35434b;--muted:#abbcc4;--orange:#ff9265;--bg:#151e24;font:14px Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0b1115;color:#f2f2ed}
+body,main{min-height:100dvh}main{max-width:1720px;margin:auto;display:flex;flex-direction:column}
+header,nav,.bar,.group,.title,.reading,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,footer{padding:16px 2.3%;justify-content:space-between}
+header{background:var(--bg);border-bottom:1px solid var(--line)}
+.mark{height:25px;width:31px;transform:skew(-19deg);background:repeating-linear-gradient(90deg,#ff8050 0 7px,transparent 7px 11px);margin:0 9px 0 4px}
+.title{font-size:20px;letter-spacing:-.6px}.title span{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:14px;letter-spacing:0}
+a,button,select{font:bold 14px Arial;background:#1b272e;color:inherit;border:1px solid var(--line);border-radius:6px;text-decoration:none;padding:10px 15px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}a:hover,button:enabled:hover,select:hover{border-color:var(--orange)}
+nav,#views{gap:3px;background:#0d151a;border-radius:8px;padding:3px;border:1px solid var(--line)}
+nav a,#views button{background:none;border-color:transparent;color:var(--muted);padding:8px 17px}
+nav a[aria-current],button[aria-pressed=true],#views button[aria-pressed=true]{background:#41281f;color:#ffd3c0;border-color:#aa6547}
+#open{background:var(--orange);color:#181e21;border-color:transparent}
+#release{color:#c0cbd0}.bar{padding-block:12px}
+#model{min-width:205px}#stage{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:320px;background:radial-gradient(ellipse at center,#465760,#152128);border-block:1px solid var(--line)}
+canvas{position:absolute;width:100%;height:100%;display:block}canvas[hidden],[hidden]{display:none!important}
+#marker{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #ffffffd6;border-radius:50%;width:9px;height:9px;box-shadow:0 0 0 2px #15191a66}
+#label{position:absolute;top:0;left:0;padding:23px 2.4% 55px;text-shadow:0 2px 10px #0009;width:min(420px,100%);background:radial-gradient(ellipse at top left,#09151fd9,transparent 74%);overflow-wrap:anywhere}
+#label small,.metric small,#type{font:bold 11px ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase}
+#label small{color:#ffbd8c}h1{margin:7px 0 4px;font-size:clamp(23px,2.6vw,42px);letter-spacing:-1.4px}
+#summary{color:#deeaec}#message{position:absolute;bottom:16px;left:2.3%;right:2.3%;padding:12px;background:#1c2326ed;border-left:3px solid var(--orange);overflow-wrap:anywhere}
+#motion{justify-content:flex-start;background:#161e24;border-bottom:1px solid var(--line)}
+#motion select{min-width:120px}#motion input{flex:1;min-width:80px;accent-color:var(--orange)}
+#motion output{font:13px monospace;color:#d3dfdf}#play{min-width:74px}
+.reading{gap:clamp(16px,3vw,46px)}.metric small{display:block;color:var(--muted);margin-bottom:6px}.metric b{font:17px monospace}
+#type{color:#98d8d4}footer{padding-block:17px;background:#121a20}
+footer .note{text-align:right;color:var(--muted);line-height:1.65;font-size:13px}
+@media(max-width:860px){
+  header,.bar,footer{padding:10px 12px;gap:8px}
+  .title{font-size:18px}.title span{display:none}
+  .group,.reading{gap:7px}.reading{justify-content:space-between;width:100%}
+  #model{min-width:0;max-width:52vw}
+  nav a,#views button,a,button,select{font-size:13px;padding:9px 10px}
+  #label{padding:14px}#summary{font-size:12px}
+  .metric b{font-size:14px}.metric small{font-size:10px}
+  footer .note{text-align:left;font-size:12px}
+}
+@media(max-width:580px){nav,.group{width:100%}nav a,#views button{flex:1;text-align:center}#views{width:auto;flex:1}#model{flex:1;width:100px}#motion output{font-size:11px}}
+@media(max-height:520px){#stage{min-height:78dvh}}
+</style>
+<script type="importmap">@IMPORTS@</script>
+<script src="samples.js"></script>
+</head>
+<body><main>
+<header><div class="title"><i class="mark"></i><b>Weapon Model Foundry</b><span>Integration Engine</span></div>
+<nav aria-label="Client">@CLIENTS@</nav></header>
+<div class="bar">
+<div class="group"><select id="model" aria-label="Example model"></select>
+<input type="file" id="file" hidden accept=".glb"><button id="open">Open GLB</button><button id="release">Release</button></div>
+<div class="group"><div class="group" id="views" role="group" aria-label="View">
+<button>Studio</button><button>Hip</button><button>ADS</button></div>
+<button id="scale" title="Toggle drawing resolution" aria-pressed="false">100%</button></div>
+</div>
+<div id="stage">
+<canvas id="world" aria-hidden="true"></canvas><canvas id="prop" aria-label="@NAME@ model preview"></canvas>
+<div id="marker" hidden></div>
+<div id="label"><small id="eyebrow">WMF / 010</small><h1 id="title">Loading</h1><span id="summary"></span></div>
+<div id="message" role="status" hidden></div>
+</div>
+<div class="bar" id="motion" hidden>
+<select id="clip" aria-label="Presentation clip"></select><button id="play">Play</button>
+<input aria-label="Clip time" id="seek" type="range" min="0" value="0" step=".001"><output id="clock"></output>
+</div>
+<footer>
+<div class="reading">
+<div class="metric"><small>Length</small><b id="length">—</b></div>
+<div class="metric"><small>Triangles</small><b id="triangles">—</b></div>
+<div class="metric"><small>Surfaces</small><b id="roles">—</b></div>
+<div class="metric"><small>Buffer</small><b id="size">—</b></div>
+</div>
+<div class="note"><span id="type">@PATH@</span><br>Metres &nbsp; / &nbsp; +Y up &nbsp; / &nbsp; −Z forward</div>
+</footer>
+</main>
+<script type="module">
+@MAIN@
+</script>
+</body></html>

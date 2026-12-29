@@ -102,9 +102,19 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** The thumbnails use approximate lighting. Browser storage can be session-only, so keep a catalogue backup. Pack generation runs on the main thread and buffers up to 64 MiB of payload. Physical mobile, other browsers, visible-window testing, deployed Pages and owner review remain open. Catalogue growth towards 100 originals is deferred.
 
-### Next · WMF-R010 · The Integration Engine
+### Tenth · Does the same export fit each client?
 
-Complete WMF-008 with independent offline Three.js, FPSJS and native WebGL 2 examples. Check the requirements of RailShooterLab, PhaseOne, VANILLAJS and other existing consumers. Compare orientation, scale, framing, materials and clips, then measure resource disposal during repeated swaps.
+**WMF-R010 · The Integration Engine** implements the [three offline clients](README.md#try-the-integration-clients) for WMF-008. See the [matched captures](docs/r010/comparison.jpg) and [integration report](docs/WMF-R010.md).
+
+- [x] Compare Kestrel, Tern and Kingfisher in Three.js, FPSJS and native WebGL 2. Check rest scale, Hip and ADS, Tern playback and painted detail.
+- [x] Load all nine families from disk. Instrument allocations, release and context recovery. Run 350 seeded swaps per client on the RTX 5060 Ti.
+- [x] Check the eight RailShooterLab mounts, PhaseOne loader and viewmodel pass, FPSJS atlas and VANILLAJS renderer using [pinned local sources](docs/r010/hosts.json).
+
+**Open limits.** The examples read the current Foundry GLB subset and use default camera rigs. Shading differs between clients. The host checks exercise selected modules in isolation. Full-game integration, driver memory profiling, other browsers and GPU families, physical mobile, visible windows, deployed Pages and artistic acceptance remain open.
+
+### Next · WMF-R011 · The Agent Workbench
+
+Propose versioned JSON commands for procedural asset creation, headless Blender builds, inspection and batch export. Document the SDK and evaluate a Rust CLI only where justified.
 
 ### Portable designs and reduced models
 
@@ -137,7 +147,7 @@ Attach matched images, the model configuration, source and export hashes and any
 | WMF-005 · The Workshop | Implemented | Compare and restore compatible designs, including Tern key edits |
 | WMF-006 · The Optimiser | Implemented | Compare and export three levels across all nine designs |
 | WMF-007 · The Arsenal | Implemented for nine originals | Search and organise the collection, then export illustrated packs offline |
-| WMF-008 · The Integration Engine | Planned | Test exported assets in independent game clients |
+| WMF-008 · The Integration Engine | Implemented for three offline clients | Compare exported models, camera framing, playback and resource disposal |
 
 ## WMF-001 · The Model Foundry
 
@@ -210,7 +220,7 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R009 cover the first nine reviews. WMF-R010 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R010 cover the first ten reviews. WMF-R011 and WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
@@ -222,7 +232,7 @@ WMF-R001 through WMF-R009 cover the first nine reviews. WMF-R010 through WMF-R01
 | WMF-R007 · The Presentation Engine | Implemented first-person travel, cosmetic sway, calibrated previews, portable shots and a Three.js camera example. |
 | WMF-R008 · The Interchange | Implemented portable projects and checked static and animated GLBs, maps, orientation and playback in Blender, Three.js, Godot and 3DLab. |
 | WMF-R009 · The Arsenal | Implemented searchable inventory, rendered previews, artwork credits, tags, favourites, catalogue backups and multi-design ZIP export for WMF-007. |
-| WMF-R010 · The Integration Engine | Complete WMF-008 in RailShooterLab, PhaseOne, VANILLAJS and other existing QSOL-IMC consumers. Test scale, orientation, materials, presentation, animation and resource disposal. |
+| WMF-R010 · The Integration Engine | Implemented WMF-008 offline clients and checked orientation, framing, materials, clips and disposal. Verified selected RailShooterLab, PhaseOne, FPSJS and VANILLAJS interfaces. |
 | WMF-R011 · The Agent Workbench | Versioned JSON interfaces, procedural asset generation, headless Blender builds, inspection, batch export and SDK documentation. Evaluate a Rust CLI only if justified. |
 | WMF-R012 · The Final Qualification | Conduct artistic review, adversarial and geometry testing, interoperability and performance benchmarks, hardware checks, documentation and release preparation. |
 

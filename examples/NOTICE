@@ -1,0 +1,16 @@
+Weapon Model Foundry · WMF-R010 · QSOL-IMC
+Original examples, procedural art and GLBs distributed under Apache-2.0.
+
+FPSJS — The First-Person Foundry · QSOL-IMC · Apache-2.0
+Revision f0cc54bb5b9df01b3a65ea1c90f3cbedb43050e12c1107b0c112890bff8862e7
+modules/proving-ground/mesh.js supplies the FPSJS atlas and painter.
+modules/materials/program.js links the separate material pass.
+
+VANILLAJS · Copyright 2026 QSOL–IMC / Trent Slade and contributors.
+Apache-2.0, v3.5.0 at 9d95d74b355ec17add32db0b55f0f71130f9c004.
+modules/math/index.js and modules/render-webgl/index.js via FPSJS.
+The offline packer rewrites import specifiers only. The repository
+retains the original modules and notices in examples/vendor/fpsjs/.
+
+Three.js r169 · Copyright 2010-2024 three.js authors · MIT.
+Only the Three.js client includes the Three.js module.

@@ -31,6 +31,9 @@ python3 build.py
 "$runtime" tests/presentation.mjs
 "$runtime" tests/package.mjs
 "$runtime" tests/arsenal.mjs
+"$runtime" examples/build.mjs
+"$runtime" tests/integration.mjs
+(cd examples && sha256sum -c SHA256SUMS)
 python3 tests/arsenal.py
 (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)
 blend tests/package_blender.py | grep "Package audit"
