@@ -375,6 +375,8 @@ function prepareModel(model){
 }
 /* ARCHIVE */
 /* INTERCHANGE */
+/* ARSENAL */
+/* THUMBNAILS */
 // UI
 let gl,reflectReady=false;
 try{
@@ -643,6 +645,7 @@ $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function showDetail(){
   const {triangles,vertices,calls,bytes,original}=geometryStats();
   $('exchange').hidden=$('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
+  $('openArsenal').hidden=!Object.hasOwn(profiles,'Kestrel');
   const fmt=n=>n.toLocaleString('en-AU');
   for(const level of levels)$('lod'+level).setAttribute('aria-pressed',detail===level);
   $('viewDistance').value=distance;
@@ -806,9 +809,12 @@ $('presetFile').onchange=async()=>{
   }
 };
 window.addEventListener('keydown',e=>{
-  if($('packagePanel').open)return;
+  if($('packagePanel').open||$('arsenal').open)return;
   if(e.key==='Escape'&&modelBrush){endBrush();modelPaint(false);return;}
   if(e.altKey||e.target.matches('input,select,textarea'))return;
+  if(e.key.toLowerCase()==='a'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!$('openArsenal').hidden){
+    $('openArsenal').click();return;
+  }
   if(e.ctrlKey||e.metaKey){
     const k=e.key.toLowerCase();
     if(k==='z'||k==='y'){
@@ -827,6 +833,7 @@ window.addEventListener('keydown',e=>{
   if(mode)mode.click();
 });
 /* PACKAGE PANEL */
+/* ARSENAL PANEL */
 /* PAINT */
 /* PHOTOGRAPHY */
 /* BACKPLATE */

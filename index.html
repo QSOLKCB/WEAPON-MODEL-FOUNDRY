@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Interchange</title>
+<title>Weapon Model Foundry · The Arsenal</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -295,6 +295,98 @@ aside:has(#gamePanel:not([hidden])) #optimiser :is(.row,p){display:none}
 #packagePanel #packageCost[data-error=true]{color:#ffb398}
 #packagePanel button:disabled{opacity:.5;cursor:wait}
 @media(max-width:500px){#packagePanel{margin:auto;padding:16px}#packageFiles{padding:5px;font-size:11px}}
+#tools #openArsenal{background:#ff8456;color:#16191b;border-color:#ff8456}
+#openArsenal:before{content:'';display:inline-block;width:6px;height:6px;background:currentColor;box-shadow:8px 0,0 8px,8px 8px;margin:0 16px 6px 0}
+@media(max-width:1120px){#tools{flex-wrap:wrap}#tools .cluster:last-child{margin-left:auto}}
+@media(max-width:500px){#tools #undo span,#tools #redo span,#openArsenal:before{display:none}#tools #compare{margin:0}}
+#arsenal,#shelfEdit{border:1px solid #4b5c64;border-radius:12px;color:inherit;background:#141c21;box-shadow:0 24px 90px #0009}
+#arsenal::backdrop,#shelfEdit::backdrop{background:#060c11b8}
+#arsenal{padding:0;width:min(1340px,96vw);height:min(1150px,94dvh);max-height:98dvh;max-width:100vw;overflow:hidden;--g:22px}
+#arsenalBody{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.shelfBar,.shelfBrand,#assetFilters,.tileFoot,.tilePick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shelfBar{padding:16px var(--g)}
+.shelfBrand{margin-right:auto;gap:13px}.shelfBrand .mark{width:29px;height:24px;margin-left:3px}
+.shelfBrand h2{font-size:27px;letter-spacing:-.8px}.shelfBrand span{color:#b4c1c6}
+#arsenal button,#shelfEdit button{min-height:36px;padding:8px 13px}
+#arsenal button:disabled{opacity:.45;cursor:default}
+#arsenal #keepVariant{color:#ffbda0;background:#392720;border-color:#95573e}
+#arsenal #closeArsenal{padding:0;width:36px;font-size:23px;font-weight:400}
+#arsenal input:not([type=checkbox]),#shelfEdit input{border:1px solid #465861;background:#10181c;color:white;border-radius:6px;font:14px Arial;padding:10px 13px;min-width:0}
+#arsenal input:focus-visible,#shelfEdit input:focus-visible{outline:2px solid #ffc29b;outline-offset:1px}
+#arsenal input::placeholder{color:#a4b1b8}
+.filters{background:#1a2429;border-block:1px solid #354249;padding-block:12px}
+.filters select{height:38px;max-width:175px}
+#findAsset{flex:1 1 225px;height:38px}
+#assetFilters{border:1px solid var(--b);border-radius:6px;gap:0;background:#121a1e}
+#assetFilters button{border-color:transparent;background:transparent;font-weight:normal;padding-inline:11px}
+#assetFilters button:hover{background:#26343b}
+#assetFilters button[aria-pressed=true]{color:#ffd4bc;background:#422a20;border-color:#a36043}
+.shelfHint{padding-block:11px;justify-content:space-between;color:var(--mut);font-size:12px}
+#resultCount{font:12px monospace;color:#c6d5db}#storageHint[data-error=true],#editError{color:#ffb487}
+#catalogueGrid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
+  overflow:auto;overscroll-behavior:contain;padding:1px var(--g) var(--g);scrollbar-color:#54646c #141c21}
+#catalogueGrid:focus-visible{outline:1px solid #628996;outline-offset:-2px}
+.shelfTile{min-width:0;position:relative;align-self:start;border:1px solid #3b4950;border-radius:9px;background:#1d282e;overflow:hidden}
+.shelfTile:hover{border-color:#81939c}
+.shelfTile:has(input:checked){border-color:var(--a);box-shadow:inset 0 0 0 1px #ff845688;background:#30251f}
+#arsenal .tileOpen{padding:0;display:block;text-align:left;width:100%;border:none;background:none;color:#f5f5ef}
+#arsenal .shelfTile button:focus-visible{outline-offset:-3px}
+.tileOpen img{display:block;aspect-ratio:2/1;width:100%;height:auto;background:#202e34}
+.tileText,.tileFoot{padding:0 15px}
+.tileText{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:4px;padding-top:12px}
+.tileText strong{font-size:18px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.tileOpen:hover strong{color:#ffb591}
+.tileCategory{font-size:13px;color:#b4c4ca;font-weight:400}
+.tileFoot{justify-content:space-between;gap:4px;padding-bottom:5px}
+.tileFoot span{color:#a9bfc7;font:12px monospace;overflow-wrap:anywhere;min-width:0;flex:1}
+#arsenal .tileFoot button{padding:3px 7px;color:#b5e4d8;border:none;background:none;margin-right:-6px}
+#arsenal .tileFoot button:hover{text-decoration:underline}
+.tilePick,#arsenal .tileStar{position:absolute;top:7px;background:#0b141bca;border-radius:5px;border:1px solid #53616a;color:#e0e8e9;cursor:pointer}
+.tilePick{left:8px;height:34px;padding:6px;letter-spacing:0;gap:6px;font-weight:bold}
+.tilePick:hover,#arsenal .tileStar:hover{border-color:#ffd6b3}
+.tilePick input,#packClips input{width:17px;height:17px;margin:0}
+#arsenal .tileStar{right:8px;padding:0;width:34px;min-height:34px;font-size:21px}
+#arsenal .tileStar[aria-pressed=true]{color:#ffbc61}
+.batchBar{background:#1c262c;border-top:1px solid #405059;padding-block:13px}
+#batchCount{font-weight:bold;min-width:100px}
+#packClips{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font:13px Arial}
+#packClips[hidden]{display:none}
+#arsenal #exportBatch{margin-left:auto;padding-inline:22px;min-height:40px}
+#batchProgress:not([hidden]){position:absolute;inset:0;background:#0c171bec;display:grid;place-content:center;text-align:center;gap:20px;padding:22px;overflow-wrap:anywhere}
+#batchMeter{accent-color:var(--a);width:min(300px,75vw)}
+#shelfEdit{padding:24px;width:min(430px,94vw);overflow-wrap:anywhere}
+#shelfEdit h2{font-size:23px;margin:9px 0}
+#editInfo{white-space:pre-line;line-height:1.65;color:#c2d1d6;margin:13px 0 18px}
+#shelfEdit .row{flex-wrap:wrap;gap:8px}
+#editExtra{color:#ffbe9f}
+.emptyShelf{grid-column:1/-1;text-align:center;padding:40px 0;line-height:2;color:var(--mut)}
+@media(max-width:1070px){
+  #arsenal{--g:14px}.shelfBrand{flex:1 0 100%}.shelfBar{padding-block:9px}
+  #arsenal #closeArsenal{position:absolute;right:var(--g);top:8px}.shelfBrand{padding-right:40px}
+  #catalogueGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #assetFilters{flex:1 0 100%}#assetFilters button{flex:1}
+}
+@media(max-width:690px){
+  #arsenal{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;--g:10px}
+  #catalogueGrid{grid-template-columns:1fr}
+  #arsenalBody{display:flex;flex-direction:column;overflow:auto}
+  #catalogueGrid{overflow:visible;flex:1}
+  .shelfBar{gap:5px}.shelfBrand{gap:7px}.shelfBrand h2{font-size:21px}
+  #arsenal .shelfBar button,#arsenal .filters select{font-size:12px;padding:7px 9px}
+  #arsenal #closeArsenal{font-size:22px;padding:0}
+  .shelfBrand span{font-size:12px;flex:1 0 90%}
+  #findAsset{flex-basis:100%}.filters select{flex:1;max-width:none}
+  #arsenal #assetFilters button{font-size:11px;padding-inline:1px}
+  .batchBar{position:sticky;bottom:0;z-index:1}
+  #batchCount{flex:1 0 100%;font-size:13px}
+  #arsenal #exportBatch{padding:8px 12px}
+  #packClips{order:2}
+}
+@media(max-height:540px){
+  #arsenalBody{display:block;overflow:auto}
+  #catalogueGrid{overflow:visible}
+}
+
 </style><!--
 The MIT License
 
@@ -324,9 +416,10 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R008</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R009</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <div id="tools" role="group" aria-label="Design tools">
 <div class="cluster">
+<button id="openArsenal" title="Browse the offline inventory (A)" aria-haspopup="dialog">Arsenal</button>
 <button id="undo" aria-label="Undo" title="Undo (Ctrl or Command Z)">↶<span> Undo</span></button><button id="redo" aria-label="Redo" title="Redo (Ctrl or Command Shift Z)">↷<span> Redo</span></button>
 <select id="history" aria-label="Design history"></select>
 <button id="compare" aria-pressed="false" title="Pin this pose as A and keep editing B">Compare</button>
@@ -335,6 +428,50 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <input hidden type="file" id="presetFile" accept=".json,.zip,application/json,application/zip">
 <button id="savePreset" title="Download a portable JSON design">Save preset ↓</button>
 <button id="exchange" aria-haspopup="dialog">Interchange</button></div></div>
+<dialog id="arsenal" aria-labelledby="arsenalTitle">
+<div id="arsenalBody">
+<div class="shelfBar">
+<div class="shelfBrand"><i class="mark"></i><h2 id="arsenalTitle">The Arsenal</h2><span id="totalDesigns"></span></div>
+<button id="keepVariant">+ Save current</button>
+<button id="saveCatalogue" title="Back up all metadata, favourites, tags and editable presets">Catalogue ↓</button>
+<button id="loadCatalogue">Restore…</button>
+<input id="catalogueFile" type="file" accept=".json,application/json" hidden>
+<button id="closeArsenal" aria-label="Close Arsenal" title="Close (Escape)">×</button>
+</div>
+<div class="shelfBar filters">
+<input type="search" autofocus id="findAsset" placeholder="Search names, parts, finishes, tags…" aria-label="Search The Arsenal">
+<select id="assetTag" aria-label="Filter by tag"></select>
+<select id="assetSort" aria-label="Sort entries"><option value="number">Catalogue order</option><option value="name">Name A–Z</option><option value="recent">Saved first</option></select>
+<div id="assetFilters" role="group" aria-label="Collection">
+<button aria-pressed="true">All</button><button>Originals</button><button>Variants</button><button>Favourites</button><button>Selected</button>
+</div></div>
+<div class="shelfBar shelfHint"><span id="resultCount" role="status"></span><span id="storageHint"></span></div>
+<div id="catalogueGrid" tabindex="0" aria-label="Catalogue results"></div>
+<div class="shelfBar batchBar">
+<div id="batchCount" aria-live="polite"></div>
+<button id="selectResults">Select results</button><button id="clearBatch">Clear</button><button id="tagBatch">Tags…</button>
+<label id="packClips" hidden><input type="checkbox" id="addClips"> Tern clips</label>
+<button class="primary" id="exportBatch">Export pack ↓</button>
+</div>
+</div>
+<div id="batchProgress" role="status" hidden><div id="batchMessage"></div><progress id="batchMeter"></progress><button id="stopBatch">Cancel</button></div>
+</dialog>
+<template id="shelfTile">
+<article class="shelfTile">
+<button class="tileOpen"><img alt="" width="480" height="240">
+<span class="tileText"><strong></strong><span class="tileCategory"></span></span></button>
+<label class="tilePick"><input type="checkbox"><span></span></label>
+<button class="tileStar" aria-pressed="false">☆</button>
+<div class="tileFoot"><span></span><button>Details</button></div>
+</article>
+</template>
+<dialog id="shelfEdit" aria-labelledby="editTitle"><form id="shelfForm">
+<small id="editGroup"></small><h2 id="editTitle"></h2>
+<div id="editInfo"></div>
+<input id="editName" autocomplete="off" required>
+<p id="editError" role="alert"></p>
+<div class="row"><button type="button" id="editCancel">Cancel</button><button type="button" id="editExtra" hidden></button><button class="primary" id="editSubmit"></button></div>
+</form></dialog>
 <dialog id="packagePanel" aria-labelledby="packageTitle">
 <div class="row"><small>Interchange / Portable ZIP</small><button id="closePackage">Close</button></div>
 <h2 id="packageTitle"></h2>
@@ -2116,6 +2253,303 @@ async function readPackage(file){
   return {source,detail:w.detail};
 }
 
+// WMF-R009. The nine original records come only from the installed masters.
+// Keep personal metadata separate so an imported catalogue cannot replace credits.
+const credits={"Kestrel":{"handoff":"001A","tags":["compact","field","enamel"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/kestrel.py","sourceSHA256":"b91fb7772ca6e765f486acff9eef17fbc578f8ac2affb1098f109ab9a42bd9be"},"Tern":{"handoff":"002A","tags":["rescue","ceramic","animated"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/tern.json","sourceSHA256":"02fcb4e501a7406d92cc3d5db8fbdede84629a14180cde3a44738ff3b7c37b08"},"Swift":{"handoff":"002B","tags":["rescue","flood","loop"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/swift.json","sourceSHA256":"117b7bbba5fd44746f0696ac263204c3b2f6bc1c7efe12321a5bce435efee479"},"Heron":{"handoff":"002C","tags":["rescue","foam","twin cowl"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/heron.json","sourceSHA256":"0a34394314fef398e4a2a178f881e9a50f0dbad275ca6b3ab5a62d374d9aa03e"},"Osprey":{"handoff":"002D","tags":["survey","signal","bridge"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/osprey.json","sourceSHA256":"20561af965b85ddaa77e07b36eadbb7b07249ed4979a46fc36687347e1fef326"},"Puffin":{"handoff":"002E","tags":["coastal","lantern","crescent"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/puffin.json","sourceSHA256":"dca0db84fcff1d3dae0bfea6e7e4c9699102136f692e5c7f354cb7915a223646"},"Kingfisher":{"handoff":"002F","tags":["survey","echo","fork"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/kingfisher.json","sourceSHA256":"66d0cefefa48f5c6426e9afd8e1235ab1f51b9d9f9c524bc701737409fe1afa3"},"Ibis":{"handoff":"002G","tags":["survey","wind","vanes"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/ibis.json","sourceSHA256":"6086d83eeb659a7c6fb46a4f35563a05430198b444b4db82a4c4af9954e2158f"},"Peregrine":{"handoff":"002H","tags":["alpine","precision","shroud"],"author":"QSOL-IMC","license":"Apache-2.0","source":"art/peregrine.json","sourceSHA256":"9f750a6457069fc7eeebabbd6932b322e9cf5fbaed12cadd619c4a0ecdb9aa1b"}};
+const shelfKey='qsol.wmf.arsenal/1',shelfLimit=1024*1024,maxVariants=32;
+const emptyShelf=()=>({variants:[],favourites:[],tags:{}});
+const originalId=name=>name+'-'+catalogue[name].series;
+function originals(){
+  return Object.entries(catalogue).map(([family,spec])=>{
+    const {swatches,...parts}=spec.defaults;
+    if(spec.badges)parts.badge='None';
+    const design={format:'wmf-preset',version:1,family,parts,finish:swatches,accent:'Factory',wear:0,seed:41};
+    return {id:originalId(family),name:family+' '+spec.series,detail:'Close',design};
+  });
+}
+function records(shelf){
+  return [...originals(),...shelf.variants].map(item=>{
+    const {family}=item.design,spec=catalogue[family],credit=credits[family];
+    const silhouettes=Object.values(spec.choices).reduce((n,options)=>n*Object.keys(options).length,1);
+    const tags=[...new Set([...credit.tags,...(shelf.tags[item.id]||[])])];
+    return {...item,variant:item.id!==originalId(family),category:spec.category.split(' / ')[1],
+      favourite:shelf.favourites.includes(item.id),tags,credit,silhouettes,
+      configurations:silhouettes*(Object.keys(spec.finishes).length+liveries.size)};
+  });
+}
+function checkLabel(text,limit,field){
+  if(typeof text!=='string'||!text||text!==text.trim()||text.length>limit||/[\x00-\x1f\x7f]/.test(text))
+    throw RangeError('Use 1–'+limit+' characters for '+field);
+}
+function checkShelf(shelf){
+  requireFields(shelf,['variants','favourites','tags'],'collection');
+  if(!Array.isArray(shelf.variants)||shelf.variants.length>maxVariants)
+    throw RangeError('Keep up to '+maxVariants+' variants');
+  const ids=new Set(originals().map(o=>o.id));
+  for(const row of shelf.variants){
+    requireFields(row,['id','name','design','detail'],'variant');
+    if(typeof row.id!=='string'||!/^V[0-9]{4}$/.test(row.id)||ids.has(row.id)||!levels.includes(row.detail))
+      throw RangeError('Invalid variant ID or level');
+    checkLabel(row.name,40,'the name');
+    readPreset(JSON.stringify(row.design));
+    ids.add(row.id);
+  }
+  const f=shelf.favourites;
+  if(!Array.isArray(f)||new Set(f).size!==f.length||!f.every(id=>ids.has(id)))
+    throw RangeError('Invalid favourites');
+  if(!shelf.tags||typeof shelf.tags!=='object'||Array.isArray(shelf.tags))throw RangeError('Invalid tag list');
+  for(const [id,tags] of Object.entries(shelf.tags)){
+    if(!ids.has(id)||!Array.isArray(tags)||tags.length>8||new Set(tags).size!==tags.length)
+      throw RangeError('Keep up to eight distinct personal tags per entry');
+    for(const tag of tags)checkLabel(tag,24,'a tag');
+  }
+  return shelf;
+}
+function saveVariant(shelf,name,design,level){
+  checkLabel(name,40,'the name');
+  if(!levels.includes(level))throw RangeError('Invalid asset detail');
+  if(shelf.variants.length>=maxVariants)throw RangeError('Remove a saved variant first');
+  const used=new Set(shelf.variants.map(v=>v.id));
+  let n=1;
+  while(used.has('V'+String(n).padStart(4,'0')))n++;
+  const id='V'+String(n).padStart(4,'0');
+  shelf.variants.push({id,name,detail:level,design:structuredClone(checkDesign(design))});
+  return id;
+}
+function removeVariant(shelf,id){
+  if(!shelf.variants.some(v=>v.id===id))throw RangeError('Only saved variants can be removed');
+  shelf.variants=shelf.variants.filter(v=>v.id!==id);
+  shelf.favourites=shelf.favourites.filter(k=>k!==id);
+  delete shelf.tags[id];
+}
+function tagItems(shelf,ids,tag,remove){
+  checkLabel(tag,24,'a tag');
+  for(const id of ids){
+    const other=(shelf.tags[id]||[]).filter(v=>v!==tag);
+    if(!remove)other.push(tag);
+    if(other.length)shelf.tags[id]=other;
+    else delete shelf.tags[id];
+  }
+}
+function filterRecords(items,query,filter,tag,selected){
+  const words=query.toLowerCase().trim().split(/\s+/);
+  return items.filter(item=>{
+    if(filter==='Favourites'&&!item.favourite||filter==='Selected'&&!selected.has(item.id)||
+       filter==='Variants'&&!item.variant||filter==='Originals'&&item.variant||tag&&!item.tags.includes(tag))return false;
+    const {design:d,credit:c}=item;
+    const parts=Object.entries(d.parts).flatMap(([k,id])=>[id,catalogue[d.family].choices[k]?.[id]]);
+    const haystack=[item.id,item.name,item.category,item.detail,...item.tags,c.author,c.license,'WMF-'+c.handoff,
+      d.family,catalogue[d.family].series,...parts,d.finish,d.accent,d.texture?.material,d.texture?.pattern]
+      .join(' ').toLowerCase();
+    return words.every(word=>haystack.includes(word));
+  });
+}
+function catalogueTotals(){
+  const designs=records(emptyShelf());
+  return {designs:designs.length,
+    silhouettes:designs.reduce((n,e)=>n+e.silhouettes,0),
+    configurations:designs.reduce((n,e)=>n+e.configurations,0)};
+}
+function catalogueJSON(shelf){
+  const entries=records(checkShelf(shelf));
+  return JSON.stringify({format:'wmf-catalogue/1',...catalogueTotals(),entries,collection:shelf})+'\n';
+}
+function readCatalogue(text){
+  const data=readFileData(text,shelfLimit);
+  if(data?.format!=='wmf-catalogue/1')throw RangeError('Choose a Foundry catalogue JSON');
+  return checkShelf(data.collection);
+}
+
+// Each job has its own CPU resources. Share only the immutable source buffers,
+// profiles and pattern library with the viewport, even while a clip is playing.
+function withAsset(item,visit){
+  const d=checkDesign(item.design);
+  if(!levels.includes(item.detail))throw RangeError('Invalid asset detail');
+  const {badge='None',...parts}=d.parts;
+  const model=assembleModel(d.family,{...parts,swatches:d.finish},d.accent,new Map());
+  Object.assign(model,{badge,wear:d.wear,seed:d.seed,coat:d.texture,painted:null,
+    detail:item.detail,shadow:{},player:d.family==='Tern'?presetPlayer(d):null});
+  try{
+    const triangles=prepareModel(model);
+    return visit(model,triangles);
+  }finally{
+    releaseLevels(model.sources);
+    disposePaint(model.painted);
+    for(const material of model.materials)material.dispose();
+  }
+}
+function catalogueAsset(item,clips){
+  return withAsset(item,(model,triangles)=>{
+    const motion=Boolean(clips&&model.player);
+    const glb=packModel(model,motion,k=>coatPNG(k,model.painted));
+    const preview=thumbnail(model);
+    return {triangles,glb,preview,motion};
+  });
+}
+
+function packPage(entries){
+  // User labels and tags are text. Paths only use fixed, validated entry IDs.
+  const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const cards=entries.map(e=>`<article>
+<img width="480" height="240" src="${e.preview.path}" alt="${escape(e.name)}">
+<h2>${escape(e.name)}</h2>
+<p>${escape(e.category)} · ${escape(e.design.finish)} · ${e.detail} · ${e.triangles} triangles</p>
+<p>${escape(e.tags.join(' / '))}</p>
+<p><a href="${e.model.path}" download>${e.motion?'Animated':'Static'} GLB</a> · <a href="${e.preset.path}" download>Preset</a> · ${e.credit.author} · ${e.credit.license}</p>
+</article>`).join('\n');
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The Arsenal · QSOL-IMC</title><style>
+body{font:15px system-ui;margin:4vw;background:#11171b;color:#f2f3ed}
+a{color:#ffac88}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+article{background:#1c272d;border:1px solid #354349;break-inside:avoid}img{width:100%;height:auto}h2,p{margin:12px 16px;overflow-wrap:anywhere}
+@media print{body,article,a{background:white;color:black}}
+</style><h1>The Arsenal · ${entries.length} assets</h1>
+<a href="catalogue.json">Catalogue</a> · <a href="LICENSE">Licence</a> · <a href="SHA256SUMS">SHA-256</a>
+<p>Use Load preset in Weapon Model Foundry to edit each design. Previews show the rest pose.</p><main>${cards}</main></html>\n`;
+}
+
+async function arsenalPack(items,clips=false,progress=()=>{}){
+  const files=[],entries=[],sums=[],ids=new Set();
+  if(!items.length)throw RangeError('Select at least one entry');
+  let total=0;
+  async function add(path,bytes){
+    total+=bytes.length;
+    if(total>64*1024*1024)throw RangeError('Pack exceeds 64 MiB. Select fewer entries.');
+    const hash=await sha256(bytes);
+    files.push([path,bytes]);
+    sums.push(hash+'  '+path+'\n');
+    return {path,bytes:bytes.length,sha256:hash};
+  }
+  const license=await add('LICENSE',encode.encode(exchangeLicense));
+  for(const item of items){
+    const {id,design}=item;
+    if(typeof id!=='string'||ids.has(id)||!Object.hasOwn(credits,design.family)||
+       (id!==originalId(design.family)&&!/^V[0-9]{4}$/.test(id)))throw RangeError('Invalid pack entry');
+    ids.add(id);
+    await progress(entries.length,item);
+    const {triangles,glb,preview,motion}=catalogueAsset(item,clips);
+    const model=await add('models/'+id+'.glb',glb);
+    const image=await add('previews/'+id+'.png',preview);
+    const preset=await add('presets/'+id+'.wmf.json',encode.encode(JSON.stringify(design)+'\n'));
+    entries.push({...item,triangles,motion,model,preset,
+      preview:{...image,width:thumbW,height:thumbH,modelSHA256:model.sha256}});
+  }
+  const manifest={format:'wmf-arsenal/1',license,entries};
+  await add('catalogue.json',encode.encode(JSON.stringify(manifest,null,2)+'\n'));
+  await add('index.html',encode.encode(packPage(entries)));
+  files.push(['SHA256SUMS',encode.encode(sums.join(''))]);
+  return writeArchive(files);
+}
+
+// WMF-R009. Depth-tested orthographic proofs, following handoff/002G.
+// Rasterise the selected Three.js buffers at rest, without touching the GL
+// renderer. Four samples per pixel, linear shading, sRGB output.
+const thumbW=480,thumbH=240;
+const fromSRGB=Float32Array.from({length:256},(_,v)=>new T.Color(v/255,0,0).convertSRGBToLinear().r);
+const toSRGB=Uint8Array.from({length:4096},(_,i)=>Math.round(255*(i/4095<=.0031308?
+  12.92*i/4095:1.055*(i/4095)**(1/2.4)-.055)));
+function thumbnail(model){
+  const width=thumbW*2,height=thumbH*2;
+  const depth=new Float32Array(width*height).fill(-Infinity);
+  const rgb=new Uint8Array(depth.length*3);
+  const eye=new T.Vector3(-1,.26,-.44).normalize();
+  const right=new T.Vector3(0,1,0).cross(eye).normalize();
+  const up=eye.clone().cross(right);
+  const bounds=new T.Box3(),point=new T.Vector3(),draws=[];
+  // Project once. Fit the true outline rather than the eight AABB corners.
+  for(const group of model.root.children)if(group.visible)for(const mesh of group.children){
+    const {geometry:g,material:m}=mesh;
+    const {position:p,normal:n,color}=g.attributes;
+    const xy=new Float64Array(p.count*3),light=new Float32Array(p.count*4);
+    for(let i=0;i<p.count;i++){
+      point.fromBufferAttribute(p,i);
+      const x=point.dot(right),y=-point.dot(up),z=point.dot(eye);
+      bounds.expandByPoint(point.set(x,y,z));point.toArray(xy,i*3);
+      point.fromBufferAttribute(n,i);
+      // Broad upper key, cooler back edge and a narrow strip highlight.
+      const facing=Math.max(0,point.dot(eye));
+      const key=Math.max(0,-.61*point.x+.68*point.y-.4*point.z);
+      const edge=Math.max(0,.7*point.x+.58*point.y+.42*point.z);
+      const diffuse=.28+.87*key+.16*point.y+.67*edge;
+      const shine=Math.max(0,1-Math.abs(point.y-.53)*3)**3;
+      light[4*i]=diffuse*(m.vertexColors?color.getX(i):m.color.r);
+      light[4*i+1]=diffuse*(m.vertexColors?color.getY(i):m.color.g);
+      light[4*i+2]=diffuse*(m.vertexColors?color.getZ(i):m.color.b);
+      light[4*i+3]=.44*shine+.26*edge+.055*(1-facing)**3;
+    }
+    draws.push({g,m,xy,light});
+  }
+  const mid=bounds.getCenter(point);
+  const scale=Math.min(width*.91/(bounds.max.x-bounds.min.x),height*.78/(bounds.max.y-bounds.min.y));
+  for(const {g,m,xy,light} of draws){
+    for(let i=0;i<xy.length;i+=3){
+      xy[i]=(width-1)/2+(xy[i]-mid.x)*scale;
+      xy[i+1]=(height-1)/2+(xy[i+1]-mid.y)*scale;
+    }
+    const uv=g.attributes.uv,texture=m.map?.image,response=m.roughnessMap?.image.data;
+    const index=g.index.array;
+    for(let t=0;t<index.length;t+=3){
+      const a=index[t],b=index[t+1],c=index[t+2];
+      const x=xy[3*a],y=xy[3*a+1],z=xy[3*a+2];
+      const bx=xy[3*b]-x,by=xy[3*b+1]-y,cx=xy[3*c]-x,cy=xy[3*c+1]-y;
+      const det=bx*cy-by*cx;
+      if(det>=-1e-10)continue;
+      const x0=Math.ceil(x+Math.min(0,bx,cx)),x1=Math.floor(x+Math.max(0,bx,cx));
+      const y0=Math.ceil(y+Math.min(0,by,cy)),y1=Math.floor(y+Math.max(0,by,cy));
+      for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+        const v=((i-x)*cy-(j-y)*cx)/det,w=((j-y)*bx-(i-x)*by)/det,u=1-v-w;
+        if(u<0||v<0||w<0)continue;
+        const k=j*width+i,d=z*u+xy[3*b+2]*v+xy[3*c+2]*w;
+        if(depth[k]>=d)continue;
+        depth[k]=d;
+        let texel=0;
+        if(texture){
+          const s=uv.getX(a)*u+uv.getX(b)*v+uv.getX(c)*w;
+          const r=uv.getY(a)*u+uv.getY(b)*v+uv.getY(c)*w;
+          texel=4*(T.MathUtils.clamp(Math.floor(r*texture.height),0,texture.height-1)*texture.width+
+            T.MathUtils.clamp(Math.floor(s*texture.width),0,texture.width-1));
+        }
+        const rough=response?response[texel+1]/255:m.roughness;
+        const metal=response?response[texel+2]/255:m.metalness;
+        const gloss=(1-.85*rough)*(.66+.7*metal)*(light[4*a+3]*u+light[4*b+3]*v+light[4*c+3]*w);
+        for(let h=0;h<3;h++){
+          const base=light[4*a+h]*u+light[4*b+h]*v+light[4*c+h]*w;
+          const lit=base*(texture?fromSRGB[texture.data[texel+h]]:1)+gloss;
+          const mapped=lit<.68?lit:.68+.32*(lit-.68)/(lit-.36);
+          rgb[3*k+h]=toSRGB[Math.round(mapped*4095)];
+        }
+      }
+    }
+  }
+  // Darken small depth steps where nearby raised details overlap the coat.
+  // Samples beyond the silhouette remain clear, including the optic openings.
+  const taps=[-6,-2,3,8,-7*width,-3*width,3*width,6*width,-4*width-4,4*width+4];
+  for(let k=0;k<depth.length;k++){
+    if(depth[k]===-Infinity)continue;
+    let occlusion=0;
+    for(const tap of taps){
+      const dz=(depth[k+tap]-depth[k])*scale;
+      if(dz>1&&dz<70)occlusion+=1-dz/70;
+    }
+    const ao=1-occlusion*.055;
+    for(let i=0;i<3;i++)rgb[3*k+i]*=ao;
+  }
+  const offsets=[0,1,width,width+1],tint=[0,15,23];
+  const rows=new Uint8Array((3*thumbW+1)*thumbH);
+  for(let y=0;y<thumbH;y++)for(let x=0;x<thumbW;x++){
+    const k=2*(y*width+x),out=y*(3*thumbW+1)+1+x*3;
+    const glow=Math.max(0,1-((x/thumbW-.47)**2+(.48-y/thumbH)**2*.53)*2.7);
+    const shade=24+Math.round(42*glow)+(x%24===0&&y%24===0?14:0);
+    for(let h=0;h<3;h++){
+      const bg=shade+tint[h];
+      let sum=0;
+      for(const offset of offsets)sum+=depth[k+offset]===-Infinity?bg:rgb[(k+offset)*3+h];
+      rows[out+h]=Math.round(sum/4);
+    }
+  }
+  return panelPNG(rows,null,thumbW,thumbH);
+}
+
 // UI
 let gl,reflectReady=false;
 try{
@@ -2384,6 +2818,7 @@ $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 function showDetail(){
   const {triangles,vertices,calls,bytes,original}=geometryStats();
   $('exchange').hidden=$('gameOpen').hidden=$('optimiser').hidden=!Object.hasOwn(profiles,family);
+  $('openArsenal').hidden=!Object.hasOwn(profiles,'Kestrel');
   const fmt=n=>n.toLocaleString('en-AU');
   for(const level of levels)$('lod'+level).setAttribute('aria-pressed',detail===level);
   $('viewDistance').value=distance;
@@ -2547,9 +2982,12 @@ $('presetFile').onchange=async()=>{
   }
 };
 window.addEventListener('keydown',e=>{
-  if($('packagePanel').open)return;
+  if($('packagePanel').open||$('arsenal').open)return;
   if(e.key==='Escape'&&modelBrush){endBrush();modelPaint(false);return;}
   if(e.altKey||e.target.matches('input,select,textarea'))return;
+  if(e.key.toLowerCase()==='a'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!$('openArsenal').hidden){
+    $('openArsenal').click();return;
+  }
   if(e.ctrlKey||e.metaKey){
     const k=e.key.toLowerCase();
     if(k==='z'||k==='y'){
@@ -2624,6 +3062,283 @@ for(const id of ['allLevels','withMotion','withShot'])$(id).onchange=previewPack
 $('closePackage').onclick=()=>packagePanel.close();
 packagePanel.onclose=()=>{if(!packagePanel.open)clearPackage();};
 $('loadPackage').onclick=()=>{packagePanel.close();$('presetFile').click();};
+
+// The collection is optional. Session-only edits and JSON backups still work
+// when the browser denies file-origin storage or its quota is exhausted.
+const arsenal=$('arsenal'),grid=$('catalogueGrid'),shelfEdit=$('shelfEdit');
+const batch=new Set(),tiles=new Map();
+let shelf,storedShelf,sessionOnly=false,collectionFilter='All',results=[],drawing=0,batchJob=null;
+function hint(message,error=false){
+  $('storageHint').textContent=message;
+  $('storageHint').dataset.error=String(error);
+}
+function storageStatus(){
+  hint(sessionOnly?'Session only · Download Catalogue to keep edits':'Favourites and variants saved in this browser',sessionOnly);
+}
+function loadShelf(){
+  if(sessionOnly)return;
+  try{
+    const value=localStorage.getItem(shelfKey);
+    const next=value===null?emptyShelf():checkShelf(readFileData(value,shelfLimit));
+    // An ID from another tab may now refer to a different saved design.
+    if(value!==storedShelf){batch.clear();discardTiles();}
+    storedShelf=value;shelf=next;
+  }catch{
+    shelf??=emptyShelf();
+    sessionOnly=true;
+  }
+}
+function commitShelf(next){
+  checkShelf(next);
+  if(!sessionOnly){
+    try{
+      if(localStorage.getItem(shelfKey)!==storedShelf)sessionOnly=true;
+      else{
+        const text=JSON.stringify(next);
+        localStorage.setItem(shelfKey,text);
+        storedShelf=text;
+      }
+    }catch{sessionOnly=true;}
+  }
+  shelf=next;
+  storageStatus();
+  syncShelf();
+}
+function editShelf({group,title,info,field,value,limit,action,submit,extra,alternate}){
+  $('editGroup').textContent=group;
+  $('editTitle').textContent=title;
+  $('editInfo').textContent=info;
+  $('editError').textContent='';
+  const input=$('editName');
+  input.hidden=input.disabled=!field;
+  input.value=value||'';
+  input.maxLength=limit||40;
+  input.setAttribute('aria-label',field||'Name');
+  $('editSubmit').textContent=action;
+  $('editExtra').hidden=!extra;
+  $('editExtra').textContent=extra||'';
+  function run(handler){
+    try{
+      if(handler(input.value.trim())!==false)shelfEdit.close();
+    }catch(e){$('editError').textContent=e.message;}
+  }
+  $('editExtra').onclick=()=>run(alternate);
+  $('shelfForm').onsubmit=e=>{e.preventDefault();run(submit);};
+  shelfEdit.showModal();
+  if(field){input.focus();input.select();}
+}
+$('editCancel').onclick=()=>shelfEdit.close();
+function openItem(item){
+  arsenal.close();
+  restoreDesign(item.design,'Arsenal · '+item.name);
+  selectDetail(item.detail);sync();
+}
+function discardTiles(){
+  cancelAnimationFrame(drawing);
+  for(const tile of tiles.values())if(tile.url)URL.revokeObjectURL(tile.url);
+  tiles.clear();
+}
+function describeItem(item){
+  const {design:d,credit:c}=item;
+  const spec=catalogue[d.family];
+  const parts=Object.entries(d.parts).map(([k,v])=>spec.choices[k]?.[v]??v).filter(v=>v!=='None');
+  const info=[d.family+' '+spec.series+' · '+item.category,parts.join(' / '),
+    [d.finish,d.texture?.pattern,d.accent,d.wear?d.wear+'% wear':'',item.detail].filter(Boolean).join(' · '),
+    item.silhouettes+' silhouettes · '+item.configurations+' base configurations in this family',
+    item.tags.join(' · '),'',c.author+' · '+c.license+' · WMF-'+c.handoff,c.source,'Source SHA-256 · '+c.sourceSHA256];
+  editShelf({group:item.variant?'Saved variant':'Original artwork',title:item.name,info:info.join('\n'),
+    action:'Open design',submit:()=>openItem(item),extra:item.variant?'Remove…':'',alternate:()=>{
+      // A second explicit action protects saved work.
+      shelfEdit.close();
+      editShelf({group:'Saved variant',title:'Remove '+item.name+'?',info:'This removes the saved variant and its personal tags.',
+        action:'Remove variant',submit:()=>{
+          const next=structuredClone(shelf);
+          removeVariant(next,item.id);
+          batch.delete(item.id);
+          discardTiles();commitShelf(next);
+        }});
+      return false;
+    }});
+}
+function makeTile(item){
+  const node=$('shelfTile').content.firstElementChild.cloneNode(true);
+  const at=s=>node.querySelector(s);
+  node.dataset.asset=item.id;
+  at('.tileOpen').title='Open '+item.name+' in the workshop';
+  at('.tileOpen').onclick=()=>openItem(item);
+  at('.tileText strong').textContent=item.name;
+  at('.tileCategory').textContent=item.variant?item.design.family+' · '+item.detail:item.category;
+  at('.tilePick span').textContent=item.variant?item.id:catalogue[item.design.family].category.split(' ')[0];
+  const pick=at('input'),star=at('.tileStar');
+  pick.setAttribute('aria-label','Select '+item.name);
+  pick.onchange=()=>{
+    if(pick.checked)batch.add(item.id);
+    else batch.delete(item.id);
+    if(collectionFilter==='Selected')showItems();
+    else selectionStatus();
+  };
+  star.setAttribute('aria-label','Favourite '+item.name);
+  star.onclick=()=>{
+    const next=structuredClone(shelf);
+    if(next.favourites.includes(item.id))next.favourites=next.favourites.filter(id=>id!==item.id);
+    else next.favourites.push(item.id);
+    commitShelf(next);
+    if(star.isConnected)star.focus({preventScroll:true});
+  };
+  at('.tileFoot button').setAttribute('aria-label','Details for '+item.name);
+  return {node,pick,star,image:at('img'),info:at('.tileFoot button'),stats:at('.tileFoot span')};
+}
+function selectionStatus(){
+  const hidden=batch.size-results.filter(e=>batch.has(e.id)).length;
+  $('batchCount').textContent=batch.size+' selected'+(hidden?' · '+hidden+' hidden':'');
+  $('selectResults').disabled=!results.some(item=>!batch.has(item.id));
+  for(const id of ['clearBatch','tagBatch','exportBatch'])$(id).disabled=!batch.size;
+  $('packClips').hidden=!records(shelf).some(item=>batch.has(item.id)&&item.design.family==='Tern');
+}
+function drawNext(){
+  if(!arsenal.open||batchJob)return;
+  const item=results.find(row=>!tiles.get(row.id).done);
+  if(!item)return;
+  const tile=tiles.get(item.id);
+  tile.done=true;
+  try{
+    withAsset(item,(model,triangles)=>{
+      const image=new Blob([thumbnail(model)],{type:'image/png'});
+      tile.url=URL.createObjectURL(image);
+      tile.image.src=tile.url;
+      const d=item.design;
+      tile.stats.textContent=(d.texture?.pattern??d.finish)+' · '+triangles.toLocaleString('en-AU')+' tri';
+    });
+  }catch(e){tile.stats.textContent='Preview unavailable';hint(e.message,true);}
+  drawing=requestAnimationFrame(drawNext);
+}
+function showItems(){
+  const rows=records(shelf);
+  results=filterRecords(rows,$('findAsset').value,collectionFilter,$('assetTag').value,batch);
+  const order=$('assetSort').value;
+  if(order==='name')results.sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  if(order==='recent')results.sort((a,b)=>Number(b.variant)-Number(a.variant));
+  const cards=results.map(item=>{
+    if(!tiles.has(item.id))tiles.set(item.id,makeTile(item));
+    const tile=tiles.get(item.id);
+    tile.pick.checked=batch.has(item.id);
+    tile.star.textContent=item.favourite?'★':'☆';
+    tile.star.setAttribute('aria-pressed',item.favourite);
+    tile.info.onclick=()=>describeItem(item);
+    return tile.node;
+  });
+  grid.replaceChildren(...cards);
+  if(!cards.length){
+    const empty=document.createElement('div');
+    empty.className='emptyShelf';empty.textContent='No matches. Try a different name, part or tag.';
+    grid.appendChild(empty);
+  }
+  $('resultCount').textContent=cards.length+' of '+rows.length+' entries · '+shelf.variants.length+' saved variants';
+  for(const button of $('assetFilters').querySelectorAll('button'))
+    button.setAttribute('aria-pressed',button.textContent===collectionFilter);
+  selectionStatus();
+  cancelAnimationFrame(drawing);
+  drawing=requestAnimationFrame(drawNext);
+}
+function syncShelf(){
+  const rows=records(shelf),select=$('assetTag'),tag=select.value;
+  const tags=[...new Set(rows.flatMap(e=>e.tags))].sort();
+  select.replaceChildren(new Option('All tags',''),...tags.map(t=>new Option(t,t)));
+  if(tags.includes(tag))select.value=tag;
+  for(const id of batch)if(!rows.some(item=>item.id===id))batch.delete(id);
+  showItems();
+}
+function resetFilters(){
+  $('findAsset').value=$('assetTag').value='';
+  $('assetSort').value='number';
+  collectionFilter='All';
+}
+$('openArsenal').onclick=()=>{
+  loadShelf();storageStatus();
+  const {designs,silhouettes,configurations}=catalogueTotals();
+  $('totalDesigns').textContent=designs+' originals · '+silhouettes+' silhouettes · '+configurations+' configurations';
+  arsenal.showModal();
+  resetFilters();syncShelf();grid.scrollTop=0;
+  $('findAsset').focus();
+};
+$('closeArsenal').onclick=()=>arsenal.close();
+arsenal.onclose=()=>{
+  if(arsenal.open)return;
+  stopBatch();
+  discardTiles();grid.replaceChildren();
+};
+$('findAsset').oninput=$('assetTag').onchange=$('assetSort').onchange=()=>{showItems();grid.scrollTop=0;};
+for(const button of $('assetFilters').querySelectorAll('button'))button.onclick=()=>{
+  collectionFilter=button.textContent;showItems();grid.scrollTop=0;
+};
+$('selectResults').onclick=()=>{for(const item of results)batch.add(item.id);showItems();};
+$('clearBatch').onclick=()=>{batch.clear();showItems();};
+$('tagBatch').onclick=()=>{
+  const change=(tag,remove)=>{
+    const next=structuredClone(shelf);
+    tagItems(next,batch,tag,remove);commitShelf(next);
+  };
+  editShelf({group:'Personal tags',title:batch.size+' selected',field:'Tag',limit:24,
+    info:'Add or remove one personal tag on every selected entry, including hidden results. Original tags stay in place.',
+    action:'Add tag',submit:tag=>change(tag,false),extra:'Remove tag',alternate:tag=>change(tag,true)});
+};
+$('keepVariant').onclick=()=>{
+  const d=design(),level=detail;
+  editShelf({group:'Save workshop design',title:family+' '+spec.series,field:'Variant name',
+    value:family+' · '+(coat?.pattern??d.finish),info:[d.finish,level,'Parts, finish and clip edits'].join(' · '),
+    action:'Save variant',submit:name=>{
+      const next=structuredClone(shelf);
+      const id=saveVariant(next,name,d,level);
+      resetFilters();collectionFilter='Variants';commitShelf(next);
+      tiles.get(id).node.scrollIntoView({block:'nearest'});
+    }});
+};
+$('saveCatalogue').onclick=()=>saveBlob(new Blob([catalogueJSON(shelf)],{type:'application/json'}),'Arsenal.catalogue.json');
+$('loadCatalogue').onclick=()=>$('catalogueFile').click();
+$('catalogueFile').onchange=async()=>{
+  const file=$('catalogueFile').files[0];
+  if(!file)return;
+  $('catalogueFile').value='';
+  const current=shelf;
+  try{
+    if(file.size>shelfLimit)throw RangeError('Catalogue exceeds 1 MiB');
+    const next=readCatalogue(await file.text());
+    if(!arsenal.open||shelfEdit.open||current!==shelf||batchJob)return;
+    editShelf({group:'Restore catalogue',title:'Replace your collection?',
+      info:'Replace saved variants, tags and favourites with '+next.variants.length+' variants and '+
+        next.favourites.length+' favourites from '+file.name+'? Built-in artwork is unchanged.',
+      action:'Replace collection',submit:()=>{
+        discardTiles();batch.clear();resetFilters();commitShelf(next);
+      }});
+  }catch(e){hint('Catalogue not loaded · '+e.message,true);}
+};
+function stopBatch(){
+  batchJob=null;$('batchProgress').hidden=true;$('arsenalBody').inert=false;
+  if(arsenal.open){$('exportBatch').focus();drawing=requestAnimationFrame(drawNext);}
+}
+$('stopBatch').onclick=stopBatch;
+arsenal.oncancel=e=>{if(batchJob){e.preventDefault();stopBatch();}};
+$('exportBatch').onclick=async()=>{
+  if(batchJob||!batch.size)return;
+  const job=batchJob=Symbol();
+  const selected=records(shelf).filter(item=>batch.has(item.id));
+  cancelAnimationFrame(drawing);
+  $('arsenalBody').inert=true;$('batchProgress').hidden=false;$('stopBatch').focus();
+  $('batchMeter').max=selected.length;
+  try{
+    const zip=await arsenalPack(selected,$('addClips').checked,async(i,item)=>{
+      if(job!==batchJob)throw Error('Cancelled');
+      $('batchMessage').textContent=(i+1)+' / '+selected.length+' · '+item.name;
+      $('batchMeter').value=i;
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      if(job!==batchJob)throw Error('Cancelled');
+    });
+    if(job!==batchJob||!arsenal.open)return;
+    saveBlob(zip,'Arsenal-'+selected.length+'.zip');
+    hint(selected.length+' assets · '+zip.size.toLocaleString('en-AU')+' bytes · Includes licence and checksums');
+  }catch(e){if(job===batchJob)hint(e.message,true);}
+  finally{if(job===batchJob)stopBatch();}
+};
 
 // Texture Foundry controls. The panel and the live canvas write the same
 // projected coordinates. Brush settings are tools, only marks enter history.

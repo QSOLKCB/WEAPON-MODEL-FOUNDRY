@@ -1,0 +1,11 @@
+{
+  "Kestrel":    {"handoff":"001A","tags":["compact","field","enamel"]},
+  "Tern":       {"handoff":"002A","tags":["rescue","ceramic","animated"]},
+  "Swift":      {"handoff":"002B","tags":["rescue","flood","loop"]},
+  "Heron":      {"handoff":"002C","tags":["rescue","foam","twin cowl"]},
+  "Osprey":     {"handoff":"002D","tags":["survey","signal","bridge"]},
+  "Puffin":     {"handoff":"002E","tags":["coastal","lantern","crescent"]},
+  "Kingfisher": {"handoff":"002F","tags":["survey","echo","fork"]},
+  "Ibis":       {"handoff":"002G","tags":["survey","wind","vanes"]},
+  "Peregrine":  {"handoff":"002H","tags":["alpine","precision","shroud"]}
+}
