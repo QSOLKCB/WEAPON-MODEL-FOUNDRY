@@ -19,6 +19,7 @@ jobs:
           echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/test.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/smoke.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/geometry.mjs
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -45,9 +46,14 @@ jobs:
           python art/tern.py -- --peregrine
           python build.py --baseline
       - name: Chrome WebGL 2 offline and under project prefix
-        run: python tests/browser.py
+        run: |
+          python tests/browser.py
+          python tests/qualify.py
+          python tests/review.py index.html build/after
       - name: Re-import the published exports and the Chrome download
-        run: python art/verify.py --browser
+        run: |
+          python art/verify.py --browser
+          python tests/interchange.py
       - name: Rebuild from source with bpy and check every variant again
         run: |
           python art/kestrel.py
@@ -60,6 +66,9 @@ jobs:
           name: armoury-review
           path: |
             build/screens/
+            build/after/*.png
+            build/after/*.glb
+            build/after/metrics.json
             build/browser*.glb
             build/WMF-002*-Antigravity.zip
             index.html

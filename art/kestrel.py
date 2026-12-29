@@ -1,5 +1,5 @@
 # QSOL-IMC • Weapon Model Foundry / Apache-2.0
-# WMF-001A • revised exterior, panel spacing and silhouettes.
+# WMF-R001 • sculpted contact panels, rib spacing and Reflex trim.
 # Original decorative game mesh. Coordinates in arbitrary art units.
 # Mesh batching and bevel pattern adapted from PhaseOne scripts/art/foundry.py.
 import bpy, bmesh, math
@@ -18,11 +18,11 @@ def mat(name,c,m,r):
     return a
 coat=mat('Cerakote',0xb39c77,.34,.49)
 edge=mat('Trim',0x776850,.38,.51)
-ink=mat('Graphite',0x30363b,.63,.38)
-rub=mat('Elastomer',0x202328,.05,.76)
+ink=mat('Graphite',0x30363b,.42,.37)
+rub=mat('Elastomer',0x202328,0,.82)
 gap=mat('Recess',0x0c1014,.18,.72)
-steel=mat('Titanium',0x687179,.81,.3)
-gold=mat('Signal',0xff5724,.17,.36)
+steel=mat('Titanium',0x687179,.78,.29)
+gold=mat('Signal',0xff5724,.08,.31)
 white=mat('Stencil',0xe8e3ce,.1,.52)
 v=[]; f=[]; slots=[]; mats=[]
 def prism(a,b,m):
@@ -62,6 +62,11 @@ def finish(name,width=.012):
     bm=bmesh.new();bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0000003)
     bmesh.ops.dissolve_degenerate(bm,edges=bm.edges[:],dist=.0000003)
+    # Smooth only shallow transitions on the round collars and fasteners.
+    # Face splits keep the planar panels, chamfers and cap boundaries crisp.
+    bm.normal_update()
+    for face in bm.faces:face.smooth=True
+    for edge in bm.edges:edge.smooth=edge.calc_face_angle(math.pi)<math.radians(32)
     bm.to_mesh(obj.data);bm.free();obj.data.update()
     for arr in (v,f,slots,mats):arr.clear()
 
@@ -92,7 +97,13 @@ for s in (-1,1):
     block(steel,.144,-.105,.312*s,.227,.026,.009)
 # Broad alternating planes catch the overhead light at low render scales.
 slab(ink,-.83,.473,4.31,.088,.311,.024)
-for i in range(23):slab(ink,-2.93+i*.19,.545,.122,.068,.33,.022)
+for i in range(18):
+    # One wider shoulder every third rib gives the top edge a cadence.
+    slab(ink,-2.92+i*.245,.545,.15,.068,.36 if i%3==2 else .318,.024)
+# Recessed registration stripe along the raised shoulders.
+for s in (-1,1):
+    block(edge,.065,.362,.286*s,1.63,.053,.033,0,.44)
+    block(gold,.738,.362,.304*s,.225,.054,.012,0,.44)
 # Negative space below action
 block(ink,.086,-.683,0,.84,.088,.21,.028)
 block(ink,-.25,-.531,0,.08,.32,.206,.01,-.20)
@@ -152,10 +163,10 @@ finish('Bridge')
 # Field • sculpted cheek rest, recessed split panel and deep triangular cutout.
 side(coat,0,.466,[(1.958,.25),(2.209,.405),(3.502,.405),(3.85,.206),
                   (3.85,-.42),(3.487,-.33),(2.22,-.162),(1.958,-.098)])
-slab(rub,2.845,.405,1.266,.124,.505,.049)
+side(rub,0,.505,[(2.18,.388),(2.37,.467),(3.34,.467),(3.54,.375),(3.46,.329),(2.25,.329)])
 block(ink,3.716,-.34,0,.315,1.274,.471,.078,.083)
 block(rub,3.94,-.327,0,.192,1.439,.492,.08,.071)
-for i in range(5):block(ink,3.995+.016*i,-.796+i*.23,0,.056,.111,.39,.019,.071)
+for i in range(3):block(ink,4.024+.022*i,-.74+i*.307,0,.075,.171,.42,.029,.071)
 side(edge,0,.339,[(2.17,-.115),(2.459,-.132),(3.72,-.753),
                    (3.719,-.975),(3.383,-.905),(2.17,-.29)])
 for s in (-1,1):
@@ -163,8 +174,10 @@ for s in (-1,1):
                            (3.599,.091),(3.548,-.15),(2.29,-.007)])
     side(ink,.256*s,.017,[(2.344,.104),(2.44,.196),(3.359,.196),
                           (3.475,.071),(3.456,-.04),(2.43,.046)])
-    block(steel,2.86,.116,.266*s,.711,.037,.011,0,.52)
-    for x in (3.29,3.375):block(gold,x,.083,.266*s,.044,.111,.014,0,-.45)
+    # Continuous enamel keyline and an asymmetric, clipped alloy insert.
+    side(steel,.266*s,.012,[(2.46,.085),(2.515,.161),(3.16,.161),(3.105,.109)])
+    side(ink,.176*s,.022,[(2.56,-.364),(2.78,-.358),(3.493,-.709),(3.46,-.792)])
+    for x in (3.235,3.342):block(gold,x,.087,.267*s,.063,.155,.018,0,.43)
     for x in (2.131,3.769):stud(x,.057,s*.239,.058)
 finish('Field',.016)
 # Compact • a pair of exposed graphite bars terminating in a swept heel.
@@ -182,20 +195,29 @@ finish('PDW',.014)
 # Clear sight frame and low irons
 slab(ink,.341,.649,.855,.168,.456,.05)
 slab(steel,.33,.711,.62,.105,.393,.028)
+# A stepped enamel cartouche on the rear face. Keep the centre unobstructed.
+slab(edge,.778,.647,.055,.135,.408,.041)
+slab(gap,.808,.647,.016,.088,.328,.027)
+slab(steel,.817,.647,.013,.034,.234,.012)
+for i in (-1,0,1):
+    cross(gold,.827,.012,[(.615,.052*i-.024),(.615,.052*i+.004),
+                           (.679,.052*i+.024),(.679,.052*i-.004)])
 for s in (-1,1):
     block(ink,.275,.931,.196*s,.34,.48,.067,.044,-.306)
     block(edge,.255,.977,.232*s,.223,.327,.025,.048,-.306)
     block(ink,.233,1.017,.247*s,.143,.16,.016,.042,-.306)
     # Rear facets frame the sight without crossing the clear central channel.
-    block(steel,.399,1.042,.196*s,.026,.184,.073,.009,-.306)
-    block(gold,.41,1.027,.196*s,.026,.062,.046,0,-.306)
+    block(steel,.435,.953,.197*s,.035,.324,.078,.012,-.306)
+    block(gap,.454,.957,.197*s,.013,.25,.054,0,-.306)
+    block(gold,.464,.984,.197*s,.012,.121,.032,0,-.306)
     for x in (.02,.633):stud(x,.643,.234*s)
     disc(ink,.343,.83,.246*s,.117,.097,16)
     disc(steel,.343,.83,.308*s,.016,.064,16)
     block(gap,.343,.83,.32*s,.081,.016,.01)
-    block(gold,.46,.971,.194*s,.033,.05,.035)
+    block(gold,.496,.884,.197*s,.014,.031,.032,0,-.306)
 slab(ink,.194,1.181,.333,.097,.457,.044)
-block(rub,.185,1.216,0,.197,.034,.237,.01)
+slab(edge,.203,1.197,.357,.072,.385,.031)
+slab(rub,.212,1.22,.268,.031,.228,.012)
 finish('Reflex',.012)
 for x in (-2.794,1.07):slab(ink,x,.644,.254,.155,.374,.048)
 for s in (-1,1):

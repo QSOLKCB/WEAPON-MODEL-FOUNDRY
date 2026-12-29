@@ -19,7 +19,7 @@ for(const stock of ['Field','PDW'])for(const optic of ['Reflex','Irons'])for(con
   assert.deepEqual(d.nodes.map(n=>n.name).sort(),['Body','Grip','Magazine','Fore','Bridge',stock,optic,front].sort());
   assert.deepEqual(d.materials.map(m=>m.name).sort(),['Cerakote','Trim','Graphite','Elastomer','Recess','Titanium','Signal','Stencil'].sort());
   assert(count>0 && count<=23000);
-  if(stock==='Field' && optic==='Reflex' && front==='Short')assert.equal(count,21624);
+  if(stock==='Field' && optic==='Reflex' && front==='Short')assert.equal(count,21796);
   for(const p of d.meshes.flatMap(m=>m.primitives)){
     for(const i of [p.indices,p.attributes.NORMAL,p.attributes.POSITION]){
       const a=d.accessors[i], b=d.bufferViews[a.bufferView];

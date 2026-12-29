@@ -21,6 +21,9 @@ family=Path(job['source']).stem
 if len(args)>1:
     raise SystemExit('Pass one path to a JSON art file')
 meshes=read(args[0] if args else root/'art'/job['source'],job)
+# Metallic / roughness, in linear units. Keep the submitted palette.
+response={'coat':(.14,.45),'edge':(.30,.38),'steel':(.76,.29),'ink':(.36,.39),
+          'rubber':(0,.82),'signal':(.08,.31),'dark':(.08,.69),'white':(.05,.54)}
 out=root/'build'/family
 out.mkdir(parents=True,exist_ok=True)
 for pair in [*variants, names[len(common):]]:
@@ -31,8 +34,7 @@ for pair in [*variants, names[len(common):]]:
         mat.use_nodes=True
         slots=mat.node_tree.nodes['Principled BSDF'].inputs
         slots['Base Color'].default_value=[(c/255)**2.2 for c in bytes.fromhex(value)]+[1]
-        slots['Metallic'].default_value=.72 if role=='steel' else .14
-        slots['Roughness'].default_value=.73 if role=='rubber' else .45
+        slots['Metallic'].default_value,slots['Roughness'].default_value=response[role]
         palette[role]=mat
     for name in common+pair:
         verts,faces,roles=[],[],[]
@@ -61,6 +63,10 @@ for pair in [*variants, names[len(common):]]:
         bm.from_mesh(mesh)
         bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0000003)
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+        # Share coplanar vertices. Preserve sharp bevel boundaries.
+        bm.normal_update()
+        for face in bm.faces:face.smooth=True
+        for edge in bm.edges:edge.smooth=edge.calc_face_angle(1)<.001
         bm.to_mesh(mesh)
         bm.free()
     if len(pair)>2:

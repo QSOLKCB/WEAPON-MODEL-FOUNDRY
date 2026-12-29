@@ -1,0 +1,2368 @@
+{
+  "Kestrel": {
+    "Body": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c8b75146a79046e9aa726837fc24922118969045b939d7885302557ff870aba6",
+        "count": 3788
+      },
+      "Cerakote": {
+        "flatUV": 24,
+        "seams": 0,
+        "digest": "9a01298a307d58feab5841a3b27698de66b3ceea22e467d7b3e3b9788dc8f10a",
+        "count": 92
+      },
+      "Trim": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "063186b6f313117f8bed07a1ca2326b2ba55f053eab5aae6512420b2f81475e6",
+        "count": 284
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "95686c75b7cc663c7062ef8ceb38922590cb705d4476b6b47a3d9af453c9cbdd",
+        "count": 864
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a5e2ff4612ec8bb2531813eb3f4ed2fe1f2b024e43c03ed36c85baf00d5d2935",
+        "count": 1344
+      },
+      "Signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "14ebb56407826da312de9e0514e8c592d717c5142a18fdb5ba7c7b6e9cddd5fa",
+        "count": 352
+      },
+      "Stencil": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b2045d53559dab741cfbc6b69614009add285936aa1d8ea0e9b9a986d0cc56d0",
+        "count": 168
+      }
+    },
+    "Grip": {
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "79b0adb27b1bd489305fb46e5bc26ca23311472f9f85a224bf7c0a65250aad9c",
+        "count": 1268
+      },
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e5025354f90922e59a28626dd4e452dbb107c5f08b7111b90c01ba2a03264b44",
+        "count": 368
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b1d0823be946b8db3190ee670f651b7d86cfa538c839c701a2528b85ee2e2108",
+        "count": 184
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3f7663ca2af7d5f24e8fb78562c04e2128048b0f7236ed8ae1420d26a2232ea0",
+        "count": 136
+      }
+    },
+    "Magazine": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ecb9a5a38fba2a48bdedec0af61b8eb2e36301ea9f1e13fe83c62ae4c28624f5",
+        "count": 92
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1be059af92eb18c5e211d5aceeb4b07b2e43567c7e554dcd12a11f3d107145fa",
+        "count": 644
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "41e10b4924b2c88dc036940103ef6dde47752215b35b1717f97150cb897ee840",
+        "count": 552
+      },
+      "Trim": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "629dbf57f04738a5af22215afc93db9a8250e8df359d8f8864ab4bee0e80b33c",
+        "count": 88
+      },
+      "Signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c146680213524631fd0ce713560ff30eddd831e902b60cb6565db7d80710c176",
+        "count": 56
+      }
+    },
+    "Fore": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "fd5d6a72b055fe7aa45cddc8e31628f2f35538f0df49725d8cb91e9fb1332feb",
+        "count": 772
+      },
+      "Cerakote": {
+        "flatUV": 24,
+        "seams": 0,
+        "digest": "c362e86b2ce5eee6de3edcd6d2fd5e3dc38bd55f3630099f043527daa093f8be",
+        "count": 92
+      },
+      "Trim": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "18ecb29c12bb260920167765a65062f6b33faf9a860aeff7931f60702eece7ed",
+        "count": 920
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f85b190d4d676775c221ffe43bdbacff29d740d4276438c3527fde3eb439ff78",
+        "count": 2064
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "52f2a06959d35c4efca2fc37c3addb323f2cbda7c9298193bd8fb88fcaf8b96a",
+        "count": 1048
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "94c5419aa9b0a4e1479c5051404c72d55a44d55a13b6b7c5cf7b2a18100a6b49",
+        "count": 736
+      }
+    },
+    "Short": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dd33e452dc3e51f7c94d45857dfc3838fb59827fab4b846dda0d60eee7e5d7a4",
+        "count": 124
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "615c512295cd6424ced8391cccd42f6e72e8442deb9e331b65a9da1647d91838",
+        "count": 628
+      }
+    },
+    "Sleeve": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "17376f96ebeb313f3caf7d8d63da025bc5d7a2bd44a2e26329837003af75054c",
+        "count": 188
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "90f5985787def16a96ee25a459f4e8a50eb275b9b57072e06b0eea10e5ad83a7",
+        "count": 940
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "841a5d24e3c69c75b742fa4dcfbb1269fcc5fc2651574041b21e1459493581b9",
+        "count": 188
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b654fe9e586c354bea406a4e7af7665d568a04b6ef8ed2545c32489332485411",
+        "count": 140
+      }
+    },
+    "Bridge": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "530b3ed8c8606b83d8f36f2a26f34ef4c57d3ef80f340c44e6f899a03baa5142",
+        "count": 92
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5a73474613fd6e57000280b7efed344cd9561241b6f42bc999d8d35dbbc4ae74",
+        "count": 92
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ad681b3bf7cd19d5a2901258688acdc9228fca43b2f909f1b83069b0995b5639",
+        "count": 276
+      }
+    },
+    "Field": {
+      "Cerakote": {
+        "flatUV": 22,
+        "seams": 0,
+        "digest": "f080ab4b522f45a42cd2842dd52ffe6113466c6f0d109bfdd74b7200f0f7fa9b",
+        "count": 80
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0486b954bdce25df7c91bae4207e6889a74ea1f8d899997243f551d8a586c17d",
+        "count": 184
+      },
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "48faad259193ad605659476908ee55747cd25ba28879fe4fe21fac5f0582688d",
+        "count": 680
+      },
+      "Trim": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0aeb6b932c324564add2fbd2d86808be06c883fedd23a14f5b7a1d29ee255b15",
+        "count": 196
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "796c3bb0b4f545e36c01ca20de5d1087039ff0988c50375b2c1cf52f5a2b4795",
+        "count": 424
+      },
+      "Signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dc0a5b52a79f818abb9a9b18353285e685ee3c4389b4ba84a15d44e166cd5027",
+        "count": 176
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2a0b8dbf11c6cdedc1429d55dc5620c89eb4e11947861f21d719495f82fcb2c9",
+        "count": 272
+      }
+    },
+    "PDW": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8bcfeee4fda89a438d6de73ca19059afc4d80ff702bdba7c9ef8f9e20a5da6f7",
+        "count": 352
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7125261d7df2a06446a8fc8fd22f5b1dd92750e5e4e645d9ee9c7fcd68c2e5cf",
+        "count": 276
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5e0df8185600894d6178decd51a10d01cc56a8a50acc294419b19b41ca9a64b1",
+        "count": 92
+      },
+      "Trim": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "955a53226dfdb55931679f1737a083764a9be5ef716fc1da894af8d6dbe92c58",
+        "count": 184
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "61515cac86e0f682014b1c3925326fcf1090e2714b38bc0f27baef6a4b9c2d55",
+        "count": 136
+      },
+      "Signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0225d5504323492746d6f3b8ef4de405597357ea32fcf1bf77bc79aeac9fbf34",
+        "count": 56
+      }
+    },
+    "Reflex": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "24d7e623520c62d00250acc30e0ea6b36b8826a0110486000fc7fcad22547a1a",
+        "count": 800
+      },
+      "Titanium": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f84dbfaa514c81d6990c14a39386b255a697c1c9f49e70d067970f3d9ac7fe07",
+        "count": 876
+      },
+      "Trim": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "606e3b44fdbac6b87e6619218f7b2e222ee135c8359f4cf3ab52785c0de222ef",
+        "count": 184
+      },
+      "Signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "976c3f043c563f3b9cb959f9186311b1df51e491f35bbe1c97364d2dfedb7278",
+        "count": 176
+      },
+      "Recess": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "102b59ccce5ff406dde5f278fffa2bdcb4629ffe990f77af7936a2bf505028f4",
+        "count": 360
+      },
+      "Elastomer": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "cd326225124fd137111306b2a84eb21f63a3f1fb7a5e140cd417fa7eec40f7ae",
+        "count": 92
+      }
+    },
+    "Irons": {
+      "Graphite": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "26fb98efdfd3c4d5455d17d823d0ba748fe2cb2ec20cc0ee5d16868246873f3c",
+        "count": 412
+      },
+      "Stencil": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3fd9765b5f1f807e6e8b8f8b2cf9b3153d3cdca43131e2dc7c94fb5a5aaa4a3a",
+        "count": 56
+      },
+      "Signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "40110222c4cf8c82e9bf3a0aa4c70ccddc8a4638f315e38919287c60f166b5da",
+        "count": 44
+      }
+    }
+  },
+  "Tern": {
+    "Frame": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4dc6442daa9c6bfee6df01015dbf8de486b8f1268718250abf28b284596bc8cd",
+        "count": 276
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c6082b2cae0e9b274a321856cd62a761e9aa80fbedb96e5af96bd522194a334d",
+        "count": 392
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c2c44919045ad3099367c2140fb0fe39f6afcb996c1385674cc35678b9f7afed",
+        "count": 256
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0acb5e223bf70ea02f935cb8ff535337cd1fcc8c7087cb610c38308e17c63c8f",
+        "count": 184
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ecb330441f323151c23b192f4c03d09517e280a24fc8a34d0f31005821e24098",
+        "count": 104
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b93980fa881357609e60bf7c2ea8876e8c4f1ca731465902c84c93d8eee9d981",
+        "count": 292
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9fb97e84cad1fbfe6589e58f2ee781828c4ea896586773513beb8469cb881934",
+        "count": 108
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5fb1e50c24f1effde288a9fb5e6c3cf67d8b51cb7f12c4d6fe0c623a84f52433",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b11500c8514d07fed54cdd1dd78720b73ef11af6ac1a90f8d8080038671be12f",
+        "count": 44
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dd42158336cda215bf062e2278fbd4822125739aa6c489ce503c9e573661d898",
+        "count": 184
+      }
+    },
+    "Shell": {
+      "coat": {
+        "flatUV": 60,
+        "seams": 0,
+        "digest": "f6987fa65a359c583bf5250c411276946d856b63676f9a3c6f33bd02b30f714f",
+        "count": 172
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "22c56f7d2e07e921df5ea39180b8ffdb365f0e383de52bdeeb20945149d3c324",
+        "count": 220
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6543a53c3a53fc479336832d3fa9329991627ee3ac113a080c7be6a3607155fc",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "37319dfafa33f8f3d5c83279bc26cf48afbf7487cf2db088f440e67c5bcb5b04",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8120e30cb9e81befb611329f128d8790971cd3bcd21b91b0e8977b9d3b7918b8",
+        "count": 176
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9b6a679f2816e69662abb0790003e0b1e570fc6826b5c78f8f3a9c4a0d399bd8",
+        "count": 596
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8428295ff872a26cbdfb62571f1ef7cdb362f35812dec3da3db7057daa24c155",
+        "count": 184
+      }
+    },
+    "Low": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5c07d6e2ab5cc4a0d390708953f29e86e514a676650726dc20747567a72069d5",
+        "count": 144
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "738348186aa43f1670a76fc4c5169e3358b7e4ca0c665d3d0d3a904bf0ed00d8",
+        "count": 92
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "06f45d798214ff4f5107d0aa2968933213ca25fbab88bb76752d058268a229a0",
+        "count": 104
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dc4505e4badd1f182e459e280c62ad9d93348ea6cf373f93f2c10fb618634eee",
+        "count": 168
+      }
+    },
+    "Halo": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8f74c9375ac772c508b6d89cde96ea063750f105f4a7d9ff9a943010dead6216",
+        "count": 212
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7614baa1b9c894c1ff962c4b53d45ba36d47dc9d0670d7f78d87f2219ecb598e",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "61f16d5757d02545fd70c98cf3e6ebb8aa8dbd8b0a92fa367dcff4d6f476795f",
+        "count": 244
+      },
+      "coat": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1b5c3ef5182b920064894b574bec63ba1e8d48170d43ca9a0b8326ba018eab0f",
+        "count": 88
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "09ba306b23d8693bfe9641fc6ca1b5df81d60559ef01be923d9ed629a5388994",
+        "count": 100
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "22fbb85d04e473b06e7f7fb1494a455f5e187a0ee273c5284130aecb4ddf86c2",
+        "count": 88
+      }
+    },
+    "Stub": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f0fe85258171e8e518a675269caa386a4b536c9aea42c6b52e334f00d852b5ba",
+        "count": 60
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c794c3842e88c53fa5dbc28cac717873525afe32930b4334954d447aadddbd45",
+        "count": 44
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a57dd797be7668e8fea294a23d345687bc53ef401f772e864efac7e1aa2744a9",
+        "count": 44
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ffb2e129bca1f5e80d21cea1a797fb157ae43a6ce993b831f27d639a2baea47f",
+        "count": 44
+      }
+    },
+    "Sweep": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5dff92152e1fd40d4305a514d01247aba8cfc7a0c1cd10eeb36f02f3625640ee",
+        "count": 100
+      },
+      "coat": {
+        "flatUV": 32,
+        "seams": 0,
+        "digest": "160037ddba5e48a0412a33b36a1e6cdb02d9e99d35a1bb531a405df2be8c62c0",
+        "count": 96
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "256083b05e13b53a2fa02864835f64af78448f0b8f7e446ba0df284e5fc5b467",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2bc0878dd1a384d96c2e71dd2e93a8dd09111d61f307eb079df0272283dc4228",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7bdb82d4556ff75b3a42a98e07d267af5fbcbf7e2aedf2682ece3bd598f2eb1c",
+        "count": 88
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "29e69e317d8ff4fb1112e93ad39b44478abd8b1f92209c74584f0e0910d66268",
+        "count": 168
+      }
+    }
+  },
+  "Swift": {
+    "Hull": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "57517bd0ace6352dc39de7cdaf75beeb08a1c6234c176172a81bd1df53e593d0",
+        "count": 300
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "097142d7a5d7fd061f16d8a0b6c7f39e20a634174d83e53d46e5d414bf2ef4f7",
+        "count": 376
+      },
+      "coat": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ed207cd293235f16daa8474cc8279952aa8d9c3f9d0557c10a7d404486767b75",
+        "count": 200
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f40092fe1cd7b022eb4b3fc1131c033adddfebf6ec77447694af97568d37b3b9",
+        "count": 188
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2dc41295ec83e6bd8b16aaff872d7400003fc3e5301270c555556c4441d9ca7f",
+        "count": 132
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b7c87fb0dd1ee43a62af95ec0d56bf3b47f6dc0d8641eaf267cebeb0036deba3",
+        "count": 552
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "861b32bb176a779eefc6c68847e4aa73159745415f0bab4cbde1d1ed734a87e2",
+        "count": 168
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3cb1888b285f822efa7abec603e9b438d434bbc2ff094c0e58a440b8910e2f1d",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8c726a9b4da011afb893ad47922790ea2b6f1c42680ca3cbf43edccfa49a367c",
+        "count": 284
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4750e8cbd348fb848a934b537ab5ccafda86113f00790e3d65ae59f2aeb697e4",
+        "count": 100
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e133a6b701ff854479728db345d898e3740e69d4159c9bcc8461ba589c724698",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d9b10d8461580ac2cbc124ffa6e16fa402e6bc8a71a72ea73f81d8c8887407be",
+        "count": 44
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "471f93921a73808fe2a0b86aed3ea1122912a182204d4c1121b19c039ffe3cd8",
+        "count": 184
+      }
+    },
+    "Spine": {
+      "coat": {
+        "flatUV": 38,
+        "seams": 0,
+        "digest": "b07430905fb2d45a10bc3deebbe4e69a55519ed926352a1acafcbaa725464030",
+        "count": 124
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "49f59e03f4c0056d8b2b264926e8f2ab9b914569e0d5573a3ecf9cd5be9de65b",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "211917cf86b3b876bcda981e5041904d95d107c954b3f0800c9dd131780b5cbb",
+        "count": 44
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d309d755b3d741891630472c2cefc774a526b119f33dd2d583ea1489a8c863e3",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "163067a9fd6124f6ce0a63af540d1edc9b94aa5e2700776d105174abe5110c32",
+        "count": 76
+      }
+    },
+    "Blade": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "901c489d4be996236e52aff70af8792d7395f392ce80c966ef36af33aeadc64d",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e7e6a0fe446e2da4819e6aaaf8b56d20660048603fa0f68c0e40a61519af9bb4",
+        "count": 92
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7d430c07a146e41d24de7860cf7380bbd0adbcd03212f89e15a6c4f07d966bd1",
+        "count": 104
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "912d32c523ef296279eb5ace8387deac69fc1f550027f281ace03eb3d6ec1a71",
+        "count": 184
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7827b5f10a304d3c47882f906af6842df994a7a32fb5e06d5d7762b22799ccac",
+        "count": 168
+      }
+    },
+    "Arch": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2e4a9f35d862eebb9397f1e6a3d4a8c55237d015f521f6ee19094712c59cb65d",
+        "count": 200
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1a0105d69e0061a1290ef62b58e19c894c3f1bf32cbc9cf8f48eeb25d639183d",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f4f9ed941b6569eb2e5bffba3000d788fbeab16992316e733228dcf7d9e9ddd2",
+        "count": 204
+      },
+      "coat": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1b22f3b2c051d901ca1a88a7454e3371212e999685fa6828a904a68e6b1cba01",
+        "count": 88
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e6eaa62239b51b878a54f880262d70ccc7a8fb1140b8056f6221b2fa6941fe16",
+        "count": 100
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1eac371db6246ff6e2936b6527e66bea1f074074eb24d7a4e398c52196b73d0b",
+        "count": 88
+      }
+    },
+    "Loop": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7a2e2d0eeb3f1e94601bc10de13704c0f086108ccf6b197f97007839314ac0c8",
+        "count": 220
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4218ec983dac48776c3565c6b02e31476a3ca1204cab265300f3388e4b7871a2",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a78edb72ebe8cbe9660590fc42959243caf1235b4bf72f5616f90562ed5617fa",
+        "count": 264
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8a4da9a3fd0e4ea52adaa00e39212b3e01789672a321094e85fa51211948d295",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "04488bdf42a2e81ccdc301da23122d75f749109666a2afbaaf144d08633b405a",
+        "count": 88
+      }
+    },
+    "Fin": {
+      "coat": {
+        "flatUV": 32,
+        "seams": 0,
+        "digest": "4365d5cb70a0972929c425826ab691cfb35420912d0a1176481769560e174add",
+        "count": 100
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "295142a57849e2907d679e97cf3e41a403f1647be371a75a8f30235e92b64419",
+        "count": 88
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "889e18721d2cb67e5656529949e31cbe3fc283496f978ea660f8461dd0311966",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "eff9354cf6474ed5d9c7583d9c96332a400e593605301d16d8e262995def2eeb",
+        "count": 88
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "01384e98d9ff651e9efd37569d12077d9c18c1474a1a5e76a2a8c693e8546e5b",
+        "count": 184
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "377bdb27881fd5c01cb37db1dca4659f1b1836d3f93ea645272e847b51f61e2f",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "694ccbbc4fdffe64e6f1d96bb9ce2ae9af45f90303e0f4ab3bc97c0eb08d4425",
+        "count": 76
+      }
+    }
+  },
+  "Heron": {
+    "Keel": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "867350852dbf2943fff22a58b8e3a28444d4ca2a2dbf269015e315b265b29927",
+        "count": 296
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "bf28a27b21e9b85d7b240591b193d34252c13fdb3b4a18de370d32ed862b27a6",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "959a48578ce2d9c75f87e4be4d9bcdb3cf24777d0b970b2f7fd20a2c3587f819",
+        "count": 276
+      },
+      "coat": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ce2c7c4eb43d6311f199fd20fe6ecb335cb60d259ff2563443bdcf0df175b006",
+        "count": 112
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a56088b29cad05467889dce16719d71f4e127c0fc3880a4a95103bc004762f4b",
+        "count": 504
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1c9ba64ff5ae44059232a36de36043665752227805b845703b26636e27e2c231",
+        "count": 52
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e9943c941e3c3647fd3990afcc6828eebe511c835a6fd4806eea60afdbbd9c6d",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9806f2b727d634cd60d65e1862a2084ccbdf7cd1be3082c688fd515f20c7d181",
+        "count": 284
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9b387865aa38c52b4e2f8cf65d202611b422204033ce04e6611343edd2b5d43f",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "255bee2519dc95e59463698520f744a9a01a1732517a68656e689b1d54e84a19",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4dafd4d2949d99a9c0df96161bb51e5048d7e9ff87e67654d08f62f02a228bc3",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e878744186030123f7a6fe0a45d259301cf52c4f345cb131e56f77e4047e0caa",
+        "count": 76
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4999fefb8596f01f5d9453073fb20891ed68b1a5413991beb4731cea82d705b3",
+        "count": 184
+      }
+    },
+    "Cowl": {
+      "coat": {
+        "flatUV": 4,
+        "seams": 0,
+        "digest": "7786d65d998fcf4013e2e95f4e99e6edad52ded4c6466b7411f344f4fa83f4d8",
+        "count": 248
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a76754801c076d5110cb1ca245f0b97032633b5e51dc5cad1ea1eccea787d287",
+        "count": 168
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "507cf4c194136d30126bcd8f0fd3c30b565cc8219be07eeed904061eeb25eaad",
+        "count": 220
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "59451ef86ab643bc283bbb1dcb556028790ce154788b7b43506786e0ed8ded7c",
+        "count": 176
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a48a7df923b06f3447b9db4f13b6efce80ff229a80c87e4b313373d4120794ed",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d65b2624601a23101dfe8e04f2e0e5850f8ae43dce026e191b6c1cd4eba3fa3d",
+        "count": 56
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "49196324e5c4f7146f0202d9f84f017bde0d7eefd30e8e46c39de3dc226eb53a",
+        "count": 88
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ce350284141217a8a50ff3cc76ae204a9b3763e26ddf9bb23df437bfd9314b3b",
+        "count": 92
+      }
+    },
+    "Fork": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "be17d6f5e6efec30ea2565cd131e1a056120b29cdcb250ad8ae0f9b70fa6d3db",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c988987721e532c2c974b4b4d0ff2d6fb9f33ade4c59f67f3ad330ac50ec8689",
+        "count": 92
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a10def7a8ebb4b56c957a1989a02eb79771626f903156e065c24c0879b0f307d",
+        "count": 104
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e98482d62234a76716c89a6fda1713bb898c34894927580169a2b16841e1e233",
+        "count": 168
+      }
+    },
+    "Beacon": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7efdf88fc6fb3bb04372319b7410fa073e21e04e97d9d0bc954e2468c3dcfebd",
+        "count": 156
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ee48824754a803d34a79d30fe3b639fed62b42a37300deb63f605ff707b62e08",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ab300b48f647b6769fa200b0d0960e09ec329097ca3be514aef53919a87e17bd",
+        "count": 244
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "453a833617cbdce3793399262cb0a2f32238ea492133b8ee609373c9eccf499e",
+        "count": 88
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "a1117ece0e7aa8a624ca35199c06cde0b81be15aed82bfe12d5e9a3f38c69b6b",
+        "count": 44
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2d8360648948dd33aba0e3f6b9cfb5de5aef1742126298ba0668e84cbfbf44c2",
+        "count": 84
+      }
+    },
+    "Sled": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5db827a003b9566186080f94dcbf9b8b8e5891f8186de871974c6a0251f6c220",
+        "count": 220
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "423e2026c3e3ab2f41eb3bb4b5e765f4a243026dbb8ed489d37eb91404825865",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e34f6143b8b135c972523b6e521d229ff03246efa051f42488ba0e6804331f57",
+        "count": 176
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "975f170055e2aa795fb678c2ed059d72d6bd51eed5b263aa00c7957ccefa6716",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f38da160525582b8fa992aa014d7b37b889ecd616b87b6da0b1c99565dcfa7f1",
+        "count": 88
+      }
+    },
+    "Shield": {
+      "coat": {
+        "flatUV": 30,
+        "seams": 0,
+        "digest": "050454c6f7588309f657c8d43f3172025886c6c70ee6ad345cea79f7acdd6d5c",
+        "count": 112
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "37e308385750d9734d9234b7925c446e70b1c3261b19bc948fde531acd13c06e",
+        "count": 44
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9947cc5bf88fd3abb9a1af65abdd364b92fb6b7311005d90fafb4736bd177680",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5dd1acd3fdf02a604b63249c91c584fbcb2e28e28e37dc19363edbf961625324",
+        "count": 88
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9606fae4c4daa9b56aa701aeada37154c5f7df625e3d9861e4a4eee993cc7be9",
+        "count": 184
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "37307bb54bb7a2fd9ee810f8abf01336869243b134f3ce904f29bae4cff4cab1",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "46ccbf8b35c2c8501604e206760b08a70cb36a984c874aa45f62b8108f9c6528",
+        "count": 76
+      }
+    }
+  },
+  "Osprey": {
+    "Spine": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a5227ae8de957b5a56bac2517c31688837cdbd1c8c9ed3fc74c7b4e7906563fa",
+        "count": 176
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "be6b78f3c6bf82a5c40aaaeee8784615b8d57c20929176e68bbc698f348915d2",
+        "count": 144
+      },
+      "coat": {
+        "flatUV": 50,
+        "seams": 0,
+        "digest": "c5a3c649dc0847bdb6a443e2ca4b37be79c4d0799fcb03274d997526d060262e",
+        "count": 144
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0799fe8765d0ef347f42a171024e0853ac367bc35f0c348f680511bab180ad28",
+        "count": 104
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "199914086bba4efb170afca820e3efad10ecc6e9b084e087192b50c33a7880e8",
+        "count": 112
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0df305430120ffa76f2e6cf0b64575b958bf65365e9932023f5ce0494e578741",
+        "count": 184
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "486ae5745fe6822d45ef0e59e9cc266d669c20ceb5269f8b2ed01dc55c95528f",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ac4765eba71eb65dd7f4dffdfb495f271be205ec600d22d3586afa14a07214ff",
+        "count": 196
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "df981ae3e625d901629aa0b0a76b66b06b273bec3661fa49d62858bbddb33a4f",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "aa6b56233539f5f0802191224b9f0982999df94994b11eab80fdeec395d38601",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dcdde07d51ea0cfd8171612a19fe9cbcc98ca2f5e97e11541e973a7bfaf48436",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "15e8f4bf8cfc23a22ff79068d02fe8e1758156ee2e5495eefec1641e13fb91ed",
+        "count": 76
+      }
+    },
+    "Bow": {
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9a925460e73ec73de178736555ca8fc98b9dfd311ff0be6712574e42c29d88f5",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9279637dde9825fd1fd5c94cf47aa30b62612d7a79be72efb074afb1375ff4b9",
+        "count": 176
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5dd7531365060cea3b43a64a0a4fd2ffa59d8ebc939d9193662c677e1f070c17",
+        "count": 176
+      },
+      "coat": {
+        "flatUV": 58,
+        "seams": 0,
+        "digest": "ab4f9ce770a279cac651767e138597dc6c77c7b0b6eb716d17cce63ecbffeea7",
+        "count": 176
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d6f8e82dab31a650ae9a4e57cb4f6d5da381f8652ba6f783cf79ebee7e5c0525",
+        "count": 44
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "591e21acb1ea600a3c5622c85075b32d3709995f7ae535c7fb3ee08991e1984f",
+        "count": 44
+      }
+    },
+    "Notch": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "892c53e91690b197dbecbe6a0807ef7e09077dc3e6c6ec2d8fde84ecb374a055",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d784012cc11131dff41737c97135a0e1b555d57afb8c7d7cead80cec0d1da7e6",
+        "count": 92
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d278fdbe65bbc3957e85b28f203d026399c8b55ddffe82deb364baa0faf288d4",
+        "count": 104
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a8b214f575767144b0572a4731bad8c671c28e7bd8caf78a5063de0cfce3bc2b",
+        "count": 168
+      }
+    },
+    "Crown": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b82088d8d4cdb93064dc18efb1fbc34a8c86a35665e91d833954476d228e8e7d",
+        "count": 156
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c6c250c87ca8f22a60388e8da6f408a612e5e0a04843141e17c851b970779446",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "39d7d6b6718da1bf44368ac6af48f8c8a536873ff2b43901bc0d2ca331cfdf2d",
+        "count": 244
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b7d0be562f86f3bcc91f49709753ef69b1d1dbe9093b98ad80ed2fce2478349f",
+        "count": 88
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "64dc7c48f546e53756e42a9d07e5dcc94993fad2b8d44517e1f50a4575cb5a94",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4740c7e80a952eb5394969b83b719ad481a5c008ab7489e87be12992741ddc63",
+        "count": 84
+      }
+    },
+    "Arc": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "10e231df5751c4be2cfcafed9aa395769806c4c652d2ddf09dfa0f3a18f4b261",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "47eebcdc155dcf4190cfae7d5203a7d5c937ff3665f50b279cbc9d1050e35d86",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6a66b0adeb09fe543d1d613f3149b85f530d28c24cb3409ceabfe0efff07599e",
+        "count": 132
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "badb80729dabe58e3c258e26611d62af47c47f78a218071e66f6cad296beb229",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6f98dab247d0886c5021d45307055babff3bd41bf3d4a918a9ccdd51cf7b61b7",
+        "count": 88
+      }
+    },
+    "Mantle": {
+      "coat": {
+        "flatUV": 38,
+        "seams": 0,
+        "digest": "d696cc43f8e18f83c928128920508c6c3de30cddd00b7a7081f0717f8b0ab99e",
+        "count": 108
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b49f07a2e8f14dc0ce3e0de164f46f3cea6461726ee53530eb246462c54aa475",
+        "count": 44
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "628b146b350243c5092bdf6054c681dbbf6c8fba09344691428fc930a9cb5d33",
+        "count": 132
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "018f19f7b49d1485531df0b91f843480b384c76208f684d63f8eef6b296ce99e",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "28bb54c6b55cba3fc9c055e152699098b11dfe4061337d46e9a971a57f3d3cd3",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c072b6a28071ca4dfa821cbae0568e9bb41c5771273e80d742bee8b7b57b2af3",
+        "count": 76
+      }
+    }
+  },
+  "Puffin": {
+    "Body": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "816843192cd77c91edbb47f9296490e4746972380628fff1ac0d2f6870202124",
+        "count": 148
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f0e7226009a517d5b579ca749784632c6171c7b0b6f291407dc1549d5e3711de",
+        "count": 144
+      },
+      "coat": {
+        "flatUV": 24,
+        "seams": 0,
+        "digest": "4f015087671dd1892c91149da23ea5448b69b3707fa681758179341b62e7ded7",
+        "count": 72
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dd397cfa67ff5e2ecb626fceac399071d41a42f7ec6baa0794e2221ac422db69",
+        "count": 112
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b27e22016bcf822bf4ff0412357975cd189c3b52a025cd402babfa9aa66e2954",
+        "count": 112
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9863435e6c7c691cd6970cf9f9d7a91d78bf4dcc5d88a432044571eabb4feba3",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "99e9691fa6cd7228a80640e3872ff2f9db4f8593f85be96f91ede9e47e3db902",
+        "count": 196
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "eb9df6b092be32505de378346720545f5791c17b60b47f9e183660d6043ea8b7",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "65a2f1b0155bc559772ec9549a4a72dbbdad89aa66ee0863686c8e8644e6de18",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "bad5a6cbb2999beb6095d7d60780e4781e4b51ef013592bc800604b4a112d7b5",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "680e67d5e4e452eff7888b099905c24d31607dfa49f0a1af71ca42168ef4875c",
+        "count": 76
+      }
+    },
+    "Lamp": {
+      "coat": {
+        "flatUV": 56,
+        "seams": 0,
+        "digest": "59e75e5283d52c1ba43d86bb1d13f0e7a2b8463e13b4eb2604895e9a05b68ce0",
+        "count": 360
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "98fe7ca070d748caa589788d5c62c4bea83a2953eb500bcf368a378d0987cfb1",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f2f546973d0dfc7388f822d9570445a7b6310f091248a25a22b29af966855dd6",
+        "count": 152
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "dbe9b019aede8e272dbdac58bcbb4de2318eea68729b96b196cf7a4b796102ad",
+        "count": 304
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "890fb7df87a0d100bc203ff4a4c0f1849908476aac2d58ca8ad8869ee80632bb",
+        "count": 216
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6a4c53e453e2077aa2b2f4d035fe32c7f850a51f6c927fd82c309d9d2bd34600",
+        "count": 216
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "95622ebd696d1fd7c7e8afbafc6f9322377d2c7932f43a484a243ad3f8dbef80",
+        "count": 176
+      }
+    },
+    "Reed": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d9b348b3a6d213a0a37a99c76c70bbd2b14c4e974a95a0fd1448d100947dc15f",
+        "count": 44
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "bc24d16f7eb3cd28334b13d411abef075acff38a9064925ece7ca932b27bd7de",
+        "count": 76
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "10ba9607a5b2de82b88ed46ce4897d4922e0d6a736ce474b9e62b765fb493da8",
+        "count": 112
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "41b5c9ba43ab399fd6bf8049836a8cbcaaccb886cfc72847227014ac58027363",
+        "count": 88
+      }
+    },
+    "Lantern": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6bf0978fb254402e61b6ef8c6cb4128ba48ef1c0bd3ee58f2316ccabaf0215c2",
+        "count": 156
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "80410380f431192e6a291e370b8f5a7c07b44374144093ef711b10de8bb0fee2",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "971041caad206dd08c445ce7f8ecd03a0d0d6e8dfa4be37521e3a5b872409863",
+        "count": 204
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f8b40c98cb07fbe19d4b6e004fafbd3f37bc0fb03cc9e3e9cb5b426c2462fde3",
+        "count": 88
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "0a2adcfe7c7fded30974d0aad1d19224461902ffd20775de49415f6edebdc992",
+        "count": 44
+      }
+    },
+    "Bail": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a2cc09b9920e5367725ac2f8e5f84de92566e9aba5b7fd896c90a0d873517aae",
+        "count": 220
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "bd09a1b1b10fce2ebbef639d7546eaef0405b560e1860785f8ccb6b0d23b8377",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "28896fe7049f86209fbae14163246bfa4a5d9a82d5a69640514b06e0ac75757d",
+        "count": 176
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "796ca228056deb82d35522798e917744aa95086af28e10d0ef0b815884f0d354",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "c50d9a9cbdc9b2d2ddec17361bc7303bba5c1ca3204992262498682e878b9477",
+        "count": 88
+      }
+    },
+    "Float": {
+      "coat": {
+        "flatUV": 34,
+        "seams": 0,
+        "digest": "8bf870f999498915347669c34c142f6b6c3cbd53960917c97f73627383d8f977",
+        "count": 112
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e91060c0b2c99db0e649f7cff5307fd61a9903ff5611afa3da29be2fc3f147b7",
+        "count": 44
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "92bf0feb5f70a536692eeaf2fd0614607bb4474abb71bcd0f0e399952a1d5440",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e5e725ed8cb2db20357c65922a287487cbf297a3525d07fd38e91a5fbb117841",
+        "count": 88
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6038980a0fc5eb683d119ff58a70563ee633b34e78500a8069cf45264d402e73",
+        "count": 44
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "45458fbb18572992fa3deeaa6e73f86f05ad062449a5b5e9fd338630c4448224",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5d522ebe157d06d6baac814a18ef7a1e2d5e53c0d1bd51fb373b8f577b6ca476",
+        "count": 76
+      }
+    }
+  },
+  "Kingfisher": {
+    "Chassis": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3dc989fc77818483b827d9349751b0e0aaa72798484811580aed49877b2a6ace",
+        "count": 156
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2840b26ed76cf545303a2a5a10c8e6da6e74b0957edc953990a377a135a08987",
+        "count": 188
+      },
+      "coat": {
+        "flatUV": 24,
+        "seams": 0,
+        "digest": "7df5a2e339abac79cbc910ee40a6506970082df74acff1aad4b0a739a87d239c",
+        "count": 72
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b783e00b9f9f6b893baebfa146aa56275f4105954b08b91eb2d6b8962d8ad47e",
+        "count": 156
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3a959a34341c937cefde6ab8069088db9aae9cf52687eb1b411088a196f6cfb0",
+        "count": 112
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e5722c91d4fcbe54d7274c5545770ba2b3da1d9b0e76d4069737d26a4f307247",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "76fab53c31901f0a80cab3f0aa1c2a7d2f29624f60166f8b862b2f23f645f489",
+        "count": 196
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0daf7eb83559e625aa2c326bfde4c13071ecf82a9857780bcae96fdfb98c7fd2",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "8c8c575cca5cbb93c0caa7b6f8a76ba0ef1e1dacc7e463e6a174e935d2e9adc2",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "58688ea8085dbf5199bed7a5ef4c6a00b117b6a7c19a7e81c44a8ee49de72c11",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "fbade767cbde5aa6c98758f474606d6c9e2ff9c42aac041e57ecc190264aed22",
+        "count": 76
+      }
+    },
+    "Fork": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "04ce5dbdd3f190ef67d9a157f8c234762c9531f36bcd8a8afb20a5648fea0a8e",
+        "count": 44
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e7abc6a5fd9d4a3c7eeeea0f0d17ee594cb5569544808a8809650d402f911dbc",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "cd6e3d4e73f837569f5ad8fd4462ec2251b287931c6b36170d905f8df5fa126d",
+        "count": 488
+      },
+      "coat": {
+        "flatUV": 74,
+        "seams": 0,
+        "digest": "e2cce6fcbf85f8b37e2640ad3c34db5c1947942ebd687cc25f968b7dd11babda",
+        "count": 220
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0da9cd2f4c763685cb082c338fda69dfe92c228537950e5a99462de79f27d8f5",
+        "count": 156
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "18e883d69a2d16a2acdd60a2d9863f7bf262b40cd1ad16b15378d73efe276fb5",
+        "count": 268
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5c2a24d267e6b76fb316e379923201aabc432a8c44110e1c4922c8df3d0c4d8b",
+        "count": 84
+      }
+    },
+    "Skim": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "30e49892d6b3cf5925ac4cc09e5deae9919ec9c905659c3c8de478bd00c970d1",
+        "count": 44
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7a22c532c07a6dcc61965cbd7e9a7aee07487b490dcd2dc2d4eecb1107d2b525",
+        "count": 76
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "89ff0d0a04280c95e4762d150fc0fb8fb4b0eb4828eb26fd88f9492e59d25452",
+        "count": 112
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "736d3492f01b26c50c4e6d247027db5725a48678b1d223c25acaf8eaaa0696aa",
+        "count": 88
+      }
+    },
+    "Vault": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "756d43874c5ab32d5cb6d458fad3073fa4c1848abdb587b2f52d093eb5ab985a",
+        "count": 156
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0601cd934c3ddcd14ca9f1cc75615b46c9a97bf66ead072efc9f3a62b20a00e7",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9e54f351262236cd8c8a120034dac458f0efa63436891312b58d0afa1394651c",
+        "count": 204
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "6cec611870bd536b5de0af2e059d05c78ce68d59fa5928eab4ca935ea98ff383",
+        "count": 88
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "3ed51e1f0ecf60171b0752f68f56ea660beb8b5e4b6c1afdbd08a242abaeacd2",
+        "count": 44
+      }
+    },
+    "Stirrup": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4249f57111988bd6133a004a69a4a026bb07287c07bf0e66b61d222998f6f359",
+        "count": 220
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "36034564452f9fa5e7a9937c9cf3a8b3e2f812cfee5d4a452fd35fa1957c3ad9",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "93a75467a70f0bfc3dc66456f990ee66651dce9c5cd8064df7374cb59bb02a8d",
+        "count": 176
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "12fc15d46567ccd0556c349ba4076deb108f49316e8d749d07750b61316a66c5",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "36b7e9f5c34221fdf60c38cf3585e08769ba85eca20e89173d20cef2f3f1812b",
+        "count": 88
+      }
+    },
+    "Pod": {
+      "coat": {
+        "flatUV": 40,
+        "seams": 0,
+        "digest": "3553070b0d77dbc6bde0485c1bc19c7fcf9389427784b0e445fb55e3593a02a7",
+        "count": 112
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9cf2c4c2a50f6d447bc52eec621feed6794e74f070c90f6f90f1b8e64daf22e5",
+        "count": 44
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "61cc2f55545e30cc1245e5bd2843b44e9310d740fa214d7ba9100cca05912a4f",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d53b15cf58321c9fb2b86e069c0fb3167df6d7dc106be32420477472687397bb",
+        "count": 88
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5f0ac28bac292d3201f02197828ee289e0e3334f959ac613c1098984662efdbd",
+        "count": 44
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e665bfe0a949f6bbc7c9448bcd1a11136035a70ca9130c7bd2a7aee67297a213",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "816218f4f44fa1f364eebd0df00f3a39eed1f8eca286688fb42c005b5fb83498",
+        "count": 84
+      }
+    }
+  },
+  "Ibis": {
+    "Shell": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a6dce74e64e958d668d893a3a0923e90fc7beee56fb235dda12cd30b973556ec",
+        "count": 156
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3ba7cb212955be857fae8149930fcc986dc98388740720f6442a6a20432a9e54",
+        "count": 188
+      },
+      "coat": {
+        "flatUV": 24,
+        "seams": 0,
+        "digest": "93dc96275d9ad99ce95e80ec3c08b5d79bff26a28f49d940defd85c8e35d6f8d",
+        "count": 76
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "acc867248f65d2dc59120f109d2d13b213e9e3c184dae806d41c535764bd1e77",
+        "count": 148
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "340747c94d86883ee63842c922fc13a7519f978013ff8b430833a5ed05bc435e",
+        "count": 112
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9068091b1710464bae6f0e6e644893a107330799ebcee42a12f7c321a744f86c",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ad12592bd0ba415632e90905237f6465e04dc1167c005c6a672d6f098f561c59",
+        "count": 196
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "78f4eeb1a2e77e0504bed957dcbb4e57b6efc3980dbafa8fc017e1c263f18baa",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2db63c4789d8aab2e5f1b8c78e36b43f3d3ae52c0ada901b3abe7130a8dbd44a",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d2a248e0317d07b57a9df73114d4c66180c890ba1e2ca3fb05c74c0eeb9a8d4b",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "24f3f05f887e879a8102ce0571b1d8bc5a349e404738bd364ff0ba9be5963f8e",
+        "count": 76
+      }
+    },
+    "Vanes": {
+      "coat": {
+        "flatUV": 62,
+        "seams": 0,
+        "digest": "4cc28e3af1e7bce26707b29544549792c5910e6a3852b995a0cef98b9eb32902",
+        "count": 192
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e5cc395484a6f7a6b4c78559478938f861f9fd88df2597cdd6e42a3aa51f5689",
+        "count": 52
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "180c51f375af36cc23f820dbb38fa610573e851f87b6dae6c1bd96bca28a2220",
+        "count": 176
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ad35347933d3e961032d1bfeb4d8e358f239e5a3f410391cf9526a327ffb3799",
+        "count": 176
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f662e6788747bc35f38278904a666a09700ffea6a3955fcc69cc2b4c5e38f64a",
+        "count": 132
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "620482b8a6cbb5ef3b2ce5de22c433b2719d3456ba523875b90c712adb06d5d3",
+        "count": 84
+      }
+    },
+    "Sill": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f3bd20e029dd9a810db07729d049c67cf3f2eb352836c0bd93ffb564ceabfad5",
+        "count": 44
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "fed0831a90642456984cb7f590574ae951401c720955b537313bdb353a7567a9",
+        "count": 76
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "0c0b280702e42f03fe423f1e98895272d37bbba5fab790a434b35089cfe574e5",
+        "count": 112
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "48b222a73d8bb607bf9e152809d163186bbf261d1617739f2d35be1f49eb8ee9",
+        "count": 88
+      }
+    },
+    "Canopy": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "40ee1376679af8ad6467a60eda53334529c5a8255a68b9b3be7613e8a76e214e",
+        "count": 156
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a7dee2a36004ca5732b29f1a39c7ff999c7742fec1fd7f2ea4557e2003657b88",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "d5e3ac0da5aa3de413523f28c2ee4f28102d8a225a1f9fcd69d90a002f0f2827",
+        "count": 244
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2c6b0269e95b21ff088bf366302116c614e649e95d8ead0ea04fc39301d215d4",
+        "count": 88
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "76aae015a602c6e440e401bf60dd611d1e1e75d2dcf14b3bb39b341df128e738",
+        "count": 44
+      }
+    },
+    "Kite": {
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b974c48be25f0aa88633d7bfe063ac5a7e91217a72807ba656bca2c49c391ae1",
+        "count": 220
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e2fcd9dc4acb903a6e7b3205bc9d11e094a717d4d3eca38d6918fb2b21123f85",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3223eca7adff1c676592c45c9120d73af13c22cbc3d3492bd2bc5afad52d30a6",
+        "count": 176
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "2e17f2d46171d07812eaf1396ec324316f4a3aaf0983b0257bb481282306d730",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "80f1ab21e2f6b0a874ac1304e3d1deef095ff524e0b8a8ccd94de7fa942ca1c3",
+        "count": 88
+      }
+    },
+    "Keel": {
+      "coat": {
+        "flatUV": 34,
+        "seams": 0,
+        "digest": "e5deb4a08e5cc7502b4b2e5c10678a24a20817fc74ee2efbeb5b1ab90506c7af",
+        "count": 100
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "fa30b704f39abce4fe0b39028b246afc3d10eecdf31b5a2849c93f707f0848ff",
+        "count": 44
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "68231dd3f2ba15e0c0fc83acf9e609183b4222afa23c58710062756aa9d4e4ce",
+        "count": 112
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "fe821b7e113443c909f6e487bc43ec565d31b867d328dcf4b5c6219f371745bc",
+        "count": 112
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "69a437463573736fed7aaac4ad6543d6ab3871c3b7ce530f4e9ea0e10a3c4db3",
+        "count": 44
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "901054e255f9adbc47778f832365b8950f722089e40688837482d4ae23afa63f",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9e116a28077ef7bca5eb36f48ca52c2754f5b5aa8f20e84255162cb37ec6dca1",
+        "count": 84
+      }
+    }
+  },
+  "Peregrine": {
+    "Chassis": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "753c47630367efab3a02a2bf424e439fd8288a3929c856c2d6f624ce44e45143",
+        "count": 188
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9376cf20fcba45fd7ae1ef3e9a539e5d34fea7cf68c5e399d808fc4d412cf699",
+        "count": 144
+      },
+      "coat": {
+        "flatUV": 20,
+        "seams": 0,
+        "digest": "908bd644d4da4a5e063c8c88215d6618b6a526ac0b9a9516208f5323fddeaf2d",
+        "count": 64
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "04d6f1340b4794816ccfd2b50fea6b20a2e2cc6deaf2b81df990e6779ef70136",
+        "count": 192
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1c0e94931584d300c2df99002f5e6397fb7fcee3a37af9c871d531c55a4a670f",
+        "count": 104
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ceb1648ff1f7ddc538a40fd27cb94152eb649b2969944846ac5aa4799177f56a",
+        "count": 44
+      }
+    },
+    "Grip": {
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "03b39c454bc7595b9edc4a3061a195340f196e5e42d768205cd47ea00fd7b0a5",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "17b4e6fe7b6030556d93ab8ed7f3209cb0f96a892de790239fac0b14def0a521",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "5af8b0c72e669624f2f0f287460440866eb1732357c6190ef33a6faf971d2e4b",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b45a0c7a9f6b831f41a2a042d6458f4062b39bbef0640eb307e3311519271885",
+        "count": 56
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "79b11e15abaa011e36ac8a0b2e4c222506ce271cbc6b09ee89bc53b10296200c",
+        "count": 44
+      }
+    },
+    "Shroud": {
+      "coat": {
+        "flatUV": 18,
+        "seams": 0,
+        "digest": "a3e4632ad8559ad470b9efd3a85d83dca9b04574dc34034c7fb64b87506251aa",
+        "count": 52
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "de9225a53ca39e72f8d062cf1755b6b5780e0e8fc57abba15f98bd71974dced3",
+        "count": 40
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "f1bb4832d767a4210aa8009c811ec1a1a30a4540cf3b121c6c7a8feec2a4aaf1",
+        "count": 172
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b09485694e2bafbcd3a03af57a014ad7b53c6c0e8f2440cc02a6e0415cd18d0a",
+        "count": 88
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "390e650201d35aac3f3206b4f49bb4b672c3f0d11812441a5138b2789ae5c267",
+        "count": 44
+      },
+      "signal": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "4e6dde59a81d21957e1544550e3cde6910c08badd718cafbbcdfdefc38e6f871",
+        "count": 44
+      }
+    },
+    "Prism": {
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "9f9f4483c4edaf936d9abd2b7409ff3f7787a0326230f1233638d65df584c772",
+        "count": 132
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "66860b59bcbcfdce7828c20502084cfb022209bef4d1d41cb42a15250ffb3f63",
+        "count": 176
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "52e8c21670b65324a22f8eba5ecd1bf370bc6207580d6f426259f2fa02c5fb02",
+        "count": 88
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "b7ea9380fa7f11cd2c431ce0b74a9554b16d364f07cdf6557719283ffbe94bba",
+        "count": 132
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "bedf03a9a10106d74554df6076e7637b351e904987bffbd2c498cf2ca6a01050",
+        "count": 76
+      }
+    },
+    "Meridian": {
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "a6a7e9f3fa380d886f6388c975bbf9a053c2377dd98d9b89bd914ae5c02d8191",
+        "count": 176
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "fa28b825e6989685548ec0b14c82d20ab89afe1f3b7eff3697a8edffdd406a27",
+        "count": 220
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "506042a322d4068d0d40aa06522d4bba6a75811a3ba6809c0ffd08afbd168d55",
+        "count": 176
+      },
+      "coat": {
+        "flatUV": 20,
+        "seams": 0,
+        "digest": "036a994d05006aac7993bd917a9e2fd93360d0ed13a67ba9f24d4ff29a340436",
+        "count": 132
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ed6e1d3423a1c18f6e13dc011c5a294a2c3907a1b2f39cd8601cc47a09a01fec",
+        "count": 88
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "42af457670e6d249bff7135e0e800ba03338adb31ce86a16ecaf12e42ab4bcaa",
+        "count": 76
+      }
+    },
+    "Truss": {
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "602dcea512ad6d471ffe5574d82677c489431f90f3154ebae4616c9c895f328f",
+        "count": 132
+      },
+      "coat": {
+        "flatUV": 16,
+        "seams": 0,
+        "digest": "0b9c8960ec031e84250940d290e488d679d3e95a3a2c32e28eafa2e20216db1a",
+        "count": 44
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "ee3f76a3a428d99db78a764d863ea0cda74cb8962191060f9ca59e023f0fa45a",
+        "count": 176
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3af4ae3cc990d0db0108e48a6d82c01d1a09765fac2146614b8368d87ff2deee",
+        "count": 88
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "06b71bee1eab9f0e50ca09fce8c1ae2777901a4db45839f64a4f2267f322e6ed",
+        "count": 88
+      }
+    },
+    "Glacier": {
+      "coat": {
+        "flatUV": 18,
+        "seams": 0,
+        "digest": "fc48bbf317bc33a8a289d91d5414bf64c6ad2352554ce686dfa5c3bbe2eaf641",
+        "count": 52
+      },
+      "ink": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "7338a86928ec6f333cb36a21059eadc726557ff98c29289d6ef7eeeda05ef4bb",
+        "count": 88
+      },
+      "steel": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "e891a463e24855a944a0cfb55e6d2bbc4b012e22c31d8248391bb5c4d269c409",
+        "count": 44
+      },
+      "edge": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "08f1c5ff8db2ef8cc1dcc9ce30f8a861cda370b7404a7799516d6506f80d71af",
+        "count": 88
+      },
+      "dark": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "b8a92ff37f2164f1ef6ba7d9ee5092a215e2189e40267933b28c0cf6f466061b",
+        "count": 88
+      },
+      "rubber": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "3be2e2298716d1da8ab46c9a95b6c49f1a61268aff30e927dbbb335f8c256334",
+        "count": 44
+      },
+      "white": {
+        "flatUV": 0,
+        "seams": 0,
+        "digest": "1aadc5857539b52edfd4cd1e141d76e463b7d4ee1b91d95795246f7079682579",
+        "count": 76
+      }
+    }
+  }
+}

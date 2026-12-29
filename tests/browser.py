@@ -103,7 +103,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         select('families','Kestrel')
         assert page.is_visible('#stockRow')
         assert page.inner_text('#finish')=='Dune'
-        assert '21,624' in page.inner_text('#stats')
+        assert '21,796' in page.inner_text('#stats')
         return data
     def swift(tag):
         select('families','Swift')
@@ -229,7 +229,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
                 capture(f'{name}-compact-{scale}')
                 select('stock','Field')
         page.click('#reset')
-        assert '21,624' in page.inner_text('#stats')
+        assert '21,796' in page.inner_text('#stats')
         assert page.get_attribute('#eco','aria-pressed')=='false'
         skin=patterns('offline')
         assert skin==served_skin==(out/'expected-skin.glb').read_bytes()

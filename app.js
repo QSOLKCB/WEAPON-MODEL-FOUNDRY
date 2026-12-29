@@ -78,11 +78,25 @@ const catalogue={
   }
 };
 const state={},scene=new T.Scene();
-let family,spec,doc,bin,data,root,materials,finishes,coatUV;
+let family,spec,doc,bin,data,root,materials,finishes,geometry,wear=0,seed=41;
+const worn=m=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
+function validate(){
+  for(const [slot,options] of Object.entries(spec.choices))
+    if(!Object.hasOwn(options,state[slot]))throw RangeError('Unknown '+slot);
+  if(!Object.hasOwn(finishes,state.swatches)){
+    const skin=liveries.get(state.swatches);
+    if(!skin)throw RangeError('Unknown finish');
+    const image=skin.map?.image;
+    if(!skin.png?.length||image?.width!==256||image.height!==128||image.data?.length!==131072)
+      throw RangeError('Invalid finish texture');
+  }
+  if(!Number.isInteger(wear)||wear<0||wear>100||!Number.isInteger(seed)||seed<0||seed>65535)
+    throw RangeError('Invalid surface settings');
+}
 const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
 const active=name=>spec.base.includes(name)||selected().includes(name);
 const modelName=()=>family+'-'+spec.series;
-const filename=()=>[modelName(),...selected(),state.swatches].join('-')+'.glb';
+const filename=()=>[modelName(),...selected(),state.swatches].join('-')+(wear?'-Wear'+wear+'-'+seed:'')+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
   const i=spec.roles.indexOf(m.name);
@@ -93,13 +107,21 @@ function pigment(m){
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function surface(m){
   const skin=m.name===spec.roles[0]&&liveries.get(state.swatches);
+  if(!m.name||!m.pbrMetallicRoughness)throw RangeError('Invalid material');
   const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m),1]};
+  if(worn(m)){
+    pbr.baseColorFactor=[1,1,1,1]; // The tinted substrate moves into COLOR_0.
+    pbr.roughnessFactor=Math.max(.2,pbr.roughnessFactor-.08*wear/100);
+  }
   if(skin)Object.assign(pbr,{roughnessFactor:skin.roughness,metallicFactor:skin.metalness,baseColorTexture:{index:0}});
+  if(![...pbr.baseColorFactor,pbr.metallicFactor,pbr.roughnessFactor].every(x=>x>=0&&x<=1)||
+      m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
 }
 function pack(){
+  setModel();
   const skin=liveries.get(state.swatches);
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / '+(skin?'WMF-003A':'WMF-002H')+' · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function append(bytes,props={}){
     blocks.push([length,bytes]);
@@ -107,6 +129,7 @@ function pack(){
     length=(length+bytes.length+3)&~3;
     return index;
   }
+  if(wear)j.asset.extras={wear,seed};
   if(skin){
     j.images=[{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
@@ -123,13 +146,17 @@ function pack(){
     const primitives=mesh.primitives.map(p=>{
       if(!used.has(p.material)){
         const m=doc.materials[p.material];
-        used.set(p.material,j.materials.push({...m,pbrMetallicRoughness:surface(m)})-1);
+        used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m)})-1);
       }
       const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
-      if(skin&&coatUV.has(p)){
-        const uv=coatUV.get(p);
+      const {uv,color}=geometry.get(p).attributes;
+      if(skin&&uv){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
+      }
+      if(color&&worn(doc.materials[p.material])){
+        const bufferView=append(new Uint8Array(color.array.buffer),{target:34962});
+        attributes.COLOR_0=j.accessors.push({bufferView,componentType:5123,type:'VEC4',normalized:true,count:color.count})-1;
       }
       return {attributes,indices:add(p.indices),material:used.get(p.material)};
     });
@@ -146,10 +173,12 @@ function pack(){
   return out;
 }
 function restore(){
+  wear=0;seed=41;
   for(const key of Object.keys(state))delete state[key];
   Object.assign(state,spec.defaults,{modes:'Orbit'});
 }
 function choose(name){
+  if(!Object.hasOwn(catalogue,name))throw RangeError('Unknown family');
   if(root){
     scene.remove(root);
     root.traverse(obj=>obj.geometry?.dispose());
@@ -173,7 +202,7 @@ function choose(name){
   }
   const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
   const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
-  coatUV=new Map();
+  geometry=new Map();
   for (const node of doc.nodes){
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
@@ -181,9 +210,9 @@ function choose(name){
       geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
       if(doc.materials[p.material].name===spec.roles[0]){
         const uv=projectCoat(geo.attributes.position,minZ,length,spec.pivot);
-        coatUV.set(p,uv);
         geo.setAttribute('uv',uv);
       }
+      geometry.set(p,geo);
       const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
     }
   }
@@ -197,14 +226,50 @@ const key=light(-1,1,0,0xfff1da,3.3);
 key.castShadow=true;key.shadow.mapSize.set(1536,1536);
 Object.assign(key.shadow.camera,{near:.05,far:5,left:-.56,right:.56,top:.56,bottom:-.56});key.shadow.camera.updateProjectionMatrix();
 key.shadow.normalBias=.00032;key.shadow.bias=-.0001;
-light(.9,.8,-.4,0xc6e7ff,4.1);light(-.4,.32,1,0xfff8f3,1.36);
+const rim=light(.9,.8,-.4,0xc6e7ff,4.1),fill=light(-.4,.32,1,0xfff8f3,1.36);
+// Sky, ground, key, rim and camera fill in sRGB. Original is the archived rig.
+const rigs={
+  Original:[0xf4faff,0xc4c9da,0xfff1da,0xc6e7ff,0xfff8f3],
+  Neutral:[0xffffff,0xd1d1d1,0xffffff,0xffffff,0xffffff],
+  Warm:[0xffe2bd,0xc4a692,0xffbc76,0xffd8a6,0xdceaff],
+  Cool:[0xd1e7ff,0x939dc1,0x9acfff,0xc4eaff,0xffdfca]
+};
+// One linear studio panorama for the lifetime of the renderer. Three filters
+// this into a roughness-dependent reflection map on first use.
+let studio=null;
+function softboxes(){
+  const data=new Uint8Array(256*128*4);
+  for(let y=0;y<128;y++)for(let x=0;x<256;x++){
+    const height=Math.sin(Math.PI*((y+.5)/128-.5));
+    const overhead=height>.84;
+    const strip=height>-.12&&height<.68&&((x>9&&x<27)||(x>97&&x<119)||(x>175&&x<207));
+    const level=overhead?210:strip?255:height<0?9:24;
+    data.set([level,level,level,255],4*(256*y+x));
+  }
+  const map=new T.DataTexture(data,256,128);
+  map.mapping=T.EquirectangularReflectionMapping;
+  map.needsUpdate=true;
+  return map;
+}
+function illuminate(name,angle,reflect){
+  const [top,bottom,k,r,f]=rigs[name];
+  scene.environment=name!=='Original'&&reflect?studio:null;
+  scene.environmentIntensity=.62;
+  sky.color.set(top);sky.groundColor.set(bottom);
+  key.color.set(k);rim.color.set(r);fill.color.set(f);
+  const a=angle*Math.PI/180;
+  key.position.set(-Math.cos(a),.91,Math.sin(a));
+  key.shadow.needsUpdate=true;
+}
 let yaw=-.38,elevation=.229,zoom=1,eco=false,preview='Hip',drag=null;
 let centre=0,span=0;
 function camera(mode,a){
   const c=new T.PerspectiveCamera(32,a,.002,12);
   if(mode==='Hip'||mode==='ADS'){
     const ads=mode==='ADS';
-    c.fov=ads?40:58;
+    // Protect a minimum horizontal aperture on a tall viewport.
+    const half=(ads?40:58)*Math.PI/360;
+    c.fov=Math.atan(Math.tan(half)*Math.max(1,(ads?.65:1.05)/a))*360/Math.PI;
     if(ads){c.position.set(0,spec.ads[state.optic],spec.eye);}
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
@@ -216,22 +281,36 @@ function camera(mode,a){
   c.updateProjectionMatrix();c.updateMatrixWorld();return c;
 }
 function setModel(){
+  validate();
   let count=0;
   for(const g of root.children){
-    g.visible=active(g.name);
+    const show=active(g.name);
+    if(g.visible!==show)key.shadow.needsUpdate=true;
+    g.visible=show;
     if(g.visible)for(const m of g.children)count+=m.geometry.index.count/3;
   }
   const box=new T.Box3();
   for(const group of root.children)if(group.visible)box.expandByObject(group);
   const start=box.min.z,end=box.max.z;
   centre=(start+end)/2;span=end-start;
+  for(const [primitive,g] of geometry){
+    const m=doc.materials[primitive.material],enabled=worn(m);
+    const id=enabled?[state.swatches,wear,seed].join('/'):'';
+    if(g.userData.treatment!==id){
+      if(enabled)burnish(g,pigment(m),wear,seed);
+      // Retain allocated attributes until geometry.dispose releases the GPU buffers.
+      g.userData.treatment=id;
+    }
+  }
   materials.forEach((m,i)=>{
     const pbr=surface(doc.materials[i]);
     m.color.fromArray(pbr.baseColorFactor);
     m.metalness=pbr.metallicFactor??1;
     m.roughness=pbr.roughnessFactor??1;
     const map=pbr.baseColorTexture?liveries.get(state.swatches).map:null;
-    if(Boolean(map)!==Boolean(m.map))m.needsUpdate=true;
+    const colors=worn(m);
+    if(Boolean(map)!==Boolean(m.map)||m.vertexColors!==colors)m.needsUpdate=true;
+    m.vertexColors=colors;
     m.map=map;
   });
   return count;
@@ -240,16 +319,28 @@ function setModel(){
 let gl;
 try{
   gl=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+  if(gl.extensions?.has('EXT_color_buffer_float'))studio=softboxes();
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
+  // The key and the parts are static during orbit and spin.
+  key.shadow.autoUpdate=false;
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.21;
 }catch(err){$('status').textContent='WebGL 2 unavailable · GLB export still works';}
+gl?.domElement?.addEventListener('webglcontextlost',()=>{
+  $('status').textContent='WebGL context lost · GLB export still works';
+});
+gl?.domElement?.addEventListener('webglcontextrestored',()=>{
+  key.shadow.needsUpdate=true;update();
+});
 const surfaces=['stage','preview'].map(id=>$(id));
 function draw(canvas,mode){
-  if(!gl)return;
+  if(!gl||gl.getContext?.().isContextLost())return;
   const factor=Math.min(devicePixelRatio,1.75)*(eco?.65:1);
   const w=Math.max(1,Math.round(canvas.clientWidth*factor)),h=Math.max(1,Math.round(canvas.clientHeight*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   gl.setSize(w,h,false);gl.render(scene,camera(mode,w/h));
+  // Complete the shared WebGL buffer before the 2D copy and next resize.
+  // ANGLE/GL otherwise intermittently drops late material draws.
+  gl.getContext?.().finish();
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(gl.domElement,0,0);
 }
 let token=0,prev=0,refresh=true;
@@ -263,7 +354,7 @@ function paint(now){
   prev=now;
   if(refresh){draw(surfaces[1],preview);refresh=false;}
   draw(surfaces[0],state.modes);
-  if(gl)$('status').textContent='Offline  /  WebGL 2  /  '+surfaces[0].width+' × '+surfaces[0].height;
+  if(gl&&!gl.getContext?.().isContextLost())$('status').textContent='Offline  /  WebGL 2  /  '+surfaces[0].width+' × '+surfaces[0].height;
 }
 function sync(){
   const count=setModel();
@@ -273,6 +364,10 @@ function sync(){
   for(const b of $('patterns').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state.swatches);
   $('variant').textContent=Object.entries(spec.choices).map(([k,map])=>map[state[k]]).join('  /  ');
   $('finish').textContent=state.swatches;
+  $('wear').value=wear;$('amount').textContent=wear+'%';
+  $('seed').value=seed;
+  $('seed').disabled=!wear;
+  $('memory').textContent=liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
   $('eco').setAttribute('aria-pressed',eco);
   $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length)+' meshes';
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
@@ -321,14 +416,23 @@ for(const [name,skin] of liveries){
 for(const b of $('modes').querySelectorAll('button')){
   b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
 }
-$('sun').oninput=()=>{
-  const a=Number($('sun').value)*Math.PI/180;key.position.set(-Math.cos(a),.91,Math.sin(a));update();
+$('reflect').onchange=()=>$('lighting').onchange();
+$('lighting').onchange=$('sun').oninput=()=>{
+  $('reflect').disabled=!studio||$('lighting').value==='Original';
+  illuminate($('lighting').value,Number($('sun').value),$('reflect').checked);update();
 };
+$('wear').oninput=()=>{wear=Number($('wear').value);sync();};
+$('seed').onchange=()=>{
+  const value=$('seed').valueAsNumber;
+  if(Number.isInteger(value)&&value>=0&&value<=65535)seed=value;
+  sync();
+};
+$('clean').onclick=()=>{wear=0;seed=41;sync();};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 $('reset').onclick=()=>{
   restore();drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
-  $('sun').value=-36;$('sun').oninput();sync();
+  $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync();
 };
 $('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([pack()],{type:'model/gltf-binary'}));
@@ -336,6 +440,11 @@ $('save').onclick=()=>{
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 };
 const stage=surfaces[0];
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea'))return;
+  const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
+  if(mode)mode.click();
+});
 stage.onpointerdown=e=>{
   if(['Hip','ADS'].includes(state.modes))return;
   stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
