@@ -180,4 +180,22 @@ with sync_playwright() as p:
     assert download('animate') == animated
     assert not errors, errors
     print('Edited Tern pose, camera, square photo and animated GLB replay passed')
+
+    # Both panels replace Configuration. A toolbar load must exit the brush
+    # even when the shot is coated and the current family does not change.
+    for name in ('Tern', 'Vector'):
+        page.click('#textureOpen')
+        page.click('#paintToggle')
+        assert page.is_visible('#textureEditor')
+        assert page.get_attribute('#paintToggle','aria-pressed') == 'true'
+        example = Path('docs/r005')/(name+'.studio.json')
+        load(example, 'Restored shot')
+        assert page.eval_on_selector('#textureEditor','editor=>editor.hidden')
+        assert page.get_attribute('#paintToggle','aria-pressed') == 'false'
+        assert page.is_visible('#studioPanel') and page.is_visible('#studioBack')
+        assert json.loads(download('saveShot')) == json.loads(example.read_bytes())
+        page.click('#studioBack')
+        assert page.is_visible('#textureOpen')
+    assert not errors, errors
+    print('Same-family and cross-family studio shots exit the texture editor and brush')
     browser.close()
