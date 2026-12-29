@@ -61,9 +61,19 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** Reproducibility was checked within each headless Chrome renderer. A concurrent NVIDIA run of the independent Dune comparison lost late draws in one frame. The isolated run passed. Cold frames can differ from settled frames. Physical mobile, visible-window review, other GPU vendors, other browsers, deployed Pages and owner artistic approval remain open. Reflections require float colour buffers.
 
-### Next · WMF-R006 · The Optimiser
+### Sixth · Which details survive at gameplay size?
 
-Start WMF-006 with the Puffin lamp ring and Kingfisher fork. Compare close-up, world and distant geometry under matched lighting. Measure triangles, bytes, draw calls and frame times at both scales. Preserve the openings and identifying colours before setting budgets.
+**WMF-R006 · The Optimiser** implements WMF-006 for all nine families. See the [measurements and budget gates](docs/WMF-R006.md), [Puffin lamp ring](docs/r006/Puffin.jpg) and [Kingfisher fork](docs/r006/Kingfisher.jpg).
+
+- [x] Generate Close-up, World and Distant from the same artwork. Check 840 designs at each level, including all 600 base combinations, and preserve Tern animation tracks.
+- [x] Compare the original and reduced meshes at 1×, 3× and 8× under Neutral at 100% and 65%. Measure geometry, files, draw calls and warm frames on an RTX 5060 Ti and SwiftShader.
+- [x] Enforce triangle, geometry byte, primitive and GLB budgets. Reopen 31 samples in Blender and validate them in 3DLab. Reproduce the HTML and samples in a clean Blender 4.3.2 build.
+
+**Open limits.** Each GLB carries one level. Switching thresholds belong to the consumer. Draw counts and texture resolution stay fixed. Frame times varied and the benchmark covers a single prop in headless Chrome. Device-specific thresholds, physical mobile, visible-window and additional browser and GPU checks, deployed Pages and owner art review remain open.
+
+### Next · WMF-R007 · The Presentation Engine
+
+Review Hip and ADS at gameplay scale. Calibrate the viewport and transitions against existing first-person consumers and check cosmetic motion across aspect ratios. Preserve the static export transforms and compare detail levels at a shared pose.
 
 ### Portable designs and reduced models
 
@@ -94,7 +104,7 @@ Attach matched images, the model configuration, source and export hashes and any
 | WMF-003A · The Livery Lab | Implemented | Apply ten patterned finishes to 40 silhouettes and re-import textured GLBs in Blender |
 | WMF-004 · The Animator | Implemented for Tern P4 | Edit, scrub, transition and export four clips alongside static GLB |
 | WMF-005 · The Workshop | Implemented | Compare and restore compatible designs, including Tern key edits |
-| WMF-006 · The Optimiser | Planned | Generate and measure lower-detail models |
+| WMF-006 · The Optimiser | Implemented | Compare and export three levels across all nine designs |
 | WMF-007 · The Arsenal | Planned | Search a growing offline library |
 | WMF-008 · The Integration Engine | Planned | Test exported assets in independent game clients |
 
@@ -169,7 +179,7 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R005 cover the first five reviews. WMF-R006 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R006 cover the first six reviews. WMF-R007 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
@@ -177,7 +187,7 @@ WMF-R001 through WMF-R005 cover the first five reviews. WMF-R006 through WMF-R01
 | WMF-R003 · The Workshop | Implemented WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
 | WMF-R004 · The Texture Foundry | Implemented coat painting, procedural Satin, Enamel and Alloy finishes, original patterns, decals, masks and embedded colour and material maps. |
 | WMF-R005 · The Lighting Studio | Implemented local studio lights, environment reflections, shadow filters, channel inspection, turntable sheets and repeatable catalogue shots. |
-| WMF-R006 · The Optimiser | Complete WMF-006 with close-up, world and distant levels of detail. Automate reduction and budget tests while protecting silhouettes. |
+| WMF-R006 · The Optimiser | Implemented three detail levels, profile-based reduction, matched distance previews, export and budget checks for WMF-006. |
 | WMF-R007 · The Presentation Engine | Refine first-person transitions, cosmetic motion, viewport calibration, gameplay-scale previews and integration examples. |
 | WMF-R008 · The Interchange | Qualify static and animated Blender, Three.js, Godot and 3DLab exchange, materials, orientation, portable packaging and independent validation. |
 | WMF-R009 · The Arsenal | Complete WMF-007 with searchable offline inventory, thumbnails, metadata, authors and licences, favourites, tags, batch operations and catalogue export. |

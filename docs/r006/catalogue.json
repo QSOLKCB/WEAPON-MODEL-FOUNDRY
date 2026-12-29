@@ -1,0 +1,236 @@
+{
+  "Kestrel": {
+    "Close": {
+      "calls": 40,
+      "vertices": 24556,
+      "bytes": 722456,
+      "triangles": 21796,
+      "original": 21796,
+      "file": 746776
+    },
+    "World": {
+      "calls": 40,
+      "vertices": 15250,
+      "bytes": 427544,
+      "triangles": 9868,
+      "original": 21796,
+      "file": 451820
+    },
+    "Distant": {
+      "calls": 40,
+      "vertices": 12186,
+      "bytes": 335856,
+      "triangles": 7040,
+      "original": 21796,
+      "file": 361276
+    }
+  },
+  "Tern": {
+    "Close": {
+      "calls": 29,
+      "vertices": 10534,
+      "bytes": 288312,
+      "triangles": 4900,
+      "original": 4900,
+      "file": 301824
+    },
+    "World": {
+      "calls": 29,
+      "vertices": 6164,
+      "bytes": 171816,
+      "triangles": 2964,
+      "original": 4900,
+      "file": 185256
+    },
+    "Distant": {
+      "calls": 29,
+      "vertices": 2718,
+      "bytes": 75552,
+      "triangles": 1456,
+      "original": 4900,
+      "file": 93420
+    }
+  },
+  "Swift": {
+    "Close": {
+      "calls": 29,
+      "vertices": 9654,
+      "bytes": 265584,
+      "triangles": 4472,
+      "original": 4472,
+      "file": 278136
+    },
+    "World": {
+      "calls": 29,
+      "vertices": 5688,
+      "bytes": 159840,
+      "triangles": 2712,
+      "original": 4472,
+      "file": 172324
+    },
+    "Distant": {
+      "calls": 29,
+      "vertices": 2490,
+      "bytes": 69432,
+      "triangles": 1308,
+      "original": 4472,
+      "file": 87072
+    }
+  },
+  "Heron": {
+    "Close": {
+      "calls": 32,
+      "vertices": 9932,
+      "bytes": 272880,
+      "triangles": 4600,
+      "original": 4600,
+      "file": 287392
+    },
+    "World": {
+      "calls": 32,
+      "vertices": 5778,
+      "bytes": 162096,
+      "triangles": 2752,
+      "original": 4600,
+      "file": 176528
+    },
+    "Distant": {
+      "calls": 32,
+      "vertices": 2526,
+      "bytes": 70368,
+      "triangles": 1336,
+      "original": 4600,
+      "file": 89892
+    }
+  },
+  "Osprey": {
+    "Close": {
+      "calls": 29,
+      "vertices": 7038,
+      "bytes": 194704,
+      "triangles": 3256,
+      "original": 3256,
+      "file": 208044
+    },
+    "World": {
+      "calls": 29,
+      "vertices": 4064,
+      "bytes": 115408,
+      "triangles": 1936,
+      "original": 3256,
+      "file": 128652
+    },
+    "Distant": {
+      "calls": 29,
+      "vertices": 1800,
+      "bytes": 50424,
+      "triangles": 940,
+      "original": 3256,
+      "file": 68256
+    }
+  },
+  "Puffin": {
+    "Close": {
+      "calls": 28,
+      "vertices": 8184,
+      "bytes": 227496,
+      "triangles": 3884,
+      "original": 3884,
+      "file": 238700
+    },
+    "World": {
+      "calls": 28,
+      "vertices": 4422,
+      "bytes": 127080,
+      "triangles": 2196,
+      "original": 3884,
+      "file": 138228
+    },
+    "Distant": {
+      "calls": 28,
+      "vertices": 2286,
+      "bytes": 64632,
+      "triangles": 1244,
+      "original": 3884,
+      "file": 81192
+    }
+  },
+  "Kingfisher": {
+    "Close": {
+      "calls": 28,
+      "vertices": 8074,
+      "bytes": 221856,
+      "triangles": 3728,
+      "original": 3728,
+      "file": 235136
+    },
+    "World": {
+      "calls": 28,
+      "vertices": 4072,
+      "bytes": 115152,
+      "triangles": 1952,
+      "original": 3728,
+      "file": 128360
+    },
+    "Distant": {
+      "calls": 28,
+      "vertices": 2076,
+      "bytes": 57768,
+      "triangles": 1076,
+      "original": 3728,
+      "file": 75148
+    }
+  },
+  "Ibis": {
+    "Close": {
+      "calls": 27,
+      "vertices": 7092,
+      "bytes": 195168,
+      "triangles": 3272,
+      "original": 3272,
+      "file": 208224
+    },
+    "World": {
+      "calls": 27,
+      "vertices": 3642,
+      "bytes": 103176,
+      "triangles": 1740,
+      "original": 3272,
+      "file": 116160
+    },
+    "Distant": {
+      "calls": 27,
+      "vertices": 1818,
+      "bytes": 50640,
+      "triangles": 936,
+      "original": 3272,
+      "file": 67520
+    }
+  },
+  "Peregrine": {
+    "Close": {
+      "calls": 28,
+      "vertices": 6406,
+      "bytes": 176432,
+      "triangles": 2944,
+      "original": 2944,
+      "file": 190428
+    },
+    "World": {
+      "calls": 28,
+      "vertices": 3400,
+      "bytes": 96296,
+      "triangles": 1612,
+      "original": 2944,
+      "file": 110216
+    },
+    "Distant": {
+      "calls": 28,
+      "vertices": 1662,
+      "bytes": 46248,
+      "triangles": 844,
+      "original": 2944,
+      "file": 63856
+    }
+  }
+}

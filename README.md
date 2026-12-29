@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R005 · The Lighting Studio** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot.
+**WMF-R006 · The Optimiser** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot. Compare three levels of detail at gameplay sizes and export each one separately.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![Close-up and World Kingfishers side by side at the same distance](docs/r006/Kingfisher-compare.jpg)
+
+[Compare detail](#choose-a-level-of-detail) · [Optimiser report](docs/WMF-R006.md) · [Puffin ring](docs/r006/Puffin.jpg) · [Kingfisher fork](docs/r006/Kingfisher.jpg) · [Distant shot](docs/r006/Vector-Distant.studio.json)
 
 ![The painted Kestrel under the previous neutral lights and three new studio sets](docs/r005/lighting.jpg)
 
@@ -31,6 +35,15 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## Choose a level of detail
+
+1. Select **Puffin P6**, **Side** and **Compare**. Open **Optimiser** under Configuration. A keeps the original Close-up mesh. Select **World** or **Distant** for B. Watch the triangle count, vertex count, primitives and active geometry bytes change.
+2. Choose **Match level** for a fitted Side view at 1×, 3× or 8× respectively. Both sides share the camera distance. Try **65% scale** and check the orange ring. Repeat with Kingfisher K7 and look through the fork. You can set **Distance** independently in Side, Orbit and Spin. Hip and ADS use their own cameras.
+3. Export B at each level you need. Close-up keeps the original filename and bevels. World retains highlights on the painted coat and sight. Distant uses sharp edges. The smaller GLBs have a `-World` or `-Distant` suffix, also available on animated Tern. Each file contains one level. Your game chooses when to swap.
+4. **Use A** restores its design and detail at rest. **Reset**, changing families or loading a design preset starts at Close-up and 1×. To keep a particular level and distance use **Save shot**. Try loading [this painted Kestrel](docs/r006/Vector-Distant.studio.json) at Distant detail and 3× distance for inspection.
+
+See [the measured budgets](docs/WMF-R006.md#budgets) and [export guidance](art/README.md#levels-of-detail). Geometry bytes cover visible mesh buffers. Cached levels, pinned copies and textures add to memory use.
 
 ## Photograph a design
 
@@ -263,6 +276,7 @@ git diff --exit-code -- index.html
 - `bun tests/workshop.mjs` round-trips 840 part and finish combinations. `check.sh` imports both decorated examples into Blender. See [workshop verification](docs/WMF-R003.md#reproduction) for the fresh-session and rejection tests.
 - `bun tests/texture.mjs` checks both PNG encodings and all 40 silhouettes. Blender checks both embedded maps against the exported samples. See [texture reproduction](docs/WMF-R004.md#reproduction) for independent 3DLab validation and the lighting sheet.
 - `bun tests/lighting.mjs` checks framing, shot validation and GLB isolation. See [lighting reproduction](docs/WMF-R005.md#reproduction) for the archived build comparison, resource measurements and sheets.
+- `art/optimiser.py` packs the source outlines. `optimiser.js` builds indexed meshes on demand. `bun tests/optimiser.mjs` checks every detail budget and writes 31 [Blender import samples](tests/optimiser.py) under `build/lod/`. See [Optimiser reproduction](docs/WMF-R006.md#reproduction) for both renderers and matched captures.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -276,6 +290,7 @@ uv run --no-project --with playwright==1.56.0 python tests/motion_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/workshop.py
 uv run --no-project --with playwright==1.56.0 python tests/texture_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/lighting_browser.py
+uv run --no-project --with playwright==1.56.0 python tests/optimiser_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 

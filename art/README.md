@@ -61,6 +61,14 @@ Review a saved design under Neutral first. Then try Loft to check broad highligh
 
 For asset exchange, keep the design preset and GLB. To reproduce a review image, keep the [shot JSON](../docs/WMF-R005.md#shot-files) and standalone build as well. Studio sets, inspection passes and the floor never become export materials or nodes. Use **Lit model** before judging the finish. Choose **Transparent** with the floor off if a catalogue will supply its own backdrop.
 
+## Levels of detail
+
+Author in the original [Kestrel recipe](kestrel.py) or the reviewed profiles used by [the importer](tern.py). Preserve part and role names. Each reduced solid needs two matching parallel caps with a simple, nonzero outline and positive thickness along X or Z in glTF. [The packer](optimiser.py) stores cyclic coordinates at micrometre precision. Check concave corners, winding, seams and narrow gaps after quantisation. A new type of solid needs explicit packer and triangulation support.
+
+Use Close-up for hands and material review. World keeps the master coat, sight, signal and white details. Distant keeps the outlines and drops bevels. Unbevelled enamel badges stay intact. Changing level preserves the design and embedded images. Edge wear responds to the normals available on that mesh, and highlights can disappear. Inspect both the [Puffin ring](../docs/r006/Puffin-pixels.jpg) and the [Kingfisher gap](../docs/r006/Kingfisher-pixels.jpg) at actual size before approving the cheaper model.
+
+Export each required level from the same design. The separate GLBs share part names, materials, scale, axes and Tern pivots. Reduced files set `asset.extras.detail` to `World` or `Distant`. An absent field means Close-up. There is no required extension, embedded switching rule or texture downsampling. Choose switching distances in the consumer according to projected size and field of view. Keep the same pose and transform when changing meshes. Check [the budgets and reproduction steps](../docs/WMF-R006.md#budgets) after editing the profiles.
+
 ## Author a Tern clip
 
 Keep [the approved profiles](tern.json) unchanged. Edit [tern-motion.json](tern-motion.json) and repack with [build.py](../build.py). This separate file holds the named glTF pivots and the editable poses. It uses the same coordinate system as the exported meshes. The [runtime](../motion.js) samples the same curves for the two canvases and the GLB.
