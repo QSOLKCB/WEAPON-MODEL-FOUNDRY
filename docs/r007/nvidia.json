@@ -1,0 +1,164 @@
+{
+  "browser": "159.0.8154.107",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+  "original-Hip-1280": {
+    "fov": 58,
+    "eye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "sha256": "1b4d2df5d894c031324778a36da1c0793e5813ee4eaaec1c6f0b4b0ceaa5ea3e"
+  },
+  "original-Hip-832": {
+    "fov": 58,
+    "eye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "sha256": "170f87b4dda84b70f098e55785af67b8ef20bc6e545a59d471a22f5726ae99ca"
+  },
+  "original-Hip-390": {
+    "fov": 103.10593946121953,
+    "eye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "sha256": "5b6346a37b21166dd61a127e0a75421d96108433820355c2ab7fbedb5e3ed554"
+  },
+  "original-ADS-1280": {
+    "fov": 40,
+    "eye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "sha256": "e79278348f6c521ea41daf48aa1390675dc8a3c4351d6d4c1ee062cb54c967f1"
+  },
+  "original-ADS-832": {
+    "fov": 40,
+    "eye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "sha256": "40434a787d45e8ebc08bda6cd820d02af1eaa0444490bbc8b4dfc254dc48a536"
+  },
+  "original-ADS-390": {
+    "fov": 54.223512476365634,
+    "eye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "sha256": "9aaf91bb45bde22ac2fc81f4c01c3de850dc10efcbb13977deffb25fd3820c5f"
+  },
+  "current-Hip-1280": {
+    "fov": 58,
+    "eye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "sha256": "1b4d2df5d894c031324778a36da1c0793e5813ee4eaaec1c6f0b4b0ceaa5ea3e"
+  },
+  "current-Hip-832": {
+    "fov": 58,
+    "eye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "sha256": "170f87b4dda84b70f098e55785af67b8ef20bc6e545a59d471a22f5726ae99ca"
+  },
+  "current-Hip-390": {
+    "fov": 108.12400869677136,
+    "eye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "sha256": "d70d4a69c7542695d70d49e093f8dc06bea1f1224e7c449966563d739cffa4ca"
+  },
+  "current-ADS-1280": {
+    "fov": 40,
+    "eye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "sha256": "e79278348f6c521ea41daf48aa1390675dc8a3c4351d6d4c1ee062cb54c967f1"
+  },
+  "current-ADS-832": {
+    "fov": 40,
+    "eye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "sha256": "40434a787d45e8ebc08bda6cd820d02af1eaa0444490bbc8b4dfc254dc48a536"
+  },
+  "current-ADS-390": {
+    "fov": 54.223512476365634,
+    "eye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "sha256": "9aaf91bb45bde22ac2fc81f4c01c3de850dc10efcbb13977deffb25fd3820c5f"
+  },
+  "Hip": {
+    "w": 1280,
+    "h": 720,
+    "cold": {
+      "mean": 0,
+      "max": 0
+    },
+    "warm": {
+      "mean": 0,
+      "max": 0
+    },
+    "drawnTriangles": 17452
+  },
+  "ADS": {
+    "w": 1280,
+    "h": 720,
+    "cold": {
+      "mean": 0,
+      "max": 0
+    },
+    "warm": {
+      "mean": 0,
+      "max": 0
+    },
+    "drawnTriangles": 17184
+  },
+  "Pier": {
+    "w": 1280,
+    "h": 720,
+    "cold": {
+      "mean": 0,
+      "max": 0
+    },
+    "warm": {
+      "mean": 0,
+      "max": 0
+    },
+    "drawnTriangles": 3600
+  },
+  "Vector": {
+    "w": 832,
+    "h": 468,
+    "cold": {
+      "mean": 0,
+      "max": 0
+    },
+    "warm": {
+      "mean": 0,
+      "max": 0
+    },
+    "drawnTriangles": 6388
+  }
+}

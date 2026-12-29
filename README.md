@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R006 · The Optimiser** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot. Compare three levels of detail at gameplay sizes and export each one separately.
+**WMF-R007 · The Presentation Engine** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Paint the coat directly on the model, save a portable design and export its colour and material maps in one GLB. Relight a design, inspect its materials and save a repeatable catalogue shot. Compare three levels of detail at gameplay sizes and export each one separately. Preview Hip and ADS through a calibrated lens and take that camera into Three.js.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![Kestrel C9 moving between Hip and ADS in the Quay 07 preview](docs/r007/transition.gif)
+
+[First-person preview](#preview-at-gameplay-size) · [Presentation report](docs/WMF-R007.md) · [Controls](docs/r007/workshop.jpg) · [Viewport sheet](docs/r007/aspects.jpg) · [Three.js integration](docs/WMF-R007.md#threejs-consumer)
 
 ![Close-up and World Kingfishers side by side at the same distance](docs/r006/Kingfisher-compare.jpg)
 
@@ -35,6 +39,16 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## Preview at gameplay size
+
+1. Select **First-person preview** in Configuration or press **P**. Press **3** for Hip or **4** for ADS. Reverse the transition mid-move or drag **Blend** to hold a pose. **Travel** sets the duration in milliseconds. Use **Play sway** for a gentle four-second loop. Sway fades out at ADS. The ordinary Hip and ADS inspection buttons still cut directly outside this panel.
+2. Pick a viewport and try **65% scale**. The panel renders the requested buffer and fits it inside the editor. Use **Frame PNG** to see the actual pixels. Try Quay 07, Calibration grid or Transparent. The optional centre point and 5% guides stay out of the PNG.
+3. Change **World** to move the background projection independently of the prop. Adjust the Hip and ADS lenses, then shift or lower the Hip composition. The top bar shows the effective vertical field of view after fitting. **Reset view** keeps the design.
+4. Pause Tern during Inspect. Press **Compare** and change B in **Optimiser** to [compare detail levels at one pose](docs/r007/tern-compare.jpg). Both panes share the presentation controls. A keeps its pinned animation pose.
+5. **Save shot** pauses motion and saves the scene, lens, design, render scale and pose. Reopen it with **Load preset**. Try the raw [Tern Halo / Stub](docs/r007/Pier.studio.json), [painted Kestrel](docs/r007/Vector.studio.json) or [mid-Inspect Tern](docs/r007/Tern.studio.json) examples. **Camera JSON** exports a separate Three.js camera recipe for the matching GLB. Press **P** or **Done** to leave.
+
+[View the framing sheet](docs/r007/framing.jpg) · [Author a first-person view](art/README.md#first-person-presentation)
 
 ## Choose a level of detail
 
@@ -277,6 +291,7 @@ git diff --exit-code -- index.html
 - `bun tests/texture.mjs` checks both PNG encodings and all 40 silhouettes. Blender checks both embedded maps against the exported samples. See [texture reproduction](docs/WMF-R004.md#reproduction) for independent 3DLab validation and the lighting sheet.
 - `bun tests/lighting.mjs` checks framing, shot validation and GLB isolation. See [lighting reproduction](docs/WMF-R005.md#reproduction) for the archived build comparison, resource measurements and sheets.
 - `art/optimiser.py` packs the source outlines. `optimiser.js` builds indexed meshes on demand. `bun tests/optimiser.mjs` checks every detail budget and writes 31 [Blender import samples](tests/optimiser.py) under `build/lod/`. See [Optimiser reproduction](docs/WMF-R006.md#reproduction) for both renderers and matched captures.
+- `presentation.js` is a reusable camera module. `framing.js`, `backplate.js` and `game-view.js` connect it to the workshop. `bun tests/presentation.mjs` checks all 40 silhouettes and three detail levels. See [presentation reproduction](docs/WMF-R007.md#reproduction) for camera reopens, screenshots and the motion proof.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -291,6 +306,7 @@ uv run --no-project --with playwright==1.56.0 python tests/workshop.py
 uv run --no-project --with playwright==1.56.0 python tests/texture_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/lighting_browser.py
 uv run --no-project --with playwright==1.56.0 python tests/optimiser_browser.py
+uv run --no-project --with playwright==1.56.0 python tests/presentation_browser.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 

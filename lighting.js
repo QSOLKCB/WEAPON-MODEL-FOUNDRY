@@ -122,15 +122,16 @@ function illuminate(settings,renderer){
 
 // Presentation settings stay outside the design history and the asset.
 function studioShot(){
-  const lod=detail==='Close'&&distance===1?{version:1}:{version:2,detail,distance};
+  const lod=presentation?{version:3,detail,distance,presentation:{...presentation},eco}:
+    detail==='Close'&&distance===1?{version:1}:{version:2,detail,distance};
   return {format:'wmf-shot',...lod,design:design(),lighting:{...lamps},pass,photoSize,rate,
     view:{mode:state.modes==='Spin'?'Orbit':state.modes,yaw:wrapAngle(yaw),elevation,zoom},
     pose:player?{clip:player.name,time:player.time}:null};
 }
 function checkShot(value){
-  const lod=value?.version===2;
+  const first=value?.version===3,lod=first||value?.version===2;
   requireFields(value,['format','version','design','lighting','pass','photoSize','rate','view','pose',
-    ...(lod?['detail','distance']:[])],'shot');
+    ...(lod?['detail','distance']:[]),...(first?['presentation','eco']:[])],'shot');
   if(value.format!=='wmf-shot'||(!lod&&value.version!==1))throw RangeError('Unsupported studio shot version');
   if(lod&&(!levels.includes(value.detail)||!distances.includes(value.distance)))throw RangeError('Invalid shot detail');
   checkDesign(value.design);
@@ -150,6 +151,10 @@ function checkShot(value){
   if(!['Orbit','Side','Hip','ADS'].includes(view.mode)||!Number.isFinite(view.yaw)||Math.abs(view.yaw)>Math.PI||
      !Number.isFinite(view.elevation)||Math.abs(view.elevation)>1.48||
      !Number.isFinite(view.zoom)||view.zoom<.74||view.zoom>2.3)throw RangeError('Invalid studio camera');
+  if(first){
+    if(!['Hip','ADS'].includes(view.mode)||typeof value.eco!=='boolean')throw RangeError('Invalid presentation view');
+    checkPresentation(value.presentation);
+  }
   if(value.design.family==='Tern'){
     requireFields(pose,['clip','time'],'pose');
     if(!known(motionSource.clips,pose.clip)||!Number.isFinite(pose.time)||pose.time<0||

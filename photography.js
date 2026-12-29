@@ -55,10 +55,10 @@ inspection.onBeforeRender=(renderer,world,cam,geometry,object)=>{
   u.hasMR.value=Boolean(m.roughnessMap);u.mr.value=m.roughnessMap;
   inspection.uniformsNeedUpdate=true;
 };
-function renderPhoto(ctx,x,y,w,h,cam,model,mode){
+function renderPhoto(ctx,x,y,w,h,cam,model,mode,plate){
   const previous=scene.overrideMaterial;
   try{
-    if(pass!=='Lit')scene.overrideMaterial=inspection;
+    if(plate===undefined&&pass!=='Lit')scene.overrideMaterial=inspection;
     else if(lamps.floor&&key.castShadow&&(mode==='Orbit'||mode==='Spin')){
       const bounds=new T.Box3();
       model.updateMatrixWorld(true);
@@ -71,7 +71,8 @@ function renderPhoto(ctx,x,y,w,h,cam,model,mode){
     // ANGLE/GL can drop late material draws if we resize before the copy.
     gl.getContext?.().finish();
     ctx.clearRect(x,y,w,h);
-    if(lamps.backdrop!=='Clear'){
+    if(plate)ctx.drawImage(plate,x,y);
+    else if(plate===undefined&&lamps.backdrop!=='Clear'){
       const colors=backdrops[lamps.backdrop];
       const grad=ctx.createRadialGradient(x+w*.48,y+h*.42,0,x+w*.48,y+h*.42,Math.hypot(w,h)*.56);
       grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);
@@ -184,12 +185,16 @@ function freezeShot(){
 function restoreShot(value){
   if(value.lighting.reflect&&!reflectReady)throw RangeError('Reflections unavailable on this device.');
   restoreDesign(value.design,'Load shot');
-  if(value.version===2)selectDetail(value.detail,value.distance);
+  if(value.version>=2)selectDetail(value.detail,value.distance);
   if(value.pose){seekMotion(value.pose.clip,value.pose.time);showClip();}
   lamps={...value.lighting};pass=value.pass;rate=value.rate;photoSize=value.photoSize;
   state.modes=value.view.mode;
   ({yaw,elevation,zoom}=value.view);
-  openStudio(true);applyLights();sync();
+  if(value.version===3){
+    eco=value.eco;
+    openPreview({...value.presentation});
+  }else openStudio(true);
+  applyLights();sync();
 }
 $('saveShot').onclick=()=>{
   try{
