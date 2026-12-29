@@ -1,60 +1,51 @@
-# Weapon Model Foundry
+# Weapon Model Foundry v2.0.0 — THE ARSENAL
 
-**WMF-R012 · The Final Qualification** packages the offline workshop, eleven editable designs and three example clients for review. The catalogue still has nine original props, 40 silhouettes and 600 base configurations. Owner art review and further device testing remain open.
+[![Release v2.0.0](docs/v2/release.svg)](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/tag/v2.0.0)
+[![Foundry checks on main](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/actions/workflows/workshop.yml/badge.svg?branch=main)](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/actions/workflows/workshop.yml?query=branch%3Amain)
+[![Offline HTML · 5.74 MiB](docs/v2/offline.svg)](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Weapon-Model-Foundry-v2.0.0.html)
+[![2,700 configured GLB checks](docs/v2/exports.svg)](docs/r012/matrix.json)
+[![Apache 2.0 licence](docs/v2/licence.svg)](LICENSE)
 
-[Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+**[Open the workshop](https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/)** · **[Download the offline pack](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-offline.zip)** · [All downloads](#release-downloads) · [Release notes](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/tag/v2.0.0) · [Roadmap](ROADMAP.md)
 
-![The nine original designs under neutral lights](docs/r012/Orbit.jpg)
+Design fictional game props, paint their surfaces and check how they look in first person. The workshop runs offline in a WebGL 2 browser. Start with **nine original designs**, **40 silhouettes** and **600 base configurations**.
 
-[Try the demo](https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/) · [Build the review copy](#review-the-offline-candidate) · [Qualification results](docs/WMF-R012.md) · [Compare Kestrel](docs/r012/Side.jpg)
+| [Lighting Studio · Ember](#photograph-a-design) | [First-person preview · Quay 07](#preview-at-gameplay-size) |
+| --- | --- |
+| ![A blue and orange Kestrel C9 with a Slipstream coat under warm studio light](docs/v2/studio-ember.webp) | ![The same Kestrel framed against the cranes and sunset at Quay 07](docs/v2/quay.webp) |
 
-![Offline Workbench batch with three rest previews and four GLBs](docs/r011/review.jpg)
+**Try it with Tern P4.** Press **A**, search for `rescue` and open Tern. Play **Inspect**, then pause at 1.25 seconds. Switch from **Hip** to **ADS** and toggle **65% scale**. Can you still distinguish the three orange marks? Export **Animated GLB** and compare the same pose in the [offline clients](#try-the-integration-clients).
 
-[Run a batch](#run-the-agent-workbench) · [SDK and commands](workbench/README.md) · [JSON schema](workbench/request.schema.json) · [Workbench report](docs/WMF-R011.md)
+| [Tern P4 · Inspect](#animate-tern-p4) | [Tern P4 · Three.js client](#try-the-integration-clients) |
+| --- | --- |
+| ![An Isobar finish on the Tern P4 during the Inspect clip, with its timeline and pose controls](docs/v2/inspect.webp) | ![The exported Tern P4 in first person on the Three.js client’s dockside scene](docs/v2/three.webp) |
 
-![Three.js view of the Kestrel at Quay 07](docs/r010/three.jpg)
+[Browse the Arsenal](#browse-the-arsenal) · [Paint a design](#paint-the-coat) · [Exchange a project](#exchange-a-design) · [Run the Agent Workbench](#run-the-agent-workbench) · [Read the authoring guide](art/README.md)
 
-[Try the clients](#try-the-integration-clients) · [Matched views](docs/r010/comparison.jpg) · [Integration report](docs/WMF-R010.md) · [Adapter source](examples/src/)
+## Release downloads
 
-![All nine originals with Tern, Swift and Heron selected for a pack](docs/r009/arsenal.jpg)
+| [v2.0.0 · THE ARSENAL](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/tag/v2.0.0) | Size | Where to start |
+| --- | ---: | --- |
+| [Standalone HTML](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Weapon-Model-Foundry-v2.0.0.html) | 6,020,045 bytes | Open the file directly for the complete editor. |
+| [Offline pack](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-offline.zip) | 18,057,060 bytes | Extract all 52 files. Open `index.html` for the workshop or `catalogue/index.html` for 11 editable presets and 13 GLBs. Three clients live in `examples/`. |
+| [Blender masters](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-Blender-v2.0.0.zip) | 6,360,945 bytes | Edit one of nine `.blend` files in `masters/`. The gallery links to 39 configured GLBs across three detail levels. |
+| [Qualification and art review](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-Qualification-v2.0.0.zip) | 4,617,721 bytes | Open `review.html` for 96 matched captures. See `exports.json` for all 2,700 export hashes. |
+| [ASSETS.json](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/ASSETS.json) | 952 bytes | Check the source revision, sizes, file counts and SHA-256 values. |
+| [SHA256SUMS](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/SHA256SUMS) | 455 bytes | Verify the other five files before extraction. |
 
-[Browse the Arsenal](#browse-the-arsenal) · [Phone layout](docs/r009/phone.jpg) · [Extracted gallery](docs/r009/gallery.jpg) · [Arsenal report](docs/WMF-R009.md)
+Save all six release attachments in one folder. On Linux, run the following there. Each file should report `OK`.
 
-![Portable Tern P4 package with all levels and clips](docs/r008/panel.jpg)
+```sh
+sha256sum -c SHA256SUMS
+```
 
-[Exchange a design](#exchange-a-design) · [Matched imports](docs/r008/matched.jpg) · [3DLab playback](docs/r008/lab-Tern.jpg) · [Interchange report](docs/WMF-R008.md)
+The offline pack preserves the exact [R012 archive](docs/r012/CANDIDATE.sha256), including its review label. Extract each ZIP into its own folder to keep its gallery, manifest and internal checksums together. GitHub’s source archives have separate contents.
 
-![Kestrel C9 moving between Hip and ADS in the Quay 07 preview](docs/r007/transition.gif)
-
-[First-person preview](#preview-at-gameplay-size) · [Presentation report](docs/WMF-R007.md) · [Controls](docs/r007/workshop.jpg) · [Viewport sheet](docs/r007/aspects.jpg) · [Three.js integration](docs/WMF-R007.md#threejs-consumer)
-
-![Close-up and World Kingfishers side by side at the same distance](docs/r006/Kingfisher-compare.jpg)
-
-[Compare detail](#choose-a-level-of-detail) · [Optimiser report](docs/WMF-R006.md) · [Puffin ring](docs/r006/Puffin.jpg) · [Kingfisher fork](docs/r006/Kingfisher.jpg) · [Distant shot](docs/r006/Vector-Distant.studio.json)
-
-![The painted Kestrel under the previous neutral lights and three new studio sets](docs/r005/lighting.jpg)
-
-[Open the studio](#photograph-a-design) · [Lighting report](docs/WMF-R005.md) · [Ember shot](docs/r005/Vector.studio.json) · [Loft shot](docs/r005/Tern.studio.json) · [Eight views](docs/r005/turntable.jpg)
-
-![Original and painted Kestrels reopened under matched studio lighting](docs/r004/lighting.jpg)
-
-[Paint the coat](#paint-the-coat) · [Texture report](docs/WMF-R004.md) · [Slipstream preset](docs/r004/Vector.wmf.json) · [Isobar Tern preset](docs/r004/Tern.wmf.json)
-
-![Original Kestrel in Dune pinned beside an edited Kintsugi design](docs/r003/comparison.jpg)
-
-[Workshop report](docs/WMF-R003.md) · [Example Kestrel preset](docs/r003/Vector.wmf.json) · [Example Tern preset](docs/r003/Tern.wmf.json) · [Mobile comparison](docs/r003/mobile.jpg)
-
-![Tern P4 turning in the workshop during Inspect](docs/r002/inspect.gif)
-
-[Animation report](docs/WMF-R002.md) · [Inspect after export](docs/r002/inspect.jpg) · [Four clips](docs/r002/clips.jpg) · [Workshop controls](docs/r002/workshop.jpg)
-
-![Kestrel C9 before and after the surface pass under the original lights](docs/r001/comparison.jpg)
-
-[Surface Refinery report and measurements](docs/WMF-R001.md) · [Lighting sheet](docs/r001/lighting.jpg) · [Reopened GLBs](docs/r001/reopen.jpg) · [Material and export guide](art/README.md)
+[Build revision `26cd60f`](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/commit/26cd60fa79ad98a9b0575c8086210de5db332789) · [Final qualification](docs/WMF-R012.md) · [Art review](#review-the-offline-candidate) · [Source and handoffs](handoff/) · [Engineering gallery](#engineering-gallery)
 
 ## Open the workshop
 
-Download the repository and open **index.html** in a browser with WebGL 2. Alternatively open the [file on GitHub](index.html), use **Download raw file** and open the download. The HTML embeds Three.js and all nine models. There are no runtime downloads, accounts or servers. The root also supports GitHub Pages from main at the repository root.
+Open the [live editor](https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/) or save the [single HTML file](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Weapon-Model-Foundry-v2.0.0.html). It embeds Three.js and all nine models. You can disconnect before opening the local file. No account, build tools or server are required.
 
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
@@ -62,11 +53,13 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 
 ## Review the offline candidate
 
-With Bun and Python installed, run `uv run --no-project python qualification/candidate.py --check`. Extract `build/qualification/Foundry-offline.zip` and open **index.html**. [START.txt](qualification/START.txt) explains how to reload the catalogue presets and open your exports in each client.
+Extract the [qualification ZIP](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-Qualification-v2.0.0.zip), open **review.html** and switch between **100%** and **65%**. Click a frame to enlarge it. Choose **Kestrel comparison** for the Field and Compact stocks. **Export notes** before closing or reloading. Decisions start unreviewed and stay in the tab.
 
-The **armoury-review** artifact from Foundry checks includes that ZIP and a separate **review.html**. Open the sheet offline, enlarge a view and switch between 100% and 65%. Use **Kestrel comparison** for the two original stocks. Record your decisions on the catalogue cards and **Export notes** before closing. The sheet forgets edits on reload. See [local reproduction](docs/WMF-R012.md#reproduction) to regenerate it.
+To rebuild the offline pack from the [source revision](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/commit/26cd60fa79ad98a9b0575c8086210de5db332789), use Bun and Python to run `uv run --offline --no-project python qualification/candidate.py --check`. This recreates `build/qualification/Foundry-offline.zip` and checks it against the [pinned digest](docs/r012/CANDIDATE.sha256). See [START.txt](qualification/START.txt) and the [reproduction instructions](docs/WMF-R012.md#reproduction).
 
 ## Run the Agent Workbench
+
+![The illustrated catalogue with Kestrel, Tern and Swift GLBs, previews and editable presets](docs/v2/catalogue.webp)
 
 Use Bun from a local checkout. The browser workshop runs independently. To export the [sample batch](workbench/requests/batch.json), choose a new output path.
 
@@ -91,6 +84,8 @@ The clients use the default Foundry camera calibration for the selected optic. E
 
 ## Browse the Arsenal
 
+![The Arsenal showing the nine original families with Kestrel and Tern marked as favourites](docs/v2/arsenal.webp)
+
 1. Click **Arsenal** or press **A**. Search for `rescue` to see Tern, Swift and Heron. Search covers the parts and finishes on the displayed designs. Use **Details** for the artwork source, handoff, licence and source checksum. Click a preview to open that design.
 2. Star favourites. Choose **Select results** or tick individual cards, then use **Tags…** to add or remove a personal tag. Selection survives filtering. **Selected** shows the batch once you clear the search and tag filter.
 3. Choose **Export pack**. Tick **Tern clips** to include all four clips on any selected Tern. Extract the ZIP and open its **index.html** locally. Each card links to a GLB and an editable preset. The pack includes a catalogue, licence and SHA-256 checksums. ZIP downloads need the file opened directly, localhost or HTTPS.
@@ -99,6 +94,8 @@ The clients use the default Foundry camera calibration for the selected optic. E
 Use **Load preset** on an extracted `.wmf.json` to edit one design. Select the level listed on its card. For an editable project with multiple levels or a saved camera, use **Interchange**.
 
 ## Exchange a design
+
+![The Kestrel Interchange panel with level and camera options](docs/v2/interchange.webp)
 
 1. Choose **Interchange** alongside **Save preset**. The highlighted row opens first in 3DLab. Keep all three detail levels or untick the first option for the current level. Tern can include animated GLBs alongside the static files.
 2. For a reproducible pose, pause or scrub first and tick **Keep this shot and camera settings**. First-person shots also include a camera recipe. The panel captures the state when the options change. The preview lists the exact ZIP size.
@@ -119,6 +116,8 @@ Try the [painted Kestrel](docs/r007/Vector.studio.json) or [edited Tern](docs/r0
 
 ## Choose a level of detail
 
+![The Kingfisher K7 with the open space between its orange-tipped forks visible in Orbit](docs/v2/kingfisher.webp)
+
 1. Select **Puffin P6**, **Side** and **Compare**. Open **Optimiser** under Configuration. A keeps the original Close-up mesh. Select **World** or **Distant** for B. Watch the triangle count, vertex count, primitives and active geometry bytes change.
 2. Choose **Match level** for a fitted Side view at 1×, 3× or 8× respectively. Both sides share the camera distance. Try **65% scale** and check the orange ring. Repeat with Kingfisher K7 and look through the fork. You can set **Distance** independently in Side, Orbit and Spin. Hip and ADS use their own cameras.
 3. Export B at each level you need. Close-up keeps the original filename and bevels. World retains highlights on the painted coat and sight. Distant uses sharp edges. The smaller GLBs have a `-World` or `-Distant` suffix, also available on animated Tern. Each file contains one level. Your game chooses when to swap.
@@ -127,6 +126,8 @@ Try the [painted Kestrel](docs/r007/Vector.studio.json) or [edited Tern](docs/r0
 See [the measured budgets](docs/WMF-R006.md#budgets) and [export guidance](art/README.md#levels-of-detail). Geometry bytes cover visible mesh buffers. Cached levels, pinned copies and textures add to memory use.
 
 ## Photograph a design
+
+![Cool Polar lighting on the painted Kestrel, with the studio controls visible](docs/v2/studio-polar.webp)
 
 1. Download the raw [Ember shot](docs/r005/Vector.studio.json) and choose **Load preset**. Or open **Lighting Studio** beside Configuration for your current design. Set up a pose in the Tern animator before entering the studio.
 2. Start with Neutral. Try **Loft** for broad daylight reflections, **Ember** for warm grazing light or **Polar** for a cold rim. Adjust key angle and height, rim power, exposure, shadows and the floor. Switch reflections on to rotate the light panels. See [the controls](docs/r005/studio.jpg).
@@ -145,6 +146,8 @@ See [the measured budgets](docs/WMF-R006.md#budgets) and [export guidance](art/R
 [Side-by-side workshop](docs/r004/comparison.jpg) · [Brushes and material channels](art/README.md#painted-coats) · [Recipe format and limits](docs/WMF-R004.md#portable-recipes)
 
 ## Save and compare designs
+
+![The same camera on a Field Kestrel in Dune and an edited Compact in Kintsugi](docs/v2/comparison.webp)
 
 1. Press **Compare** to pin the current design and pose as A. Edit B or switch families. Drag either view to orbit both. Lighting and render scale are shared. **Use A** copies its design back at rest. Exports always use B. **Exit compare** releases the pin.
 2. On Kestrel, try **Compact / Open / Sleeved** with **Kintsugi**, **Vector**, **Glacier**, 72% wear and seed 905. **None** removes the badge. **Factory** restores the original signal colour on any model.
@@ -338,6 +341,118 @@ Choose Low or Halo and Stub or Sweep. The default Halo / Sweep / Porcelain keeps
 The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb` with 21,796 triangles in WMF-R001. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes, plus one mesh if a badge is selected. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
 
 All nine models support static export. Tern also supports animated export. Your game supplies behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for the original Kestrel, 13 in the workshop master and seven each for Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine. Use the editor export for games.
+
+## Engineering gallery
+
+Open a study for the original comparison images, sample files and measurements. These captures document the builds used in each study.
+
+<details>
+<summary>WMF-R012 · Final qualification</summary>
+
+![The nine original designs under neutral lights](docs/r012/Orbit.jpg)
+
+[Try the demo](https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/) · [Build the review copy](#review-the-offline-candidate) · [Qualification results](docs/WMF-R012.md) · [Compare Kestrel](docs/r012/Side.jpg)
+
+</details>
+
+<details>
+<summary>WMF-R011 · Agent Workbench</summary>
+
+![Offline Workbench batch with three rest previews and four GLBs](docs/r011/review.jpg)
+
+[Run a batch](#run-the-agent-workbench) · [SDK and commands](workbench/README.md) · [JSON schema](workbench/request.schema.json) · [Workbench report](docs/WMF-R011.md)
+
+</details>
+
+<details>
+<summary>WMF-R010 · Integration clients</summary>
+
+![Three.js view of the Kestrel at Quay 07](docs/r010/three.jpg)
+
+[Try the clients](#try-the-integration-clients) · [Matched views](docs/r010/comparison.jpg) · [Integration report](docs/WMF-R010.md) · [Adapter source](examples/src/)
+
+</details>
+
+<details>
+<summary>WMF-R009 · Arsenal</summary>
+
+![All nine originals with Tern, Swift and Heron selected for a pack](docs/r009/arsenal.jpg)
+
+[Browse the Arsenal](#browse-the-arsenal) · [Phone layout](docs/r009/phone.jpg) · [Extracted gallery](docs/r009/gallery.jpg) · [Arsenal report](docs/WMF-R009.md)
+
+</details>
+
+<details>
+<summary>WMF-R008 · Interchange</summary>
+
+![Portable Tern P4 package with all levels and clips](docs/r008/panel.jpg)
+
+[Exchange a design](#exchange-a-design) · [Matched imports](docs/r008/matched.jpg) · [3DLab playback](docs/r008/lab-Tern.jpg) · [Interchange report](docs/WMF-R008.md)
+
+</details>
+
+<details>
+<summary>WMF-R007 · First-person presentation</summary>
+
+![Kestrel C9 moving between Hip and ADS in the Quay 07 preview](docs/r007/transition.gif)
+
+[First-person preview](#preview-at-gameplay-size) · [Presentation report](docs/WMF-R007.md) · [Controls](docs/r007/workshop.jpg) · [Viewport sheet](docs/r007/aspects.jpg) · [Three.js integration](docs/WMF-R007.md#threejs-consumer)
+
+</details>
+
+<details>
+<summary>WMF-R006 · Detail levels</summary>
+
+![Close-up and World Kingfishers side by side at the same distance](docs/r006/Kingfisher-compare.jpg)
+
+[Compare detail](#choose-a-level-of-detail) · [Optimiser report](docs/WMF-R006.md) · [Puffin ring](docs/r006/Puffin.jpg) · [Kingfisher fork](docs/r006/Kingfisher.jpg) · [Distant shot](docs/r006/Vector-Distant.studio.json)
+
+</details>
+
+<details>
+<summary>WMF-R005 · Studio lighting</summary>
+
+![The painted Kestrel under the previous neutral lights and three new studio sets](docs/r005/lighting.jpg)
+
+[Open the studio](#photograph-a-design) · [Lighting report](docs/WMF-R005.md) · [Ember shot](docs/r005/Vector.studio.json) · [Loft shot](docs/r005/Tern.studio.json) · [Eight views](docs/r005/turntable.jpg)
+
+</details>
+
+<details>
+<summary>WMF-R004 · Texture painting</summary>
+
+![Original and painted Kestrels reopened under matched studio lighting](docs/r004/lighting.jpg)
+
+[Paint the coat](#paint-the-coat) · [Texture report](docs/WMF-R004.md) · [Slipstream preset](docs/r004/Vector.wmf.json) · [Isobar Tern preset](docs/r004/Tern.wmf.json)
+
+</details>
+
+<details>
+<summary>WMF-R003 · Design comparison</summary>
+
+![Original Kestrel in Dune pinned beside an edited Kintsugi design](docs/r003/comparison.jpg)
+
+[Workshop report](docs/WMF-R003.md) · [Example Kestrel preset](docs/r003/Vector.wmf.json) · [Example Tern preset](docs/r003/Tern.wmf.json) · [Mobile comparison](docs/r003/mobile.jpg)
+
+</details>
+
+<details>
+<summary>WMF-R002 · Tern animation</summary>
+
+![Tern P4 turning in the workshop during Inspect](docs/r002/inspect.gif)
+
+[Animation report](docs/WMF-R002.md) · [Inspect after export](docs/r002/inspect.jpg) · [Four clips](docs/r002/clips.jpg) · [Workshop controls](docs/r002/workshop.jpg)
+
+</details>
+
+<details>
+<summary>WMF-R001 · Surface refinement</summary>
+
+![Kestrel C9 before and after the surface pass under the original lights](docs/r001/comparison.jpg)
+
+[Surface Refinery report and measurements](docs/WMF-R001.md) · [Lighting sheet](docs/r001/lighting.jpg) · [Reopened GLBs](docs/r001/reopen.jpg) · [Material and export guide](art/README.md)
+
+</details>
 
 ## Rebuild and test
 

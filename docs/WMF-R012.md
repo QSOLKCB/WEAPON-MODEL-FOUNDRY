@@ -2,9 +2,9 @@
 
 [Build the review copy](../README.md#review-the-offline-candidate) · [Archive digest](r012/CANDIDATE.sha256) · [Export ledger summary](r012/matrix.json) · [Desktop evidence](r012/evidence.json)
 
-**Decision for v1.0.0 — The Arsenal**
+**Release context · v2.0.0 — THE ARSENAL**
 
-The desktop candidate is ready for owner review. Release approval remains open. There is no new tag, published package or change to the deployed editor. Keep the decisions and device results with the exact candidate they cover.
+This audit used the proposed v1.0.0 label. The first public release uses [v2.0.0](../README.md#release-downloads). The standalone editor, offline ZIP and export ledger from [the merged build](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/commit/26cd60fa79ad98a9b0575c8086210de5db332789) match the digests below. The offline review sheet starts with no decisions recorded.
 
 | Check | Evidence | Status |
 | --- | --- | --- |
@@ -146,6 +146,6 @@ uv run --no-project python qualification/evidence.py
 
 ## Remaining decisions
 
-The owner must judge the nine originals and both stocks. Keep the separate Antigravity source return open. Other GPU families, touch devices, sustained gameplay, unrestricted third-party re-exports and renderer-wide pixel equivalence remain outside this evidence. The [Blender version limitation](WMF-R011.md) still applies. Preserve the pinned 4.3.2 toolchain for exact rebuilds. New evidence belongs beside this record before anyone authorises a release.
+The owner must judge the nine originals and both stocks. Keep the separate Antigravity source return open. Other GPU families, touch devices, sustained gameplay, unrestricted third-party re-exports and renderer-wide pixel equivalence remain outside this evidence. The [Blender version limitation](WMF-R011.md) still applies. Preserve the pinned 4.3.2 toolchain for exact rebuilds. Record new evidence alongside the digest and device details for the build tested.
 
 Original art and qualification code by QSOL-IMC under [Apache-2.0](../LICENSE). Keep the [Three.js MIT licence](../vendor/three-LICENSE.txt), [client notice](../examples/NOTICE) and nested FPSJS and VANILLAJS notices with the review copy.
