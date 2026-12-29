@@ -6,7 +6,7 @@ The workshop lets artists inspect, customise and export original game props offl
 
 ## The refinement phase · Nine designs first
 
-The workshop has 40 silhouettes, 200 classic configurations and 400 patterned configurations. The next reviews focus on those nine designs. The longer-term catalogue target remains in WMF-007. New finishes, clips and levels of detail do not increase the design count.
+The base catalogue has 40 silhouettes, 200 classic configurations and 400 patterned configurations. Two optional Kestrel badges add 240 part and finish combinations to the preset checks. The next reviews focus on those nine designs. The longer-term catalogue target remains in WMF-007. New finishes, clips and levels of detail do not increase the design count.
 
 ### First · Can the artist see the same finish after export?
 
@@ -29,11 +29,23 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 - [x] Replay exported poses in Blender, Three.js and 3DLab. Check transitions and camera clearance. All 600 static files still match the merged WMF-R001 baseline.
 - [x] Check the [static Tern in Pier Zero](docs/r002/pier.jpg) at its actual 1280 × 720 canvas size. Protect the Halo opening, orange bars, white upper plane and dark recess in WMF-006. The game converts Halo / Stub from the reviewed JSON and owns its timing and hit detection.
 
-**Open limits.** The animated path covers Tern only. Optional hands, persistent edits and other families remain open. A cold, paused 3DLab frame sometimes lacked the coat in headless ANGLE/OpenGL on the RTX 5060 Ti. Playback followed by scrubbing passed. SwiftShader also passed. Arbitrary edits, visible-window and physical mobile presentation, other GPU drivers, deployed Pages and owner artistic acceptance remain unverified.
+**Open limits.** The animated path covers Tern only. WMF-R003 now saves edited keys in presets. Optional hands and animation for other families remain open. A cold, paused 3DLab frame sometimes lacked the coat in headless ANGLE/OpenGL on the RTX 5060 Ti. Playback followed by scrubbing passed. SwiftShader also passed. Arbitrary edits, visible-window and physical mobile presentation, other GPU drivers, deployed Pages and owner artistic acceptance remain unverified.
 
-### Next · Make reduced models and presets portable
+### Third · Can an artist reopen the same design offline?
 
-Start WMF-R003 with the WMF-005 preset round trip below. Keep the full level-of-detail pass for WMF-R006.
+**WMF-R003 · The Workshop** implements WMF-005. See the [engineering report](docs/WMF-R003.md), [pinned comparison](docs/r003/comparison.jpg) and [portable example](docs/r003/Vector.wmf.json).
+
+- [x] Save Compact / Open / Sleeved with Kintsugi, Vector, Glacier and seeded wear. Undo, reload in a fresh offline context and check both the canvas and the exported GLB.
+- [x] Reject an incompatible front while preserving a paused, edited Tern, its clip, history and the pinned reference. Save and restore edited Tern angles.
+- [x] Round-trip 840 part and finish combinations. Keep all 600 original static exports byte-compatible. Reopen both decorated examples in Blender and validate them in 3DLab.
+
+**Open limits.** History and the pinned view live in the tab. A preset stores a design against the version 1 catalogue. Future changes to IDs or clip layouts need compatibility handling. Enamel badges fit Kestrel only. The new presets were checked on headless Chrome with SwiftShader and an RTX 5060 Ti. Visible-window, physical touch devices, other browsers, the deployed Pages URL and owner artistic acceptance remain open.
+
+### Next · WMF-R004 · The Texture Foundry
+
+Investigate seeded, surface-specific treatments and portable masks. Start from a saved design, compare the original and edited finish under matched lighting, then verify the embedded result offline. Preserve the texture-free classic path. Keep the full level-of-detail pass for WMF-R006.
+
+### Portable designs and reduced models
 
 | Review | First case | Failure to catch |
 | --- | --- | --- |
@@ -61,7 +73,7 @@ Attach matched images, the model configuration, source and export hashes and any
 | WMF-003 · The Material Laboratory | In progress | Distinguish metal, polymer and worn surfaces under different lighting |
 | WMF-003A · The Livery Lab | Implemented | Apply ten patterned finishes to 40 silhouettes and re-import textured GLBs in Blender |
 | WMF-004 · The Animator | Implemented for Tern P4 | Edit, scrub, transition and export four clips alongside static GLB |
-| WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
+| WMF-005 · The Workshop | Implemented | Compare and restore compatible designs, including Tern key edits |
 | WMF-006 · The Optimiser | Planned | Generate and measure lower-detail models |
 | WMF-007 · The Arsenal | Planned | Search a growing offline library |
 | WMF-008 · The Integration Engine | Planned | Test exported assets in independent game clients |
@@ -113,7 +125,7 @@ Tern P4 now has named Idle, Equip, Inspect and Reload clips and an independent s
 
 ## WMF-005 · The Workshop
 
-Add compatible cosmetic parts, undo and redo, side-by-side comparisons and portable JSON presets. Store stable part identifiers and a format version so older presets can be recognised.
+Use [the design controls](README.md#save-and-compare-designs) to choose compatible cosmetics, undo and redo, pin a comparison and save a versioned JSON preset. Files use stable part identifiers. Unknown versions are rejected before any changes.
 
 **Acceptance test** — Save a preset, open it in a fresh offline session and reproduce the same visible parts and finish. Loading an unknown part should explain the issue and preserve the current design.
 
@@ -137,12 +149,12 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 and WMF-R002 cover the first two reviews. WMF-R003 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R003 cover the first three reviews. WMF-R004 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
 | WMF-R002 · The Animator | Implemented WMF-004 for Tern P4. Inspect, Idle, Equip and Reload share editable pivots, scrubbing, transition preview and animated GLB alongside static export. |
-| WMF-R003 · The Workshop | Extend WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
+| WMF-R003 · The Workshop | Implemented WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
 | WMF-R004 · The Texture Foundry | Extend seeded wear into texture painting, advanced procedural materials, decals, original patterns, masks and embedded image generation. |
 | WMF-R005 · The Lighting Studio | Advance studio illumination, reflections, shadows, material inspection, turntables and reproducible catalogue photography. |
 | WMF-R006 · The Optimiser | Complete WMF-006 with close-up, world and distant levels of detail. Automate reduction and budget tests while protecting silhouettes. |

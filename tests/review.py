@@ -62,7 +62,8 @@ with sync_playwright() as p:
                         case['views'][key] = data
             report['cases'][name] = case
             print(name,case['bytes'],case['triangles'],case['vertices'],flush=True)
-    report['performance'] = page.evaluate('review.benchmark()')
+    preset = Path(__file__).resolve().parents[1]/'docs/r003/Vector.wmf.json'
+    report['performance'] = page.evaluate('preset=>review.benchmark(preset)',preset.read_text())
     assert not errors,errors
     (dest/'metrics.json').write_text(json.dumps(report,indent=2)+'\n')
     browser.close()

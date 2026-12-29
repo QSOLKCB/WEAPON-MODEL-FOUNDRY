@@ -1,0 +1,15 @@
+{
+  "format": "wmf-preset",
+  "version": 1,
+  "family": "Kestrel",
+  "parts": {
+    "stock": "PDW",
+    "optic": "Irons",
+    "front": "Sleeve",
+    "badge": "Vector"
+  },
+  "finish": "Kintsugi",
+  "accent": "Glacier",
+  "wear": 72,
+  "seed": 905
+}

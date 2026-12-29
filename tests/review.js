@@ -78,7 +78,7 @@ window.review={
     }
     return counts;
   },
-  benchmark(){
+  benchmark(preset){
     $('reset').click();
     const samples=(job,n)=>{
       const times=[];
@@ -101,6 +101,34 @@ window.review={
         yaw+=.012;gl.render(scene,camera('Spin',16/9));context.finish();
         context.readPixels(0,0,1,1,context.RGBA,context.UNSIGNED_BYTE,pixel);
       },30);
+    }
+    if(typeof pinDesign==='function'){
+      // Time the workshop's actual canvas copies and shadow passes. Skip
+      // inset redraws as for a camera drag. The whole probe runs in one task.
+      const pixel=new Uint8Array(4);
+      const frame=()=>{
+        cancelAnimationFrame(token);
+        yaw+=.012;
+        paint(performance.now());
+        context.readPixels(0,0,1,1,context.RGBA,context.UNSIGNED_BYTE,pixel);
+      };
+      const memory=()=>[gl.info.memory.geometries,gl.info.memory.textures,gl.info.programs.length];
+      results.restore=samples(()=>applyDesign(readPreset(preset),true),40);
+      resetView();
+      frame();
+      results.single=samples(frame,30);
+      const toggle=()=>{$('compare').click();frame();};
+      toggle();
+      results.paired=samples(frame,30);
+      $('eco').click();frame();
+      results.paired65=samples(frame,30);
+      results.pinned=memory();
+      toggle();
+      results.released=memory();
+      for(let i=0;i<8;i++){
+        toggle();toggle();
+        if(memory().join()!==results.released.join())throw Error('Retained comparison resources');
+      }
     }
     return results;
   }

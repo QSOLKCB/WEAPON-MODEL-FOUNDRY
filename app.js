@@ -5,6 +5,7 @@ const shared={
 };
 const catalogue={
   Kestrel:{
+    badges:['Vector','Horizon'],
     series:'C9',category:'01 / Compact carbine',base:['Body','Grip','Magazine','Fore','Bridge'],
     choices:{stock:{Field:'Field',PDW:'Compact'},optic:{Reflex:'Reflex',Irons:'Open'},front:{Short:'Short',Sleeve:'Sleeved'}},
     finishes:{Dune:['#b79e78','#7c684c'],...shared},roles:['Cerakote','Trim'],
@@ -77,28 +78,39 @@ const catalogue={
     pivot:.005,fit:.49
   }
 };
+const accents={Factory:null,Glacier:'#42d9ff',Citrine:'#e4fc45',Flare:'#ff4276',Amber:'#ffb732'};
+let badge='None',accent='Factory',addGroup;
 const state={},scene=new T.Scene();
 let family,spec,doc,bin,data,root,materials,finishes,geometry,wear=0,seed=41;
 const worn=m=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
+function validateFinish(options,id){
+  if(typeof id!=='string')throw RangeError('Unknown finish');
+  if(Object.hasOwn(options,id))return;
+  const skin=liveries.get(id);
+  if(!skin)throw RangeError('Unknown finish');
+  const image=skin.map?.image;
+  if(!skin.png?.length||image?.width!==256||image.height!==128||image.data?.length!==131072)
+    throw RangeError('Invalid finish texture');
+}
 function validate(){
+  if(!Object.hasOwn(accents,accent))throw RangeError('Unknown accent');
+  if(badge!=='None'&&(!spec.badges?.includes(badge)||!doc.nodes.some(n=>n.name===badge)))
+    throw RangeError('Incompatible badge');
   for(const [slot,options] of Object.entries(spec.choices))
     if(!Object.hasOwn(options,state[slot]))throw RangeError('Unknown '+slot);
-  if(!Object.hasOwn(finishes,state.swatches)){
-    const skin=liveries.get(state.swatches);
-    if(!skin)throw RangeError('Unknown finish');
-    const image=skin.map?.image;
-    if(!skin.png?.length||image?.width!==256||image.height!==128||image.data?.length!==131072)
-      throw RangeError('Invalid finish texture');
-  }
+  validateFinish(finishes,state.swatches);
   if(!Number.isInteger(wear)||wear<0||wear>100||!Number.isInteger(seed)||seed<0||seed>65535)
     throw RangeError('Invalid surface settings');
 }
 const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
-const active=name=>spec.base.includes(name)||selected().includes(name);
+const active=name=>name===badge||spec.base.includes(name)||selected().includes(name);
 const modelName=()=>family+'-'+spec.series;
-const filename=()=>[modelName(),...selected(),state.swatches].join('-')+(wear?'-Wear'+wear+'-'+seed:'')+'.glb';
+const designName=()=>[modelName(),...selected(),state.swatches,badge==='None'?'':badge,
+  accent==='Factory'?'':accent].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
+const filename=()=>designName()+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
+  if(accent!=='Factory'&&m.name.toLowerCase()==='signal')return new T.Color(accents[accent]).toArray();
   const i=spec.roles.indexOf(m.name);
   const skin=liveries.get(state.swatches);
   if(skin&&i>=0)return i===0?[1,1,1]:new T.Color(skin.trim).toArray();
@@ -176,9 +188,13 @@ function pack(animated=false){
 function restore(){
   player=family==='Tern'?newPlayer():null;
   if(player&&root)poseModel(player.pose);
-  wear=0;seed=41;
+  wear=0;seed=41;badge='None';accent='Factory';
   for(const key of Object.keys(state))delete state[key];
   Object.assign(state,spec.defaults,{modes:'Orbit'});
+}
+function master(name){
+  const bytes=models[name],len=new DataView(bytes.buffer).getUint32(12,true);
+  return JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+len)));
 }
 function choose(name){
   if(!Object.hasOwn(catalogue,name))throw RangeError('Unknown family');
@@ -193,9 +209,8 @@ function choose(name){
   root=null;
   restore();
   data=models[name];
-  const len=new DataView(data.buffer).getUint32(12,true);
-  doc=JSON.parse(new TextDecoder().decode(data.subarray(20,20+len)));
-  bin=28+len;
+  doc=master(name);
+  bin=28+new DataView(data.buffer).getUint32(12,true);
   root=new T.Group();
   scene.add(root);
   materials=doc.materials.map(m=>new T.MeshStandardMaterial({name:m.name,color:new T.Color(...pigment(m)),metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
@@ -207,7 +222,7 @@ function choose(name){
   const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
   const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
   geometry=new Map();
-  for (const node of doc.nodes){
+  addGroup=node=>{
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
       const geo=new T.BufferGeometry();
@@ -220,7 +235,9 @@ function choose(name){
       const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
     }
     group.userData.restBox=new T.Box3().setFromObject(group);
-  }
+  };
+  // Allocate optional badges only when first selected.
+  for(const node of doc.nodes)if(!spec.badges?.includes(node.name))addGroup(node);
 }
 choose('Kestrel');
 const sky=new T.HemisphereLight(0xf4faff,0xc4c9da,1.35);scene.add(sky);
@@ -268,19 +285,21 @@ function illuminate(name,angle,reflect){
 }
 let yaw=-.38,elevation=.229,zoom=1,eco=false,preview='Hip',drag=null;
 let centre=0,span=0;
-function camera(mode,a){
+function camera(mode,a,view=viewFrame()){
+  const {spec,centre,span,optic}=view;
+  const tern=spec===catalogue.Tern;
   const c=new T.PerspectiveCamera(32,a,.002,12);
   if(mode==='Hip'||mode==='ADS'){
     const ads=mode==='ADS';
     // Tern needs room for the full turn even at portrait aspect ratios.
     const half=(ads?40:58)*Math.PI/360;
-    const aperture=player?(ads?1.65:1.42):(ads?.65:1.05);
+    const aperture=tern?(ads?1.65:1.42):(ads?.65:1.05);
     c.fov=Math.atan(Math.tan(half)*Math.max(1,aperture/a))*360/Math.PI;
-    if(ads){c.position.set(0,spec.ads[state.optic],spec.eye);}
+    if(ads){c.position.set(0,spec.ads[optic],spec.eye);}
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
     const side=mode==='Side',t=side?0:yaw,h=side?0:elevation;
-    const r=(Math.max(span*(player?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
+    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
     c.position.set(-r*Math.cos(t)*Math.cos(h),spec.pivot+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
     c.lookAt(0,spec.pivot,centre);
   }
@@ -288,6 +307,10 @@ function camera(mode,a){
 }
 function setModel(){
   validate();
+  if(badge!=='None'&&!root.getObjectByName(badge)){
+    addGroup(doc.nodes.find(node=>node.name===badge));
+    key.shadow.needsUpdate=true;
+  }
   let count=0;
   for(const g of root.children){
     const show=active(g.name);
@@ -303,7 +326,12 @@ function setModel(){
     const m=doc.materials[primitive.material],enabled=worn(m);
     const id=enabled?[state.swatches,wear,seed].join('/'):'';
     if(g.userData.treatment!==id){
-      if(enabled)burnish(g,pigment(m),wear,seed);
+      if(enabled){
+        burnish(g,pigment(m),wear,seed);
+        // r169 can reuse the last shadow pass's attribute upload for the
+        // next view. Refresh before binding a newly enabled colour stream.
+        key.shadow.needsUpdate=true;
+      }
       // Retain allocated attributes until geometry.dispose releases the GPU buffers.
       g.userData.treatment=id;
     }
@@ -338,12 +366,12 @@ gl?.domElement?.addEventListener('webglcontextrestored',()=>{
   key.shadow.needsUpdate=true;update();
 });
 const surfaces=['stage','preview'].map(id=>$(id));
-function draw(canvas,mode){
+function draw(canvas,mode,view){
   if(!gl||gl.getContext?.().isContextLost())return;
   const factor=Math.min(devicePixelRatio,1.75)*(eco?.65:1);
   const w=Math.max(1,Math.round(canvas.clientWidth*factor)),h=Math.max(1,Math.round(canvas.clientHeight*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  gl.setSize(w,h,false);gl.render(scene,camera(mode,w/h));
+  gl.setSize(w,h,false);gl.render(scene,camera(mode,w/h,view));
   // Complete the shared WebGL buffer before the 2D copy and next resize.
   // ANGLE/GL otherwise intermittently drops late material draws.
   gl.getContext?.().finish();
@@ -365,26 +393,45 @@ function paint(now){
   if(state.modes==='Spin'){yaw+=Math.min(.08,(now-prev)/1000)*.48;update(false);}
   prev=now;
   if(refresh){draw(surfaces[1],preview);refresh=false;}
-  draw(surfaces[0],state.modes);
+  if(pinned){
+    const current=viewFrame();
+    root.visible=false;
+    scene.add(pinned.model);
+    key.shadow.needsUpdate=true;
+    try{
+      draw($('reference'),state.modes,comparisonFrame(pinned.frame,current));
+    }finally{
+      scene.remove(pinned.model);
+      root.visible=true;
+      key.shadow.needsUpdate=true;
+    }
+    draw(surfaces[0],state.modes,comparisonFrame(current,pinned.frame));
+  }else draw(surfaces[0],state.modes);
   if(gl&&!gl.getContext?.().isContextLost())$('status').textContent='Offline  /  WebGL 2  /  '+surfaces[0].width+' × '+surfaces[0].height;
 }
-function sync(){
+function sync(label,control){
   const count=setModel();
   for(const k of Object.keys(state)){
     for(const b of $(k).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state[k]);
   }
   for(const b of $('patterns').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state.swatches);
+  for(const b of $('tints').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===accent);
+  for(const b of $('badges').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===badge);
+  $('tintName').textContent=accent;
+  if(pinned)caption('live',design());
   $('variant').textContent=Object.entries(spec.choices).map(([k,map])=>map[state[k]]).join('  /  ');
+  if(badge!=='None')$('variant').textContent+='  /  '+badge;
   $('finish').textContent=state.swatches;
   $('wear').value=wear;$('amount').textContent=wear+'%';
   $('seed').value=seed;
   $('seed').disabled=!wear;
   $('memory').textContent=liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
   $('eco').setAttribute('aria-pressed',eco);
-  $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length)+' meshes';
+  $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length+Number(badge!=='None'))+' meshes';
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
-  $('dot').hidden=!['Hip','ADS'].includes(state.modes);
+  $('referenceDot').hidden=$('dot').hidden=!['Hip','ADS'].includes(state.modes);
   $('hint').textContent=({Hip:'First person   /   Hip',ADS:'First person   /   Sight picture',Spin:'Drag to stop',Side:'Side profile   ·   Scroll to zoom'})[state.modes]||'Drag to orbit   ·   Scroll to zoom';
+  remember(label,control);
   update();
 }
 function showTime(){
@@ -461,13 +508,14 @@ angles.forEach((id,i)=>{
     row[4+i]=Number($(id).value);
     clips[name]=bakeMotion(keys[name]);
     markEdits();showAngles();scrub(row[0]);
+    remember(name+' · '+id,id);
   };
 });
 $('undoClip').onclick=()=>{
   const {name,keys,clips}=player;
   keys[name]=structuredClone(motionSource.clips[name]);
   clips[name]=bakeMotion(keys[name]);
-  markEdits();$('poseKey').onchange();
+  markEdits();$('poseKey').onchange();remember('Reset '+name);
 };
 function configure(){
   $('category').textContent=spec.category;
@@ -475,6 +523,14 @@ function configure(){
   $('series').textContent=spec.series;
   $('profileLabel').textContent=spec.profile||'Front profile';
   $('stockRow').hidden=!spec.choices.stock;
+  $('badgeRow').hidden=!spec.badges?.every(id=>doc.nodes.some(n=>n.name===id));
+  $('badges').replaceChildren();
+  if(!$('badgeRow').hidden)for(const id of ['None',...spec.badges]){
+    const b=document.createElement('button');
+    b.textContent=b.dataset.id=id;
+    b.onclick=()=>{badge=id;sync('Badge · '+id);};
+    $('badges').appendChild(b);
+  }
   for(const b of $('families').querySelectorAll('button')){
     b.setAttribute('aria-pressed',b.dataset.id===family);
     b.onclick=()=>{
@@ -493,10 +549,18 @@ function configure(){
       if(paint){
         b.style.setProperty('--sw',label[0]);b.title=id;b.setAttribute('aria-label',id);
       }else b.textContent=label;
-      b.onclick=()=>{state[k]=id;sync();};
+      b.onclick=()=>{state[k]=id;sync(paint?id:label);};
       $(k).appendChild(b);
     }
   }
+}
+for(const [id,colour] of Object.entries(accents)){
+  const b=document.createElement('button');
+  b.dataset.id=id;b.title=id;b.setAttribute('aria-label',id);
+  if(colour)b.style.setProperty('--sw',colour);
+  else b.textContent=id;
+  b.onclick=()=>{accent=id;sync('Signal · '+id);};
+  $('tints').appendChild(b);
 }
 for(const [name,skin] of liveries){
   const button=document.createElement('button');
@@ -504,7 +568,7 @@ for(const [name,skin] of liveries){
   button.title=name;
   button.setAttribute('aria-label',name);
   button.style.backgroundImage='url(data:image/png;base64,'+btoa(String.fromCharCode(...skin.png))+')';
-  button.onclick=()=>{state.swatches=name;sync();};
+  button.onclick=()=>{state.swatches=name;sync(name);};
   $('patterns').appendChild(button);
 }
 for(const b of $('modes').querySelectorAll('button')){
@@ -515,50 +579,168 @@ $('lighting').onchange=$('sun').oninput=()=>{
   $('reflect').disabled=!studio||$('lighting').value==='Original';
   illuminate($('lighting').value,Number($('sun').value),$('reflect').checked);update();
 };
-$('wear').oninput=()=>{wear=Number($('wear').value);sync();};
+$('wear').oninput=()=>{wear=Number($('wear').value);sync('Wear '+wear+'%','wear');};
 $('seed').onchange=()=>{
   const value=$('seed').valueAsNumber;
   if(Number.isInteger(value)&&value>=0&&value<=65535)seed=value;
-  sync();
+  sync('Seed '+seed);
 };
-$('clean').onclick=()=>{wear=0;seed=41;sync();};
+$('clean').onclick=()=>{wear=0;seed=41;sync("Clean");};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
-function resetView(){
+function resetView(label){
+  state.modes='Orbit';
   $('editor').open=false;showClip();
   drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
-  $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync();
+  $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync(label);
 }
-$('reset').onclick=()=>{restore();resetView();};
-function download(animated){
-  const url=URL.createObjectURL(new Blob([pack(animated)],{type:'model/gltf-binary'}));
-  const a=document.createElement('a');a.href=url;a.download=animated?filename().replace('.glb','-Animated.glb'):filename();
+$('reset').onclick=()=>{restore();resetView('Reset');};
+function saveBlob(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function download(animated){
+  saveBlob(new Blob([pack(animated)],{type:'model/gltf-binary'}),
+    animated?designName()+'-Animated.glb':filename());
 }
 $('save').onclick=()=>download(false);
 $('animate').onclick=()=>download(true);
-const stage=surfaces[0];
+const journal=designHistory();
+let pinned=null,loadTicket=0;
+function note(text,error=false){
+  $('notice').textContent=text;
+  $('notice').dataset.error=String(error);
+  $('notice').hidden=!text;
+}
+function historyControls(){
+  $('undo').disabled=journal.cursor===0;
+  $('redo').disabled=journal.cursor===journal.entries.length-1;
+  const list=$('history');
+  list.replaceChildren();
+  for(let i=journal.entries.length-1;i>=0;i--){
+    const entry=journal.entries[i],option=document.createElement('option');
+    option.value=i;
+    option.textContent=(i===journal.cursor?'● ':'')+(i+1)+' · '+entry.label;
+    list.appendChild(option);
+  }
+  list.value=journal.cursor;
+}
+function remember(label,control){
+  if(journal.record(design(),family+' / '+(label||'Original'),control)){
+    historyControls();
+    note('');
+  }
+}
+function restoreDesign(value,label){
+  const changed=value.family!==family;
+  const poseIndex=$('poseKey').value;
+  applyDesign(value,Boolean(label));
+  if(changed)configure();
+  if(changed||label)resetView(label);
+  else{
+    showClip();
+    if(player&&poseIndex!==''){
+      $('poseKey').value=poseIndex;
+      showAngles();
+    }
+    sync();
+  }
+}
+function goTo(index){
+  const value=journal.go(index);
+  if(!value)return;
+  note('');
+  restoreDesign(value);
+  historyControls();
+}
+$('undo').onclick=()=>goTo(journal.cursor-1);
+$('redo').onclick=()=>goTo(journal.cursor+1);
+$('history').onchange=()=>goTo(Number($('history').value));
+for(const id of ['wear',...angles])$(id).onchange=()=>journal.end();
+
+function caption(prefix,d){
+  const model=catalogue[d.family];
+  $(prefix+'Name').textContent=d.family+' '+model.series+'  /  '+d.finish;
+  const parts=Object.keys(model.choices).map(k=>model.choices[k][d.parts[k]]);
+  if(d.parts.badge&&d.parts.badge!=='None')parts.push(d.parts.badge);
+  if(d.accent!=='Factory')parts.push(d.accent);
+  if(d.wear)parts.push(d.wear+'% · '+d.seed);
+  $(prefix+'Details').textContent=parts.join(' / ');
+}
+$('compare').onclick=()=>{
+  if(pinned){
+    pinned.dispose();
+    pinned=null;
+    $('reference').width=1;
+    $('reference').height=1;
+  }else{
+    pinned=pinDesign();
+    caption('reference',pinned.design);
+  }
+  $('canvasRow').className=pinned?'paired':'';
+  $('referencePane').hidden=$('liveCaption').hidden=$('useA').hidden=!pinned;
+  $('title').hidden=Boolean(pinned);
+  $('compare').textContent=pinned?'Exit compare':'Compare';
+  $('compare').setAttribute('aria-pressed',Boolean(pinned));
+  key.shadow.needsUpdate=true;
+  sync();
+};
+$('useA').onclick=()=>restoreDesign(pinned.design,'Use A');
+
+$('savePreset').onclick=()=>{
+  const text=JSON.stringify(design(),null,2)+'\n';
+  saveBlob(new Blob([text],{type:'application/json'}),designName()+'.wmf.json');
+};
+$('loadPreset').onclick=()=>$('presetFile').click();
+$('presetFile').onchange=async()=>{
+  const file=$('presetFile').files[0];
+  if(!file)return;
+  $('presetFile').value='';
+  const ticket=++loadTicket,revision=journal.revision;
+  try{
+    if(file.size>presetLimit)throw RangeError('Preset exceeds 16 KiB');
+    const text=await file.text();
+    if(ticket!==loadTicket)return;
+    if(revision!==journal.revision)throw RangeError('Design changed while reading. Load the file again to replace it.');
+    const value=readPreset(text);
+    restoreDesign(value,'Load preset');
+    note('Loaded '+modelName()+' / '+state.swatches);
+  }catch(error){
+    if(ticket===loadTicket)note('Preset not loaded · '+error.message,true);
+  }
+};
 window.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea'))return;
+  if(e.altKey||e.target.matches('input,select,textarea'))return;
+  if(e.ctrlKey||e.metaKey){
+    const k=e.key.toLowerCase();
+    if(k==='z'||k==='y'){
+      e.preventDefault();
+      goTo(journal.cursor+(k==='y'||e.shiftKey?1:-1));
+    }
+    return;
+  }
   const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
   if(mode)mode.click();
 });
-stage.onpointerdown=e=>{
-  if(['Hip','ADS'].includes(state.modes))return;
-  stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
-  if(state.modes==='Side')yaw=elevation=0;
-  state.modes='Orbit';sync();
-};
-stage.onpointermove=e=>{
-  if(!drag||!stage.hasPointerCapture(e.pointerId))return;
-  yaw-=(e.clientX-drag[0])*.009;elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
-  drag=[e.clientX,e.clientY];update(false);
-};
-stage.onlostpointercapture=()=>drag=null;
-stage.addEventListener('wheel',e=>{
-  if(['Hip','ADS'].includes(state.modes))return;
-  e.preventDefault();zoom=Math.max(.74,Math.min(2.3,zoom*Math.exp(-e.deltaY*.001)));update(false);
-},{passive:false});
+for(const stage of [surfaces[0],$('reference')]){
+  stage.onpointerdown=e=>{
+    if(['Hip','ADS'].includes(state.modes))return;
+    stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
+    if(state.modes==='Side')yaw=elevation=0;
+    state.modes='Orbit';sync();
+  };
+  stage.onpointermove=e=>{
+    if(!drag||!stage.hasPointerCapture(e.pointerId))return;
+    yaw-=(e.clientX-drag[0])*.009;elevation=Math.max(-1.48,Math.min(1.48,elevation+(e.clientY-drag[1])*.009));
+    drag=[e.clientX,e.clientY];update(false);
+  };
+  stage.onlostpointercapture=()=>drag=null;
+  stage.addEventListener('wheel',e=>{
+    if(['Hip','ADS'].includes(state.modes))return;
+    e.preventDefault();zoom=Math.max(.74,Math.min(2.3,zoom*Math.exp(-e.deltaY*.001)));update(false);
+  },{passive:false});
+}
 window.addEventListener('resize',()=>update());
 configure();
 resetView();

@@ -1,8 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-R002 · The Animator** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-R003 · The Workshop** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 base configurations. Save portable designs, compare paint and parts side by side, or try two optional Kestrel badges. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+
+![Original Kestrel in Dune pinned beside an edited Kintsugi design](docs/r003/comparison.jpg)
+
+[Workshop report](docs/WMF-R003.md) · [Example Kestrel preset](docs/r003/Vector.wmf.json) · [Example Tern preset](docs/r003/Tern.wmf.json) · [Mobile comparison](docs/r003/mobile.jpg)
 
 ![Tern P4 turning in the workshop during Inspect](docs/r002/inspect.gif)
 
@@ -20,11 +24,20 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** (labelled **Static GLB** on Tern) to save the current variant at rest. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
 
+## Save and compare designs
+
+1. Press **Compare** to pin the current design and pose as A. Edit B or switch families. Drag either view to orbit both. Lighting and render scale are shared. **Use A** copies its design back at rest. Exports always use B. **Exit compare** releases the pin.
+2. On Kestrel, try **Compact / Open / Sleeved** with **Kintsugi**, **Vector**, **Glacier**, 72% wear and seed 905. **None** removes the badge. **Factory** restores the original signal colour on any model.
+3. Select **Save preset** to download a small `.wmf.json` file. Open the workshop offline again, choose **Load preset** and select the file. You can also download the raw [Vector](docs/r003/Vector.wmf.json), [Horizon](docs/r003/Horizon.wmf.json) or [edited Tern](docs/r003/Tern.wmf.json) example. Loading an incompatible design explains the problem and keeps your work intact.
+4. **Undo**, **Redo** and the numbered history menu revisit the last 64 designs in this tab, including loads, resets, clip edits and family changes. Each slider drag is one edit. A new edit replaces the redo branch. Use Ctrl or Command with Z to undo, Shift+Z to redo, outside form fields.
+
+Presets keep model, parts, finish, signal colour, wear, seed and edited Tern keys. Loading starts in neutral Orbit at rest. Camera, lighting, playback time, history and pin are session controls. Save the file before closing the tab. See the [preset contract](docs/WMF-R003.md#portable-designs).
+
 ## Animate Tern P4
 
 1. Select **02 · Tern P4**. Press **Play** under the inset to see Inspect. Watch the three orange marks turn into view. Try **Hip** or **ADS** with the same pose.
 2. Switch clips while playing to blend into Idle, Equip or Reload. Idle loops. The other clips settle at rest. Drag the timeline in either direction to pause and scrub. **Rest** returns to the original transforms and keeps your edits.
-3. Open **Edit key poses** to jump to a key and adjust pitch, yaw, roll or the front hinge. An orange line marks edited clips. **Reset clip** restores that clip. Changing parts or finishes keeps the edits. Switching family, using **Reset** or closing the page discards them.
+3. Open **Edit key poses** to jump to a key and adjust pitch, yaw, roll or the front hinge. An orange line marks edited clips. **Reset clip** restores that clip. Changing parts or finishes keeps the edits. Use **Undo** after a reset or family switch to recover edits. Save a preset to keep them across sessions.
 4. **Animated GLB** exports the selected parts, finish and all four clips including edits. **Static GLB** exports the same parts without animation, even during playback. All 60 Tern configurations support both options. The other eight families retain static export.
 
 See the [animation source and interchange guide](art/README.md#author-a-tern-clip) for timing, Blender actions and integration.
@@ -199,11 +212,12 @@ Choose Low or Halo and Stub or Sweep. The default Halo / Sweep / Porcelain keeps
 | Stock | Field, Compact | Field, PDW |
 | Sight | Reflex, Open | Reflex, Irons |
 | Front profile | Short, Sleeved | Short, Sleeve |
+| Enamel badge | None, Vector, Horizon | Omitted, Vector, Horizon |
 | Finish | Dune, Basalt, Lichen, Frost, Oxide | Cerakote and Trim material colours |
 
-The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb` with 21,796 triangles in WMF-R001. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
+The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb` with 21,796 triangles in WMF-R001. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes, plus one mesh if a badge is selected. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
 
-All nine models are static exterior props. Your game supplies poses, animations and behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for Kestrel and seven each for Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine. Use the editor export for games.
+All nine models support static export. Tern also supports animated export. Your game supplies behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for the original Kestrel, 13 in the workshop master and seven each for Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine. Use the editor export for games.
 
 ## Rebuild and test
 
@@ -216,10 +230,11 @@ git diff --exit-code -- index.html
 ```
 
 - `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and thirty-two Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `studio.html` and `app.js` define the UI and exporter. `workshop.js` handles presets, history and pinned designs. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel-workshop.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
 - `bun tests/test.mjs` checks 200 classic and 400 patterned configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
 - `bun tests/geometry.mjs` compares the part and role inventory to WMF-003A, checks oriented triangles and UVs, exercises seeded transitions and rejects faulty fixtures. Run it on the published workshop or a Blender 4.3.2 rebuild. The [reproduction guide](docs/WMF-R001.md#reproduction) covers independent import and photography.
 - `bun tests/animation.mjs` checks the static catalogue against the merge of PR #12 and produces four animated GLBs. `check.sh` also replays them in Blender and writes editable files under `build/animation/`. See [WMF-R002 reproduction](docs/WMF-R002.md#reproduction) for offline playback and consumer checks.
+- `bun tests/workshop.mjs` round-trips 840 part and finish combinations. `check.sh` imports both decorated examples into Blender. See [workshop verification](docs/WMF-R003.md#reproduction) for the fresh-session and rejection tests.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -230,6 +245,7 @@ With Chrome installed, run these after the build. The browser test captures the 
 uv run --no-project --with playwright==1.56.0 python tests/browser.py
 uv run --no-project --with playwright==1.56.0 python tests/qualify.py
 uv run --no-project --with playwright==1.56.0 python tests/motion_browser.py
+uv run --no-project --with playwright==1.56.0 python tests/workshop.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 
