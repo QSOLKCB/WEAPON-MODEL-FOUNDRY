@@ -61,6 +61,14 @@ Review a saved design under Neutral first. Then try Loft to check broad highligh
 
 For asset exchange, keep the design preset and GLB. To reproduce a review image, keep the [shot JSON](../docs/WMF-R005.md#shot-files) and standalone build as well. Studio sets, inspection passes and the floor never become export materials or nodes. Use **Lit model** before judging the finish. Choose **Transparent** with the floor off if a catalogue will supply its own backdrop.
 
+## First-person presentation
+
+Use [First-person preview](../README.md#preview-at-gameplay-size) to check the prop against the Quay 07 horizon. Switch to the grid to separate silhouette changes from background detail. Work at the target aspect and check the actual PNG at 100% and 65% scale. The inset, ordinary inspection views and studio still use the original framing. Narrow first-person previews may widen the lens to keep the sight visible. The 5% rectangle is a composition guide. A grip may leave through the bottom and the stock can extend behind the eye.
+
+Keep the Hip eye and target in the family definition in [app.js](../app.js). The ADS eye uses the selected optic height. Measure the most downward point on the sight in the Hip camera and leave clearance when setting the minimum slope in [framing.js](../framing.js). Verify shift and drop together. A screen-space offset applies only to the Hip contribution. The Kestrel Open sight has a solid centre index. Reflex and the other eight families have a clear centre at rest.
+
+Save the [studio shot](../docs/r007/Vector.studio.json) for artist review. Save the GLB and [camera file](../docs/r007/Vector.camera.json) together for a consumer. The [camera module](../presentation.js) works in glTF coordinates, in metres with Y up and forward along negative Z. The [example](../docs/WMF-R007.md#threejs-consumer) uses a second camera. Do not bake its offsets, background or centre marker into a mesh or an animation track.
+
 ## Levels of detail
 
 Author in the original [Kestrel recipe](kestrel.py) or the reviewed profiles used by [the importer](tern.py). Preserve part and role names. Each reduced solid needs two matching parallel caps with a simple, nonzero outline and positive thickness along X or Z in glTF. [The packer](optimiser.py) stores cyclic coordinates at micrometre precision. Check concave corners, winding, seams and narrow gaps after quantisation. A new type of solid needs explicit packer and triangulation support.

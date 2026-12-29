@@ -1,0 +1,38 @@
+{
+  "format": "wmf-camera",
+  "version": 1,
+  "asset": "Kestrel-C9-Field-Reflex-Short-Dune.glb",
+  "rig": {
+    "hipEye": [
+      -0.103,
+      0.142,
+      0.287
+    ],
+    "hipTarget": [
+      -0.039,
+      0.105,
+      -0.408
+    ],
+    "adsEye": [
+      0,
+      0.0945,
+      0.294
+    ],
+    "hipWidth": 1.15,
+    "adsWidth": 0.65,
+    "hipFloor": 0.45,
+    "hipFov": 58,
+    "adsFov": 40,
+    "offset": 0,
+    "drop": 0
+  },
+  "viewport": [
+    1280,
+    720
+  ],
+  "scale": 1,
+  "worldFov": 68,
+  "durationMs": 260,
+  "travel": 0,
+  "phase": 0
+}

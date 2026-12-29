@@ -71,9 +71,19 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** Each GLB carries one level. Switching thresholds belong to the consumer. Draw counts and texture resolution stay fixed. Frame times varied and the benchmark covers a single prop in headless Chrome. Device-specific thresholds, physical mobile, visible-window and additional browser and GPU checks, deployed Pages and owner art review remain open.
 
-### Next · WMF-R007 · The Presentation Engine
+### Seventh · Will the framing survive a change of screen?
 
-Review Hip and ADS at gameplay scale. Calibrate the viewport and transitions against existing first-person consumers and check cosmetic motion across aspect ratios. Preserve the static export transforms and compare detail levels at a shared pose.
+**WMF-R007 · The Presentation Engine** adds a [calibrated preview](README.md#preview-at-gameplay-size), [motion proof](docs/r007/transition.gif) and [camera exchange example](docs/WMF-R007.md#threejs-consumer) for the existing catalogue.
+
+- [x] Separate world and prop lenses. Reverse, scrub and save Hip to ADS travel. Keep cosmetic sway out of the asset and fade it out at the sight.
+- [x] Test six [viewport sizes](docs/r007/aspects.jpg) at both render scales and project all 40 silhouettes at all three detail levels. Compare Tern at a shared clip time.
+- [x] Measure Tern Halo / Stub against Pier Zero and provide a [portable shot](docs/r007/Pier.studio.json). Reopen a GLB with its camera JSON in Three.js. Keep the 31 WMF-R006 file hashes.
+
+**Open limits.** RailShooterLab's framing is approximate. Its bitmap and the Foundry silhouette differ. Headless NVIDIA display-buffer import comparisons intermittently differed on both first and subsequent draws. A private render target passed repeated checks. The cause of the display-buffer differences, physical mobile, visible-window and other renderer checks, deployed Pages and owner artistic review remain open. See [the report](docs/WMF-R007.md#verification).
+
+### Next · WMF-R008 · The Interchange
+
+Qualify static and animated GLBs in Blender, Three.js, Godot and 3DLab. Check orientations, material maps, pivots, playback and portable offline packages independently. Keep camera recipes optional and distinguish geometry equivalence from framebuffer or byte identity.
 
 ### Portable designs and reduced models
 
@@ -179,7 +189,7 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R006 cover the first six reviews. WMF-R007 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R007 cover the first seven reviews. WMF-R008 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
@@ -188,7 +198,7 @@ WMF-R001 through WMF-R006 cover the first six reviews. WMF-R007 through WMF-R012
 | WMF-R004 · The Texture Foundry | Implemented coat painting, procedural Satin, Enamel and Alloy finishes, original patterns, decals, masks and embedded colour and material maps. |
 | WMF-R005 · The Lighting Studio | Implemented local studio lights, environment reflections, shadow filters, channel inspection, turntable sheets and repeatable catalogue shots. |
 | WMF-R006 · The Optimiser | Implemented three detail levels, profile-based reduction, matched distance previews, export and budget checks for WMF-006. |
-| WMF-R007 · The Presentation Engine | Refine first-person transitions, cosmetic motion, viewport calibration, gameplay-scale previews and integration examples. |
+| WMF-R007 · The Presentation Engine | Implemented first-person travel, cosmetic sway, calibrated previews, portable shots and a Three.js camera example. |
 | WMF-R008 · The Interchange | Qualify static and animated Blender, Three.js, Godot and 3DLab exchange, materials, orientation, portable packaging and independent validation. |
 | WMF-R009 · The Arsenal | Complete WMF-007 with searchable offline inventory, thumbnails, metadata, authors and licences, favourites, tags, batch operations and catalogue export. |
 | WMF-R010 · The Integration Engine | Complete WMF-008 in RailShooterLab, PhaseOne, VANILLAJS and other existing QSOL-IMC consumers. Test scale, orientation, materials, presentation, animation and resource disposal. |
