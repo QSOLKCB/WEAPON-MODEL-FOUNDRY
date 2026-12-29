@@ -1,0 +1,32 @@
+# WMF-R001 · Authoring and exchange
+
+[Workshop](../README.md) · [Measurements](../docs/WMF-R001.md)
+
+## Edit the source
+
+Use [kestrel.py](kestrel.py) for Kestrel. Keep the section markers consumed by the historical proof tool. The remaining eight families use [tern.py](tern.py), the [validated profile reader](../handoff/002A/model.py) and the reviewed JSON here. Keep candidate files outside the handoffs. Test candidates with the [isolated workflow](../README.md#isolated-artwork).
+
+Build closed exterior solids. Share a material slot for like surfaces within a named part. Let flat faces end at the chamfer, and use smooth normals only on shallow transitions. A split normal, UV or colour can require another glTF vertex. A smaller vertex count can coexist with a higher triangle count. Confirm the sight opening, negative spaces and accent visibility with the browser after a bevel change.
+
+## Author a finish
+
+The [ten panels](skins.json) use a 256 × 128 indexed grid. [Validation](livery.py) checks names, distinct designs, dimensions, ink coverage and numeric bounds. Grain offsets live in the deterministic palette raster in [livery.js](../livery.js). UI swatches, WebGL and PNG export use that raster. Pattern scale follows the entire family envelope. Signed X contributes to both UV axes to unwrap transverse caps. The projection is continuous in object space, with clamp-to-edge sampling. It can stretch on shallow angles and crop at the image boundary. Inspect matching positions across a seam. This projection is unsuitable for readable two-sided text without a dedicated decal layout.
+
+| Surface | Representation |
+| --- | --- |
+| Cerakote or coat | Classic factors, or an opaque sRGB PNG multiplied by white. Kintsugi uses metallic 0.24 and roughness 0.36. |
+| Trim or edge | Classic secondary colour or pattern trim. Optional burnishing moves the colour to vertices. |
+| Graphite or ink | Dark housing, kept distinct from recesses and matte rubber. Shares the optional wear treatment. |
+| Titanium or steel, signal and stencil | Separate metallic highlights, colour accents and readable indices. No bloom or transparency required. |
+
+Classic swatches are sRGB inputs converted to linear factors by Three. The original Blender palettes retain their authored power-2.2 conversion. The workshop uses those resulting linear values directly. glTF base-colour and emissive **images** use sRGB. Colour factors, vertex colours, normals, metallic, roughness and occlusion are linear. No emissive image, tangent-space normal map, packed occlusion/roughness/metallic map, clearcoat extension or shader dependency ships here.
+
+Edge wear is an artistic exposure approximation. The weight combines normal slope, orientation, height and a seeded spatial patch. It favours sloped, upward-facing edges. Curved or sloping panels can pick up broader marks. It does not measure physical damage or true curvature. The slider controls blending towards pale alloy and reduces role roughness by at most 0.08. Set a seed from 0 to 65535. The same object-space position always samples the same patch. Clean removes the colour stream from export and resets the seed to 41. The renderer reuses any allocated colour buffer until the family changes. No new panel images are made.
+
+## Read a GLB
+
+Use the exported selection, since the editable masters contain overlapping alternatives. The glTF 2.0 default scene lists independent named meshes with identity transforms, one indexed triangle primitive per role. Positions and normals are float32. Units follow glTF metres, Y up, front along −Z. The artwork uses arbitrary proportions. The source maps a point (x, y, z) to (−0.1z, 0.1y, 0.1x) in glTF. Blender converts back to Z up on import. Apply any gameplay scale at the consumer root. Keep cameras and lights outside the asset.
+
+A pattern adds float32 TEXCOORD_0 only on the coat and one embedded indexed PNG, sampled without a vertical flip in Three. Linear filtering, mipmaps and clamping match the workshop. Wear adds normalized unsigned-short RGBA COLOR_0 to affected roles with a white base factor, plus optional asset extras for amount and seed. Multiply vertex colour into the base colour in custom consumers. Ignoring COLOR_0 makes those parts white. Export Clean for a factor-only consumer. Signal, steel and rubber retain their own materials.
+
+The generated studio environment, shadows, centre marker, camera, tone mapper and render scale never enter the GLB. The studio uses ACES filmic at exposure 1.21. An engine can legitimately display a different highlight even when all imported factors agree. Use [the round-trip sheet](../docs/r001/reopen.jpg) to separate matched-camera results from independent import checks.

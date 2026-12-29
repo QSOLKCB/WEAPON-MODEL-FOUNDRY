@@ -12,10 +12,14 @@ The workshop has 40 silhouettes, 200 classic configurations and 400 patterned co
 
 Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Reflex / Short configuration. Compare Dune with Kintsugi. Keep a copy of the original files and record the camera, light, render scale and source revision.
 
-- [ ] Capture Hip and ADS at full and 65% resolution. Mark the outline, clear sight opening and any panel seam that disappears at the lower scale. Refine one surface at a time and report the added triangles.
-- [ ] Complete the neutral, warm and cool lighting comparison in WMF-003. Apply one optional wear treatment. With wear off, recover the original finish. Check the pattern at part boundaries and keep the classic finish free of added texture cost.
-- [ ] Reopen the exported GLBs in Blender and 3D Lab with networking disabled. Compare part transforms, UVs, material factors, embedded image dimensions and colour samples. Keep visual judgements under matched lighting separate from the data comparison.
-- [ ] Repeat the [catalogue checks](tests/test.mjs) and [browser checks](tests/browser.py). Compare all 600 configurations against their own starting geometry and material roles. Record file-size changes for classic and patterned exports separately.
+- [x] Capture Hip and ADS at full and 65% resolution. Mark the outline, clear sight opening and any panel seam that disappears at the lower scale. Refine one surface at a time and report the added triangles.
+- [x] Complete the neutral, warm and cool lighting comparison in WMF-003. Apply one optional wear treatment. With wear off, recover the original finish. Check the pattern at part boundaries and keep the classic finish free of added texture cost.
+- [x] Reopen the exported GLBs in Blender and 3D Lab with networking disabled. Compare part transforms, UVs, material factors, embedded image dimensions and colour samples. Keep visual judgements under matched lighting separate from the data comparison.
+- [x] Repeat the [catalogue checks](tests/test.mjs) and [browser checks](tests/browser.py). Compare all 600 configurations against their own starting geometry and material roles. Record file-size changes for classic and patterned exports separately.
+
+**WMF-R001 · The Surface Refinery** implements this first comparison. See the [engineering report](docs/WMF-R001.md), [matched captures](docs/r001/comparison.jpg) and [lighting matrix](docs/r001/lighting.jpg). The original art, licences and proof archives remain available. Technical verification covers static exports. Artistic acceptance belongs to the owner.
+
+**Open limits.** The same Three.js rig matched Dune exactly in the tested views. Kintsugi retained small framebuffer differences despite matching decoded pixels. Blender quantises imported colour attributes. Godot was checked headlessly for data and 3DLab used its own studio lights. Neither has a calibrated image match. No universal guarantee covers intersections inside layered decoration, texture distortion on every surface or all GPU drivers. Headless RTX 5060 Ti and SwiftShader passed. Visible-window, physical mobile and other vendor checks remain open. Project-relative HTTP was tested locally. The deployed Pages comparison is pending. The byte checksum requires Blender 4.3.2. The 5.0.1 baseline rebuild differed. RailShooterLab's eight JSON conversions still match, but their actual gameplay review and the separate Antigravity return remain open.
 
 ### Next · One mechanical animation through the whole pipeline
 
@@ -93,7 +97,7 @@ The workshop now has a shared catalogue with model-specific parts, camera positi
 
 **WMF-003A · The Livery Lab** adds [ten original patterns](art/skins.json), deterministic grain, surface properties and embedded GLB textures. All 600 configurations are checked.
 
-Remaining work includes optional wear and original markings. Provide neutral, warm and cool lighting presets for review. Keep a lightweight finish available for smaller offline builds.
+**WMF-R001** adds deterministic burnishing, a three-bar rear inlay, three review lights, optional local reflections and texture-free classic exports. Review the [material guide](art/README.md). Broader markings, paint tools and artistic approval remain open.
 
 **Acceptance test** — Compare a clean and worn finish under all three lights. Re-open each export in an independent viewer, confirm all required textures are embedded and record the added file size.
 
@@ -126,6 +130,24 @@ Build a searchable offline catalogue with thumbnails, tags, authorship, licence 
 Provide small example clients for Three.js, FPSJS and native WebGL 2. Document orientation, pivots, material names, animation clips and the boundary between a visual asset and game logic.
 
 **Acceptance test** — Load the same model in each example, compare orientation and first-person framing, then switch models repeatedly and check that GPU resources are released. Keep each example runnable offline.
+
+## Proposed refinement sequence · v1.0.0 — The Arsenal
+
+WMF-R001 is the first review. The following missions are proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+
+| Proposed mission | Scope and first acceptance case |
+| --- | --- |
+| WMF-R002 · The Animator | Complete WMF-004. Start with one editable Tern P4 inspect clip, named pivots and scrubbing. Add idle, equip, reload, transition preview and animated GLB alongside static export. |
+| WMF-R003 · The Workshop | Extend WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
+| WMF-R004 · The Texture Foundry | Extend seeded wear into texture painting, advanced procedural materials, decals, original patterns, masks and embedded image generation. |
+| WMF-R005 · The Lighting Studio | Advance studio illumination, reflections, shadows, material inspection, turntables and reproducible catalogue photography. |
+| WMF-R006 · The Optimiser | Complete WMF-006 with close-up, world and distant levels of detail. Automate reduction and budget tests while protecting silhouettes. |
+| WMF-R007 · The Presentation Engine | Refine first-person transitions, cosmetic motion, viewport calibration, gameplay-scale previews and integration examples. |
+| WMF-R008 · The Interchange | Qualify static and animated Blender, Three.js, Godot and 3DLab exchange, materials, orientation, portable packaging and independent validation. |
+| WMF-R009 · The Arsenal | Complete WMF-007 with searchable offline inventory, thumbnails, metadata, authors and licences, favourites, tags, batch operations and catalogue export. |
+| WMF-R010 · The Integration Engine | Complete WMF-008 in RailShooterLab, PhaseOne, VANILLAJS and other existing QSOL-IMC consumers. Test scale, orientation, materials, presentation, animation and resource disposal. |
+| WMF-R011 · The Agent Workbench | Versioned JSON interfaces, procedural asset generation, headless Blender builds, inspection, batch export and SDK documentation. Evaluate a Rust CLI only if justified. |
+| WMF-R012 · The Final Qualification | Conduct artistic review, adversarial and geometry testing, interoperability and performance benchmarks, hardware checks, documentation and release preparation. |
 
 ## Evidence for each release
 

@@ -1,10 +1,12 @@
 # Weapon Model Foundry
 
-**WMF-003A · The Livery Lab** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
+**WMF-R001 · The Surface Refinery** is an offline Three.js workshop for original first-person game art. Switch between Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9. The nine families offer 40 silhouettes and 600 configurations. Check the profile, compare the player's view and export just the selected parts in a binary glTF file.
 
 [Standalone editor](index.html) · [Art handoffs](handoff/) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
 
-![Peregrine S9 with Meridian and Truss in Porcelain, rendered in Blender](docs/Peregrine.jpg)
+![Kestrel C9 before and after the surface pass under the original lights](docs/r001/comparison.jpg)
+
+[Engineering report and measurements](docs/WMF-R001.md) · [Lighting sheet](docs/r001/lighting.jpg) · [Reopened GLBs](docs/r001/reopen.jpg) · [Material and export guide](art/README.md)
 
 ## Open the workshop
 
@@ -13,6 +15,13 @@ Download the repository and open **index.html** in a browser with WebGL 2. Alter
 1. Choose **Kestrel C9**, **Tern P4**, **Swift S6**, **Heron H8**, **Osprey R7**, **Puffin P6**, **Kingfisher K7**, **Ibis I8** or **Peregrine S9** at the top. Drag in **Orbit** to rotate, scroll to zoom, or select **Spin** for a turntable.
 2. Select **Side** and switch the inset from **Hip** to **ADS** to compare silhouettes and the sight picture together. Try the controls below. The light slider changes the key light, and **65% scale** reduces both drawing buffers while keeping labels sharp.
 3. Choose **Export GLB** to save the current variant. **Reset** restores the selected family's own defaults, camera, lighting and scale. Switching families also resets the controls.
+
+## Compare a finish
+
+1. Start with **Field / Reflex / Short**. Choose **Dune** or **Kintsugi**. Keys **1–5** select Orbit, Side, Hip, ADS and Spin in order.
+2. Use **Neutral studio** for colour review. Compare **Warm industrial** and **Cool industrial** at the same key angle. **Original** recalls the WMF-003A lamps. **Reflections** adds procedural softboxes on supported WebGL 2 devices. Reset returns to neutral, −36°, full resolution and the starting camera.
+3. Increase **Edge wear** and edit the number beside it to change the seed. **Clean** removes wear while keeping the selected finish, parts and camera. Try 80% with seed 41 for the [review sheet](docs/r001/lighting.jpg). Worn files include the amount and seed in their names.
+4. For a matched comparison, check [full resolution](docs/r001/views100.jpg) and [65%](docs/r001/views65.jpg). The orange rear marks, open centre and split shoulder panel are useful landmarks. The before-and-after captures use the original framing even though the revised heel changes the fitted bounds slightly.
 
 ## WMF-003A · The Livery Lab
 
@@ -28,13 +37,15 @@ Choose a round swatch for a classic finish or select a patterned tile below it. 
 
 ![Ten pattern studies in row order on Kestrel, Tern and Peregrine](docs/Liveries.png)
 
-The [indexed artwork](art/skins.json) defines a 256 × 128 panel, ink palette, trim, grain, roughness and metalness for each design. The projection uses the full family bounds so swapping parts keeps the artwork in place. Only the coat receives the texture. Trim uses its own flat colour. Sights, signal colours, indices and other materials keep their original values.
+The [indexed artwork](art/skins.json) defines a 256 × 128 panel, ink palette, trim, grain, roughness and metalness for each design. The projection uses the full family bounds so swapping parts keeps the artwork in place. Only the coat receives the texture. Trim uses its own flat colour. Signal colours and indices stay separate from the pattern. Optional burnishing affects trim and graphite.
 
-**Export GLB** embeds a single palette PNG and coat UV coordinates for the selected pattern. For example, `Kestrel-C9-Field-Reflex-Short-Kintsugi.glb` opens in Blender without a texture folder. The 400 patterned exports add 36,292–43,624 bytes each compared with their stock counterparts. The original 200 configurations remain texture-free.
+**Export GLB** embeds a single palette PNG and coat UV coordinates for the selected pattern. For example, `Kestrel-C9-Field-Reflex-Short-Kintsugi.glb` opens in Blender without a texture folder. The 400 patterned exports add 35,044–43,624 bytes each compared with their stock counterparts. The original 200 configurations remain texture-free.
 
 The handoff artwork and study sheet came from the WMF-003A Antigravity return against `09461effcd1dd13d2e7687d05e7716a5d51da5f1`. The original kit verified all 580 coverage checks. The artwork SHA-256 is `57a9b0e33a22a6ea88b7745bc596de9b9203b39b364828513bee3b6aa8b818a8`.
 
 ## Peregrine S9 · The Long Watch
+
+![Peregrine S9 with Meridian and Truss in Porcelain, rendered in Blender](docs/Peregrine.jpg)
 
 Choose **09 · Peregrine S9** for the mountain observatory’s fictional sniper rifle. In **Side**, swap the open **Truss** stock for the solid **Glacier** and compare the compact **Prism** with the longer **Meridian**. Switch from **Hip** to **ADS** and try **65% scale**. Both frames leave the centre clear. The reticle belongs to the preview and stays out of the GLB.
 
@@ -168,7 +179,7 @@ Choose Low or Halo and Stub or Sweep. The default Halo / Sweep / Porcelain keeps
 
 ## Kestrel C9 · Compact carbine
 
-![Kestrel C9 with Field, Reflex and Short in Dune](docs/Kestrel.jpg)
+![WMF-001A reference render of Kestrel C9 in Dune, before WMF-R001](docs/Kestrel.jpg)
 
 | Control | Choices | Names in GLB |
 | --- | --- | --- |
@@ -177,7 +188,7 @@ Choose Low or Halo and Stub or Sweep. The default Halo / Sweep / Porcelain keeps
 | Front profile | Short, Sleeved | Short, Sleeve |
 | Finish | Dune, Basalt, Lichen, Frost, Oxide | Cerakote and Trim material colours |
 
-The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb`. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
+The default export is `Kestrel-C9-Field-Reflex-Short-Dune.glb` with 21,796 triangles in WMF-R001. Each file has Body, Grip, Magazine, Fore, Bridge and three selected meshes. Y is up and the front points toward −Z. The export includes material colours, metallic and roughness values. Camera, lights, reticle and scale stay in the workshop.
 
 All nine models are static exterior props. Your game supplies poses, animations and behaviour. The editor reads a known, untextured mesh layout. The Blender masters contain overlapping alternatives, 11 meshes for Kestrel and seven each for Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine. Use the editor export for games.
 
@@ -192,8 +203,9 @@ git diff --exit-code -- index.html
 ```
 
 - `art/kestrel.py` defines the carbine. `art/tern.py` builds Tern, Swift, Heron, Osprey, Puffin, Kingfisher, Ibis and Peregrine from the reviewed JSON files using a shared importer. `check.sh` also builds the original in a separate directory, regenerates SVG proofs and writes eight Dune and thirty-two Porcelain samples in `build/check/`. Blender re-imports them and checks mesh names and triangle areas.
-- `studio.html` and `app.js` define the UI and exporter. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `python3 build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
+- `studio.html` and `app.js` define the UI and exporter. `art/livery.py` validates the panel data at build time. `livery.js` produces the texture, PNG and UVs offline. Use `uv run --no-project python build.py` to repack the HTML with `build/kestrel.glb`, `build/tern.glb`, `build/swift.glb`, `build/heron.glb`, `build/osprey.glb`, `build/puffin.glb`, `build/kingfisher.glb`, `build/ibis.glb` and `build/peregrine.glb`. After intentional changes, review the output before updating the manifest with `sha256sum index.html vendor/* > SHA256SUMS`.
 - `bun tests/test.mjs` checks 200 classic and 400 patterned configurations, material roles, camera framing and sight clearance and a Kestrel → Tern → Swift → Heron → Osprey → Puffin → Kingfisher → Ibis → Peregrine → Kestrel round trip. `bun tests/smoke.mjs` substitutes the renderer to check UI logic.
+- `bun tests/geometry.mjs` compares the part and role inventory to WMF-003A, checks oriented triangles and UVs, exercises seeded transitions and rejects faulty fixtures. Run it on the published workshop or a Blender 4.3.2 rebuild. The [reproduction guide](docs/WMF-R001.md#reproduction) covers independent import and photography.
 - To render Kestrel, run `blender -b --factory-startup --python-exit-code 1 -P art/render.py` after the checks. Append `-- --tern` for Tern, `-- --swift` for Swift, `-- --heron` for Heron, `-- --osprey` for Osprey, `-- --puffin` for Puffin, `-- --kingfisher` for Kingfisher, `-- --ibis` for Ibis or `-- --peregrine` for Peregrine. The original PNG appears in `build/`.
 
 ### Browser checks
@@ -202,10 +214,11 @@ With Chrome installed, run these after the build. The browser test captures the 
 
 ```sh
 uv run --no-project --with playwright==1.56.0 python tests/browser.py
+uv run --no-project --with playwright==1.56.0 python tests/qualify.py
 blender -b --factory-startup --python-exit-code 1 -P art/verify.py -- --browser
 ```
 
-The [workflow](.github/workflows/workshop.yml) saves the images under `build/screens/` in its review artifact. CI uses Python 3.11 with bpy 4.3.0 for a second geometry build and Chrome with software WebGL 2. The exact file checksum applies to the local Blender 4.3.2 build. Physical GPU review and production Pages deployment are separate steps.
+The [workflow](.github/workflows/workshop.yml) saves the images under `build/screens/` in its review artifact. CI uses Python 3.11 with bpy 4.3.0 for a second geometry build and Chrome with software WebGL 2. The exact file checksum applies to the local Blender 4.3.2 build. Headless Chrome also passed the [WMF-R001 hardware checks](docs/WMF-R001.md#qualification). Physical mobile and visible-window review and production Pages deployment remain separate steps.
 
 ## Surface study
 
@@ -221,7 +234,7 @@ The uploaded ZIP and text edition were matching starter materials. This reposito
 
 [WMF-001A](handoff/001A/) preserves the source kit and matching text edition. Its proof tool executes Python, so use it only with reviewed, trusted code. The [Tern P4 study](handoff/002A/START.md), [Swift S6 study](handoff/002B/START.md), [Heron H8 study](handoff/002C/START.md), [Osprey R7 study](handoff/002D/START.md), [Puffin P6 study](handoff/002E/START.md), [Kingfisher K7 study](handoff/002F/START.md), [Ibis I8 study](handoff/002G/START.md) and [Peregrine S9 study](handoff/002H/START.md) use data-only returns.
 
-Run `python3 tests/handoff.py` to build all eight JSON handoff ZIPs under `build/` and exercise isolated round trips. The packer combines shared tools with the matching brief and reference art. Puffin adds its own perspective proof and clearance checks. Kingfisher adds a Hip view, fork clearance check and twenty-variant finish sheet. Ibis adds the two slot checks and inventory thumbnails. Peregrine checks for a fully enclosed opening in both optics. These later kits use reduced copies of earlier renders in `handoff/references/`. The handoff folders retain the initial blockouts for comparison. Active models come from the reviewed files under `art/`.
+Run `uv run --no-project python tests/handoff.py` to build all eight JSON handoff ZIPs under `build/` and exercise isolated round trips. The packer combines shared tools with the matching brief and reference art. Puffin adds its own perspective proof and clearance checks. Kingfisher adds a Hip view, fork clearance check and twenty-variant finish sheet. Ibis adds the two slot checks and inventory thumbnails. Peregrine checks for a fully enclosed opening in both optics. These later kits use reduced copies of earlier renders in `handoff/references/`. The handoff folders retain the initial blockouts for comparison. Active models come from the reviewed files under `art/`.
 
 Inspect any returned JSON and report outside the checkout. Use trusted repository scripts for validation. For a **Tern** trial, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- /path/to/candidate.json`. For **Swift**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --swift /path/to/candidate.json`. For **Heron**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --heron /path/to/candidate.json`. For **Osprey**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --osprey /path/to/candidate.json`. For **Puffin**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --puffin /path/to/candidate.json`. For **Kingfisher**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --kingfisher /path/to/candidate.json`. For **Ibis**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --ibis /path/to/candidate.json`. For **Peregrine**, run `blender -b --factory-startup --python-exit-code 1 -P art/tern.py -- --peregrine /path/to/candidate.json`. Each trial master goes to its family folder under `build/` as `candidate.glb`. Omit the JSON path to rebuild the reviewed master.
 
