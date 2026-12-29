@@ -1,4 +1,4 @@
-# WMF-R001 · Authoring and exchange
+# Authoring and exchange
 
 [Workshop](../README.md) · [Measurements](../docs/WMF-R001.md)
 
@@ -25,8 +25,27 @@ Edge wear is an artistic exposure approximation. The weight combines normal slop
 
 ## Read a GLB
 
-Use the exported selection, since the editable masters contain overlapping alternatives. The glTF 2.0 default scene lists independent named meshes with identity transforms, one indexed triangle primitive per role. Positions and normals are float32. Units follow glTF metres, Y up, front along −Z. The artwork uses arbitrary proportions. The source maps a point (x, y, z) to (−0.1z, 0.1y, 0.1x) in glTF. Blender converts back to Z up on import. Apply any gameplay scale at the consumer root. Keep cameras and lights outside the asset.
+Use the exported selection, since the editable masters contain overlapping alternatives. The static glTF 2.0 default scene lists independent named meshes with identity transforms, one indexed triangle primitive per role. Positions and normals are float32. Units follow glTF metres, Y up, front along −Z. The artwork uses arbitrary proportions. The source maps a point (x, y, z) to (−0.1z, 0.1y, 0.1x) in glTF. Blender converts back to Z up on import. Apply any gameplay scale at the consumer root. Keep cameras and lights outside the asset.
 
 A pattern adds float32 TEXCOORD_0 only on the coat and one embedded indexed PNG, sampled without a vertical flip in Three. Linear filtering, mipmaps and clamping match the workshop. Wear adds normalized unsigned-short RGBA COLOR_0 to affected roles with a white base factor, plus optional asset extras for amount and seed. Multiply vertex colour into the base colour in custom consumers. Ignoring COLOR_0 makes those parts white. Export Clean for a factor-only consumer. Signal, steel and rubber retain their own materials.
 
 The generated studio environment, shadows, centre marker, camera, tone mapper and render scale never enter the GLB. The studio uses ACES filmic at exposure 1.21. An engine can legitimately display a different highlight even when all imported factors agree. Use [the round-trip sheet](../docs/r001/reopen.jpg) to separate matched-camera results from independent import checks.
+
+## Author a Tern clip
+
+Keep [the approved profiles](tern.json) unchanged. Edit [tern-motion.json](tern-motion.json) and repack with [build.py](../build.py). This separate file holds the named glTF pivots and the editable poses. It uses the same coordinate system as the exported meshes. The [runtime](../motion.js) samples the same curves for the two canvases and the GLB.
+
+| Column | Meaning |
+| --- | --- |
+| seconds | Local time from zero, strictly increasing with at least 0.001 s between keys |
+| x, y, z | Displacement of Tern_Wrist in metres relative to its rest position |
+| pitch, yaw, roll | Wrist angles in degrees about X, Y and Z, composed in Three.js YXZ order |
+| hinge | Tern_Hinge angle in degrees about its local X axis. Negative values lower either front profile. |
+
+Use the editor ranges for authored poses. Pitch runs from −20° to 20°, yaw from −60° to 60°, roll from −45° to 45° and hinge from −60° to 0°. Keep a middle pose to edit. End each clip with zero displacement and angles. Only Equip starts away from rest. Idle loops from rest to rest. The controls lock rest keys. Test any change against both interchangeable fronts and sights. In particular, the Low opening is sensitive to vertical motion.
+
+The animated scene has a Tern_Wrist root. Frame, Grip, Shell, the selected sight and Tern_Hinge are its children. Only the selected front is under Tern_Hinge. Each mesh carries the inverse translation of its bind pivot. At rest those translations cancel through the hierarchy. The meshes retain the static geometry, normals, material assignments, colours and UVs. Preserve the hierarchy when playing clips. Read the scene without playing a clip for the rest pose.
+
+For Blender 4.3, import the animated GLB or open `build/animation/HaloSweep.blend` after [regeneration](../docs/WMF-R002.md#reproduction). The pivots are empties. Inspect is active. Select the matching action on **both** empties to edit another clip. The importer stores the other actions in muted NLA tracks. The editable source uses seconds, the verification scene uses 24 fps and the last Inspect key is at frame 76.8. Editing a Blender action does not write back to the JSON.
+
+Play each named animation using the consumer's clock. The workshop's 180 ms transition, Idle loop policy, cameras and overlays belong to preview. The GLB contains four separate rigid clips without a skeleton, hand meshes or game events. A consumer that expects independent identity nodes can keep using the static option.

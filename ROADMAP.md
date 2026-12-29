@@ -19,17 +19,21 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **WMF-R001 · The Surface Refinery** implements this first comparison. See the [engineering report](docs/WMF-R001.md), [matched captures](docs/r001/comparison.jpg) and [lighting matrix](docs/r001/lighting.jpg). The original art, licences and proof archives remain available. Technical verification covers static exports. Artistic acceptance belongs to the owner.
 
-**Open limits.** The same Three.js rig matched Dune exactly in the tested views. Kintsugi retained small framebuffer differences despite matching decoded pixels. Blender quantises imported colour attributes. Godot was checked headlessly for data and 3DLab used its own studio lights. Neither has a calibrated image match. No universal guarantee covers intersections inside layered decoration, texture distortion on every surface or all GPU drivers. Headless RTX 5060 Ti and SwiftShader passed. Visible-window, physical mobile and other vendor checks remain open. Project-relative HTTP was tested locally. The deployed Pages comparison is pending. The byte checksum requires Blender 4.3.2. The 5.0.1 baseline rebuild differed. RailShooterLab's eight JSON conversions still match, but their actual gameplay review and the separate Antigravity return remain open.
+**Open limits.** The same Three.js rig matched Dune exactly in the tested views. Kintsugi retained small framebuffer differences despite matching decoded pixels. Blender quantises imported colour attributes. Godot was checked headlessly for data and 3DLab used its own studio lights. Neither has a calibrated image match. No universal guarantee covers intersections inside layered decoration, texture distortion on every surface or all GPU drivers. Headless RTX 5060 Ti and SwiftShader passed. Visible-window, physical mobile and other vendor checks remain open. Project-relative HTTP was tested locally. The deployed Pages comparison is pending. The byte checksum requires Blender 4.3.2. The 5.0.1 baseline rebuild differed. RailShooterLab's eight JSON conversions still match. WMF-R002 checks Tern in Pier Zero. Broader gameplay review and the separate Antigravity return remain open.
 
-### Next · One mechanical animation through the whole pipeline
+### Second · One mechanical animation through the whole pipeline
 
-Start WMF-004 with a single inspect clip for the Tern P4. Give each moving piece a named pivot in the editable source. Keep the existing static export available.
+**WMF-R002 · The Animator** implements WMF-004 for Tern P4. Inspect was the first case. Idle, Equip and Reload use the same [two named pivots](art/tern-motion.json). See the [engineering report](docs/WMF-R002.md), [pose sheet](docs/r002/clips.jpg) and [matched Inspect captures](docs/r002/inspect.jpg).
 
-1. Capture the first, middle and last poses. Scrub backwards and interrupt the preview by switching families. Returning to idle must restore the original transforms.
-2. Reopen the animated GLB in a second viewer and compare the same poses. Check for clipping and a clear sight line, then export the static version and compare it with the original at rest.
-3. Try the static model in Pier Zero at its actual display size. Record which details survive the consumer's mesh conversion. Keep timing and hit detection in the game. Use the result to choose which details WMF-006 must protect.
+- [x] Scrub each clip backwards, switch families during playback and return to rest. Compare first, middle and last poses. Check both sights throughout Idle. The presentation moves intentionally leave the sight line during the turn.
+- [x] Replay exported poses in Blender, Three.js and 3DLab. Check transitions and camera clearance. All 600 static files still match the merged WMF-R001 baseline.
+- [x] Check the [static Tern in Pier Zero](docs/r002/pier.jpg) at its actual 1280 × 720 canvas size. Protect the Halo opening, orange bars, white upper plane and dark recess in WMF-006. The game converts Halo / Stub from the reviewed JSON and owns its timing and hit detection.
 
-### Later · Make reduced models and presets portable
+**Open limits.** The animated path covers Tern only. Optional hands, persistent edits and other families remain open. A cold, paused 3DLab frame sometimes lacked the coat in headless ANGLE/OpenGL on the RTX 5060 Ti. Playback followed by scrubbing passed. SwiftShader also passed. Arbitrary edits, visible-window and physical mobile presentation, other GPU drivers, deployed Pages and owner artistic acceptance remain unverified.
+
+### Next · Make reduced models and presets portable
+
+Start WMF-R003 with the WMF-005 preset round trip below. Keep the full level-of-detail pass for WMF-R006.
 
 | Review | First case | Failure to catch |
 | --- | --- | --- |
@@ -56,7 +60,7 @@ Attach matched images, the model configuration, source and export hashes and any
 | WMF-002H · Peregrine S9 | Implemented | Compare Prism and Meridian at both preview scales and export Truss or Glacier in five finishes |
 | WMF-003 · The Material Laboratory | In progress | Distinguish metal, polymer and worn surfaces under different lighting |
 | WMF-003A · The Livery Lab | Implemented | Apply ten patterned finishes to 40 silhouettes and re-import textured GLBs in Blender |
-| WMF-004 · The Animator | Planned | Preview and export first-person animation clips |
+| WMF-004 · The Animator | Implemented for Tern P4 | Edit, scrub, transition and export four clips alongside static GLB |
 | WMF-005 · The Workshop | Planned | Save and share compatible part combinations |
 | WMF-006 · The Optimiser | Planned | Generate and measure lower-detail models |
 | WMF-007 · The Arsenal | Planned | Search a growing offline library |
@@ -103,7 +107,7 @@ The workshop now has a shared catalogue with model-specific parts, camera positi
 
 ## WMF-004 · The Animator
 
-Create named idle, equip, inspect and reload clips with optional first-person hand poses. Keep a static export option for games that animate props themselves.
+Tern P4 now has named Idle, Equip, Inspect and Reload clips and an independent static export for games that animate props themselves. [Edit key poses](README.md#animate-tern-p4) in the workshop or author the source offline. Optional first-person hands remain a proposal.
 
 **Acceptance test** — Scrub each clip, check transitions for visible clipping and replay the exported animation in a second viewer. Confirm the static option still exports a usable model.
 
@@ -133,11 +137,11 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 is the first review. The following missions are proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 and WMF-R002 cover the first two reviews. WMF-R003 through WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
-| Proposed mission | Scope and first acceptance case |
+| Mission | Scope and first acceptance case |
 | --- | --- |
-| WMF-R002 · The Animator | Complete WMF-004. Start with one editable Tern P4 inspect clip, named pivots and scrubbing. Add idle, equip, reload, transition preview and animated GLB alongside static export. |
+| WMF-R002 · The Animator | Implemented WMF-004 for Tern P4. Inspect, Idle, Equip and Reload share editable pivots, scrubbing, transition preview and animated GLB alongside static export. |
 | WMF-R003 · The Workshop | Extend WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
 | WMF-R004 · The Texture Foundry | Extend seeded wear into texture painting, advanced procedural materials, decals, original patterns, masks and embedded image generation. |
 | WMF-R005 · The Lighting Studio | Advance studio illumination, reflections, shadows, material inspection, turntables and reproducible catalogue photography. |
