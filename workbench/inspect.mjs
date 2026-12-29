@@ -34,6 +34,57 @@ function imageInfo(png,i){
   return {width,height,channel:i?'linear G roughness B metallic':'sRGB base colour',bytes:png.length,sha256:digest(png)};
 }
 
+// The renderer consumes a subset of glTF. Check declarations which another
+// loader might honour even when the Foundry reader only needs the payload.
+function checkMetadata(doc,asset){
+  function bounds(a,data,width){
+    for(const [field,op,start] of [['min',Math.min,Infinity],['max',Math.max,-Infinity]]){
+      const values=Array(width).fill(start);
+      for(let i=0;i<data.length;i++)values[i%width]=op(values[i%width],data[i]);
+      if(!Array.isArray(a[field])||a[field].length!==width||
+        values.some((x,k)=>typeof a[field][k]!=='number'||Math.fround(a[field][k])!==x))
+        throw Error('Stale accessor '+field);
+    }
+  }
+  for(const a of doc.accessors){
+    if(a.normalized!==undefined&&a.normalized!==(a.componentType===5123&&a.type==='VEC4'))
+      throw Error('Invalid normalisation');
+  }
+  for(const node of doc.nodes)if('skin' in node||'weights' in node)throw Error('Expected rigid nodes');
+  if(asset.pngs.length){
+    const s=doc.samplers?.[0];
+    if(!s||doc.samplers.length!==1||s.magFilter!==9729||s.minFilter!==9987||
+      s.wrapS!==33071||s.wrapT!==33071||doc.textures.some(t=>t.sampler!==0))
+      throw Error('Expected the Foundry clamp sampler');
+  }
+  for(const m of doc.materials){
+    if(m.doubleSided!==false)throw Error('Expected single-sided material');
+    const p=m.pbrMetallicRoughness;
+    for(const map of [p.baseColorTexture,p.metallicRoughnessTexture]){
+      if(map!==undefined&&(!Number.isInteger(map.index)||('texCoord' in map&&map.texCoord!==0)))
+        throw Error('Expected TEXCOORD_0');
+    }
+  }
+  let part=0;
+  for(const {i,name,parent,translation} of asset.order){
+    const node=doc.nodes[i];
+    if(node.mesh!==undefined){
+      for(const p of doc.meshes[node.mesh].primitives)
+        bounds(doc.accessors[p.attributes.POSITION],asset.parts[part++].position,3);
+    }else{
+      const pivots=app.motionSource.pivots;
+      const origin=parent===-1?[0,0,0]:pivots[doc.nodes[parent].name];
+      if(!origin||translation.some((x,k)=>Math.abs(x+origin[k]-pivots[name][k])>1e-7))
+        throw Error('Unexpected rest pivot '+name);
+    }
+  }
+  for(const [i,clip] of asset.clips.entries()){
+    const {channels,samplers}=doc.animations[i];
+    for(const [k,track] of clip.tracks.entries())
+      bounds(doc.accessors[samplers[channels[k].sampler].input],track.times,1);
+  }
+}
+
 export function inspect(bytes){
   if(!(bytes instanceof Uint8Array)||bytes.length<28||bytes.length>maxBytes)throw Error('Expected a Foundry GLB up to 4 MiB');
   if(bytes.byteOffset%4)bytes=new Uint8Array(bytes);
@@ -41,6 +92,7 @@ export function inspect(bytes){
   const size=new DataView(bytes.buffer,bytes.byteOffset).getUint32(12,true);
   const doc=app.readFileData(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(20,20+size)),256*1024);
   const asset=readAsset(bytes,profiles);
+  checkMetadata(doc,asset);
   const {id,detail,vertices,triangles,parts,surfaces,order,lo,hi,clips}=asset;
   const family=id.split('-')[0],spec=app.catalogue[family],master=app.master(family);
   const names=doc.nodes.map(n=>n.name);

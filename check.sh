@@ -34,6 +34,11 @@ python3 build.py
 "$runtime" examples/build.mjs
 "$runtime" tests/integration.mjs
 "$runtime" tests/workbench.mjs
+"$runtime" tests/qualification.mjs
+if command -v bun >/dev/null; then
+    python3 qualification/candidate.py --check
+    python3 qualification/test_candidate.py
+fi
 "$runtime" tests/workbench.mjs --build
 blend tests/workbench_blender.py | grep "Workbench import"
 (cd examples && sha256sum -c SHA256SUMS)

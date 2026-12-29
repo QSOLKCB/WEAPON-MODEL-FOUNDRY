@@ -2,6 +2,10 @@
 
 [Workshop](../README.md) · [Measurements](../docs/WMF-R001.md)
 
+## Review the candidate
+
+Open the [offline art sheet](../README.md#review-the-offline-candidate) and inspect all nine families at both scales. Check negative space in Side, highlight boundaries in Orbit, and sight contrast in Hip and ADS. Compare the [two Kestrel stocks](../docs/r012/Side.jpg) against the WMF-001 source under the same lights. Include the stock, view and scale in revision notes. Export the decisions before closing. Keep the resulting JSON with the matching [candidate digest](../docs/r012/CANDIDATE.sha256). The [technical results](../docs/WMF-R012.md) leave every aesthetic decision to the owner.
+
 ## Agent Workbench masters
 
 Run the [build example](../workbench/requests/build.json) with the [Workbench CLI](../workbench/README.md#rebuilding-from-source) for editable Blender files. Each master contains all interchangeable parts. Hide the alternatives before judging silhouettes or using a master for a render. The [generator](../workbench/rebuild.py) runs the trusted recipes in a temporary tree. It saves Kestrel directly from the generated scene. For the eight profile families it saves the generator’s re-imported master. Both paths contain editable meshes with the bevels applied.

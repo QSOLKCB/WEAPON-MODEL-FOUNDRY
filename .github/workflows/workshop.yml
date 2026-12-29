@@ -6,9 +6,25 @@ on:
 permissions:
   contents: read
 jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Recreate all 2700 configured GLBs and compare the export ledger
+        run: |
+          curl -fsSL --retry 3 https://github.com/oven-sh/bun/releases/download/bun-v1.3.5/bun-linux-x64.zip -o "$RUNNER_TEMP/bun.zip"
+          unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/bun-linux-x64/bun" qualification/matrix.mjs
+          cmp docs/r012/matrix.json build/qualification/matrix.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: export-ledger
+          path: build/qualification/*.json
   workshop:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - name: Check published HTML and all configurations with Bun
@@ -31,6 +47,7 @@ jobs:
           "$RUNNER_TEMP/bun-linux-x64/bun" examples/build.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/integration.mjs
           "$RUNNER_TEMP/bun-linux-x64/bun" tests/workbench.mjs
+          "$RUNNER_TEMP/bun-linux-x64/bun" tests/qualification.mjs
           (cd examples && sha256sum -c SHA256SUMS)
           (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)
       - uses: actions/setup-python@v6
@@ -64,6 +81,15 @@ jobs:
           python art/tern.py -- --ibis
           python art/tern.py -- --peregrine
           python build.py --baseline
+      - name: Qualify the offline candidate and build the owner review sheet
+        run: |
+          python tests/links.py
+          python qualification/candidate.py --check
+          python qualification/test_candidate.py
+          python qualification/browser.py
+          python qualification/reopen.py
+          python qualification/capture.py
+          python qualification/sheet.py
       - name: Chrome WebGL 2 offline and under project prefix
         run: |
           python tests/browser.py
@@ -127,6 +153,12 @@ jobs:
             build/clients/
             build/integration/
             build/workbench/
+            build/qualification/Foundry-offline.zip
+            build/qualification/CANDIDATE.sha256
+            build/qualification/chrome/
+            build/qualification/art/review.html
+            build/qualification/art/captures.json
+            build/qualification/art/*.jpg
             build/WMF-002*-Antigravity.zip
             index.html
             SHA256SUMS

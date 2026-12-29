@@ -1,0 +1,21 @@
+WEAPON MODEL FOUNDRY   /   QSOL-IMC
+WMF-R012   ·   OFFLINE REVIEW COPY
+
+Extract the whole folder. Open index.html directly in a WebGL 2 browser.
+No installation, accounts, downloads or server are required.
+
+1. Open catalogue/index.html for nine originals and two edited examples.
+   A preview shows the selected level at rest. Save a preset to edit it.
+2. In the workshop use Load preset, then select the matching detail level.
+   Press 1–5 for Orbit, Side, Hip, ADS and Spin. Toggle 65% to inspect
+   reduced-size highlights. Use Reset to recover the family defaults.
+3. Export a GLB. In examples/ open three.html, fpsjs.html or webgl2.html,
+   then Open GLB. Keep samples.js beside these pages. Only animated Tern
+   exports contain the four presentation clips. Compare the same pose.
+4. Read manifest.json for the exact payload list. SHA256SUMS covers it
+   and all payload files. Keep LICENSE, the notices and attribution.
+
+Original art and tools by QSOL-IMC, Apache-2.0. Three.js r169 is MIT.
+These are fictional game assets. This copy is for qualification.
+Source, build tools, SDK and engineering records are in the repository.
+https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY

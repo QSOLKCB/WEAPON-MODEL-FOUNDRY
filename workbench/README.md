@@ -99,6 +99,7 @@ Export results are also saved as `manifest.json`. The 64 MiB limit covers all ou
 - `items[]` records the canonical preset, preset file, artwork credit and master SHA-256. Each `levels[]` entry has a rest preview and one or two `models[]`. File records use relative `path`, `bytes` and lowercase hex `sha256`.
 - Each configured model contains the same measurements as `inspect`, plus its path. Counts cover indexed vertices, triangles, primitives and named mesh parts. Bounds are rest-space metres in right-handed +Y up, −Z forward coordinates. Materials report linear factors and zero-based map indices when present. Image records distinguish sRGB base colour from linear roughness and metalness. Clip durations are seconds.
 - `geometrySHA256` uses oriented triangle positions grouped by part and material. It ignores triangle ordering, vertex splits, normals, UVs, paint and keyframes. Use the whole-file SHA-256 to compare exact bytes. The inspector reads the [bounded configured GLB subset](../docs/WMF-R010.md#asset-contract) up to 4 MiB and checks the Foundry PNG encoding. Raw Blender masters, re-exported third-party assets and general glTF extensions are outside this profile.
+- [Qualification fixtures](../tests/qualification.mjs) exercise position and time bounds, attribute normalisation, rigid pivots, sidedness, sampler state and UV bindings. A structurally readable file can still fail with `ASSET` when these declarations differ from the configured export profile.
 
 ## Rebuilding from source
 
