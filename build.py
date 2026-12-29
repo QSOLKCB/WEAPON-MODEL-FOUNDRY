@@ -45,9 +45,11 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('PEREGRINEBASE', encode(peregrine)),
         ('/* PANELS */', 'const panels=' + collection() + ';'),
         ('/* LIVERY */', (root / 'livery.js').read_text()),
+        ('/* TEXTURE */', (root / 'texture.js').read_text()),
         ('/* MOTION */', motion()),
         ('/* WORKSHOP */', (root / 'workshop.js').read_text()),
         ('/* MODEL */', (root / 'app.js').read_text()),
+        ('/* PAINT */', (root / 'paint.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),
     ]:

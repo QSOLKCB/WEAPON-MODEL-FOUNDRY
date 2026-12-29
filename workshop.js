@@ -5,6 +5,10 @@ function design(){
   const parts=Object.fromEntries(Object.keys(spec.choices).map(slot=>[slot,state[slot]]));
   if(spec.badges)parts.badge=badge;
   const value={format:'wmf-preset',version:1,family,parts,finish:state.swatches,accent,wear,seed};
+  if(coat){
+    value.version=2;
+    value.texture=structuredClone(coat);
+  }
   if(player&&JSON.stringify(player.keys)!==JSON.stringify(motionSource.clips)){
     value.motion=Object.fromEntries(Object.entries(player.keys).map(([clip,rows])=>
       [clip,rows.map(row=>row.slice(4))]));
@@ -49,9 +53,12 @@ function readPreset(text){
     }
   }
   if(d?.format!=='wmf-preset')throw RangeError('Expected a wmf-preset JSON file');
-  if(d.version!==1)throw RangeError('Unsupported preset version. This workshop reads version 1.');
+  if(d.version!==1&&d.version!==2)throw RangeError('Unsupported preset version. This workshop reads versions 1 and 2.');
+  if(d.version===2&&!Object.hasOwn(d,'texture'))throw RangeError('Missing texture for preset version 2');
   const motion=Object.hasOwn(d,'motion');
-  requireFields(d,['format','version','family','parts','finish','accent','wear','seed',...(motion?['motion']:[])],'preset');
+  requireFields(d,['format','version','family','parts','finish','accent','wear','seed',
+    ...(d.version===2?['texture']:[]),...(motion?['motion']:[])],'preset');
+  if(d.version===2)checkCoat(d.texture);
   if(typeof d.family!=='string'||!Object.hasOwn(catalogue,d.family))throw RangeError('Unknown model family');
   const model=catalogue[d.family],slots=Object.keys(model.choices);
   if(model.badges)slots.push('badge');
@@ -94,6 +101,7 @@ function applyDesign(d,restart=false){
   state.swatches=d.finish;
   badge=d.parts.badge??'None';
   ({wear,seed,accent}=d);
+  coat=d.texture?structuredClone(d.texture):null;
   if(next){
     const {name,time}=player;
     player=next;
@@ -139,11 +147,20 @@ function viewFrame(){
 }
 function pinDesign(){
   const model=root.clone(false),copies=new Map();
+  const maps=[];
   for(const group of root.children.filter(g=>g.visible)){
     const clone=group.clone();
     for(const mesh of clone.children){
       mesh.geometry=mesh.geometry.clone();
-      if(!copies.has(mesh.material))copies.set(mesh.material,mesh.material.clone());
+      if(!copies.has(mesh.material)){
+        const copy=mesh.material.clone();
+        if(painted&&copy.map===painted.map){
+          copy.map=coatMap(painted.map.image.data.slice(),true);
+          copy.roughnessMap=copy.metalnessMap=coatMap(painted.mr.image.data.slice(),false);
+          maps.push(copy.map,copy.roughnessMap);
+        }
+        copies.set(mesh.material,copy);
+      }
       mesh.material=copies.get(mesh.material);
     }
     model.add(clone);
@@ -151,6 +168,7 @@ function pinDesign(){
   return {model,design:design(),frame:viewFrame(),dispose(){
     model.traverse(o=>o.geometry?.dispose());
     for(const m of copies.values())m.dispose();
+    for(const map of maps)map.dispose();
   }};
 }
 function comparisonFrame(a,b){
