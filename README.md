@@ -29,7 +29,7 @@ Design fictional game props, paint their surfaces and check how they look in fir
 | [Standalone HTML](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Weapon-Model-Foundry-v2.0.0.html) | 6,020,045 bytes | Open the file directly for the complete editor. |
 | [Offline pack](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-offline.zip) | 18,057,060 bytes | Extract all 52 files. Open `index.html` for the workshop or `catalogue/index.html` for 11 editable presets and 13 GLBs. Three clients live in `examples/`. |
 | [Blender masters](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-Blender-v2.0.0.zip) | 6,360,945 bytes | Edit one of nine `.blend` files in `masters/`. The gallery links to 39 configured GLBs across three detail levels. |
-| [Qualification and art review](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-Qualification-v2.0.0.zip) | 4,617,721 bytes | Open `review.html` for 96 matched captures. See `exports.json` for all 2,700 export hashes. |
+| [Qualification and art review](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/Foundry-Qualification-v2.0.0.zip) | 4,617,725 bytes | Open `review.html` for 96 matched captures. See `exports.json` for all 2,700 export hashes. |
 | [ASSETS.json](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/ASSETS.json) | 952 bytes | Check the source revision, sizes, file counts and SHA-256 values. |
 | [SHA256SUMS](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/releases/download/v2.0.0/SHA256SUMS) | 455 bytes | Verify the other five files before extraction. |
 
