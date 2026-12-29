@@ -22,5 +22,6 @@ python3 build.py
 (cd build/proof && python3 ../../handoff/001A/proof.py ../../art/kestrel.py)
 "$runtime" tests/test.mjs
 "$runtime" tests/smoke.mjs
+"$runtime" tests/geometry.mjs
 blend art/verify.py | grep Audit
 sha256sum -c SHA256SUMS
