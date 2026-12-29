@@ -89,7 +89,7 @@ function advanceTurn(angle,seconds,rpm){
 }
 function sheetPoses(start,tilt){
   // A full revolution, clockwise or anticlockwise, without duplicating frame 0.
-  return Array.from({length:8},(_,i)=>({yaw:wrapAngle(start+i*Math.PI/4*Math.sign(rate)),elevation:tilt,zoom:1}));
+  return Array.from({length:8},(_,i)=>({yaw:wrapAngle(start+i*Math.PI/4*Math.sign(rate)),elevation:tilt,zoom:1,distance:1}));
 }
 function illuminate(settings,renderer){
   const {rig,sun,height,power,rim:edge,ev,shadow,reflect,environment,rotation,strength}=settings;
@@ -122,14 +122,19 @@ function illuminate(settings,renderer){
 
 // Presentation settings stay outside the design history and the asset.
 function studioShot(){
-  return {format:'wmf-shot',version:1,design:design(),lighting:{...lamps},pass,photoSize,rate,
+  const lod=detail==='Close'&&distance===1?{version:1}:{version:2,detail,distance};
+  return {format:'wmf-shot',...lod,design:design(),lighting:{...lamps},pass,photoSize,rate,
     view:{mode:state.modes==='Spin'?'Orbit':state.modes,yaw:wrapAngle(yaw),elevation,zoom},
     pose:player?{clip:player.name,time:player.time}:null};
 }
 function checkShot(value){
-  requireFields(value,['format','version','design','lighting','pass','photoSize','rate','view','pose'],'shot');
-  if(value.format!=='wmf-shot'||value.version!==1)throw RangeError('Unsupported studio shot version');
+  const lod=value?.version===2;
+  requireFields(value,['format','version','design','lighting','pass','photoSize','rate','view','pose',
+    ...(lod?['detail','distance']:[])],'shot');
+  if(value.format!=='wmf-shot'||(!lod&&value.version!==1))throw RangeError('Unsupported studio shot version');
+  if(lod&&(!levels.includes(value.detail)||!distances.includes(value.distance)))throw RangeError('Invalid shot detail');
   checkDesign(value.design);
+  if(lod&&!Object.hasOwn(profiles,value.design.family))throw RangeError('No detail profiles for this master');
   const {lighting:s,view,pose}=value;
   requireFields(s,Object.keys(lightingPreset()),'lighting');
   requireFields(view,['mode','yaw','elevation','zoom'],'camera');

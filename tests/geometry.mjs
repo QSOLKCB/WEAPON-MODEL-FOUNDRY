@@ -45,7 +45,7 @@ export function audit(T,g){
 }
 
 const source=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script type="module">')[1].split('// UI')[0];
-const app=await load(source+'\nexport {T,catalogue,choose,root,setModel,state,pack,panels,materials,filename,camera,liveries,surface,design,applyDesign};export function treatment(w,s){wear=w;seed=s;}');
+const app=await load(source+'\nexport {T,catalogue,choose,root,setModel,state,pack,panels,materials,filename,camera,liveries,surface,design,applyDesign,selectDetail,sources};export function treatment(w,s){wear=w;seed=s;}');
 const {T,catalogue,choose,state,setModel,pack,panels}=app;
 const inventory={};
 for(const [family,spec] of Object.entries(catalogue)){
@@ -91,6 +91,18 @@ for(const [family,spec] of Object.entries(catalogue)){
   choose(family);
   const choices=Object.entries(spec.choices).reduce((rows,[key,map])=>
     rows.flatMap(row=>Object.keys(map).map(id=>({...row,[key]:id}))),[{}]);
+  // World mixes master primitives and distant primitives. Audit each
+  // reduced buffer once, including alternatives hidden on initial load.
+  app.selectDetail('Distant');
+  for(const choice of choices){
+    Object.assign(state,choice);
+    setModel();
+  }
+  for(const [mesh,{reduced}] of app.sources){
+    const {seams,flatUV}=audit(T,reduced);
+    assert.equal(seams+flatUV,0,[family,mesh.parent.name,mesh.material.name].join('/'));
+  }
+  app.selectDetail('Close');
   for(const choice of choices)for(const swatches of [...Object.keys(spec.finishes),...panels.map(p=>p.name)]){
     Object.assign(state,choice,{swatches});
     const bytes=pack(),j=parse(bytes);

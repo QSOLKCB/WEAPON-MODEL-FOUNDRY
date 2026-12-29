@@ -128,6 +128,7 @@ $('studioOpen').onclick=()=>{openStudio(true);$('studioBack').focus();};
 $('studioBack').onclick=()=>{openStudio(false);$('studioOpen').focus();};
 $('studioReset').onclick=()=>{
   state.modes='Orbit';yaw=-.38;elevation=.229;zoom=1;
+  selectDetail(detail,1);
   resetStudio();openStudio(true);sync();
 };
 $('lighting').onchange=()=>{
@@ -183,6 +184,7 @@ function freezeShot(){
 function restoreShot(value){
   if(value.lighting.reflect&&!reflectReady)throw RangeError('Reflections unavailable on this device.');
   restoreDesign(value.design,'Load shot');
+  if(value.version===2)selectDetail(value.detail,value.distance);
   if(value.pose){seekMotion(value.pose.clip,value.pose.time);showClip();}
   lamps={...value.lighting};pass=value.pass;rate=value.rate;photoSize=value.photoSize;
   state.modes=value.view.mode;
@@ -214,7 +216,7 @@ function photograph(sheet){
       if(gpu.isContextLost())throw Error('WebGL context lost');
       if(gpu.drawingBufferWidth!==w||gpu.drawingBufferHeight!==h)throw Error('Photo size unavailable');
     });
-    const name=[designName(),lamps.rig,pass,sheet?'Turntable':mode].join('-')+'.png';
+    const name=[designName()+detailSuffix(),lamps.rig,pass,sheet?'Turntable':mode].join('-')+'.png';
     canvas.toBlob(blob=>{
       if(blob)saveBlob(blob,name);
       else note('PNG encoding failed',true);

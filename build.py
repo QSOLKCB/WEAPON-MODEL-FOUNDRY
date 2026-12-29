@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import sys
 from art.livery import collection
+from art.optimiser import outlines
 
 root = Path(__file__).resolve().parent
 build = root / 'build'
@@ -30,7 +31,7 @@ def motion():
 
 def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', heron=build/'heron.glb',
              osprey=build/'osprey.glb', puffin=build/'puffin.glb', kingfisher=build/'kingfisher.glb',
-             ibis=build/'ibis.glb', peregrine=build/'peregrine.glb'):
+             ibis=build/'ibis.glb', peregrine=build/'peregrine.glb', *, archived=False):
     html = (root / 'studio.html').read_text()
     for token, value in [
         ('THREEMODULE', 'data:text/javascript;base64,' + encode(root / 'vendor/three.module.min.js')),
@@ -49,6 +50,8 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('/* MOTION */', motion()),
         ('/* WORKSHOP */', (root / 'workshop.js').read_text()),
         ('/* MODEL */', (root / 'app.js').read_text()),
+        ('/* OPTIMISER */', (root / 'optimiser.js').read_text()),
+        ('/* OUTLINES */', outlines(archived)),
         ('/* LIGHTING */', (root / 'lighting.js').read_text()),
         ('/* PHOTOGRAPHY */', (root / 'photography.js').read_text()),
         ('/* PAINT */', (root / 'paint.js').read_text()),
@@ -61,7 +64,7 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--baseline']:
-        assemble(build/'original/kestrel.glb', build/'baseline.html')
+        assemble(build/'original/kestrel.glb', build/'baseline.html', archived=True)
     elif sys.argv[1:]:
         raise SystemExit('usage: python3 build.py [--baseline]')
     else:
