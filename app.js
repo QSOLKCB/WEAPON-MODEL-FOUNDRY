@@ -107,7 +107,8 @@ const active=name=>name===badge||spec.base.includes(name)||selected().includes(n
 const modelName=()=>family+'-'+spec.series;
 const designName=()=>[modelName(),...selected(),state.swatches,badge==='None'?'':badge,
   accent==='Factory'?'':accent,coat?'Paint-'+coat.pattern+'-'+coat.seed:''].filter(Boolean).join('-')+(wear?'-Wear'+wear+'-'+seed:'');
-const filename=()=>designName()+'.glb';
+const filename=()=>designName()+detailSuffix()+'.glb';
+/* OPTIMISER */
 const $=id=>document.getElementById(id);
 function pigment(m){
   if(accent!=='Factory'&&m.name.toLowerCase()==='signal')return new T.Color(accents[accent]).toArray();
@@ -158,6 +159,18 @@ function pack(animated=false){
     const bufferView=append(data.subarray(offset,offset+b.byteLength),b);
     return j.accessors.push({...a,bufferView})-1;
   }
+  function compact(attr,semantic){
+    const index=semantic==='indices';
+    const array=attr.array,bytes=new Uint8Array(array.buffer,array.byteOffset,array.byteLength);
+    const accessor={bufferView:append(bytes,{target:index?34963:34962}),
+      componentType:index?(array instanceof Uint32Array?5125:5123):5126,
+      count:attr.count,type:index?'SCALAR':'VEC3'};
+    if(semantic==='POSITION'){
+      const box=new T.Box3().setFromBufferAttribute(attr);
+      accessor.min=box.min.toArray();accessor.max=box.max.toArray();
+    }
+    return j.accessors.push(accessor)-1;
+  }
   for(const n of doc.nodes.filter(n=>active(n.name))){
     const mesh=doc.meshes[n.mesh];
     const primitives=mesh.primitives.map(p=>{
@@ -165,8 +178,10 @@ function pack(animated=false){
         const m=doc.materials[p.material];
         used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m)})-1);
       }
-      const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
-      const {uv,color}=geometry.get(p).attributes;
+      const g=geometry.get(p),{position,normal,uv,color}=g.attributes;
+      const reduced=g.userData.reduced;
+      const attributes=reduced?{POSITION:compact(position,'POSITION'),NORMAL:compact(normal,'NORMAL')}:
+        {POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
       if((skin||coat)&&uv){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
@@ -175,12 +190,13 @@ function pack(animated=false){
         const bufferView=append(new Uint8Array(color.array.buffer),{target:34962});
         attributes.COLOR_0=j.accessors.push({bufferView,componentType:5123,type:'VEC4',normalized:true,count:color.count})-1;
       }
-      return {attributes,indices:add(p.indices),material:used.get(p.material)};
+      return {attributes,indices:reduced?compact(g.index,'indices'):add(p.indices),material:used.get(p.material)};
     });
     j.scenes[0].nodes.push(j.nodes.length);
     j.nodes.push({name:n.name,mesh:j.meshes.push({name:mesh.name,primitives})-1});
   }
   if(animated)appendMotion(j,append);
+  if(detail!=='Close')j.asset.extras={...j.asset.extras,detail};
   j.buffers.push({byteLength:length});
   const bytes=new TextEncoder().encode(JSON.stringify(j)),size=(bytes.length+3)&~3;
   const out=new Uint8Array(28+size+length), v=new DataView(out.buffer);
@@ -191,6 +207,7 @@ function pack(animated=false){
   return out;
 }
 function restore(){
+  selectDetail('Close',1);
   releaseCoat();
   coat=null;
   player=family==='Tern'?newPlayer():null;
@@ -207,7 +224,7 @@ function choose(name){
   if(!Object.hasOwn(catalogue,name))throw RangeError('Unknown family');
   if(root){
     scene.remove(root);
-    root.traverse(obj=>obj.geometry?.dispose());
+    releaseLevels();
     for(const m of materials)m.dispose();
   }
   family=name;
@@ -229,17 +246,19 @@ function choose(name){
   const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
   const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
   geometry=new Map();
+  const project=p=>projectCoat(p,minZ,length,spec.pivot);
   addGroup=node=>{
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
       if(doc.materials[p.material].name===spec.roles[0]){
-        const uv=projectCoat(geo.attributes.position,minZ,length,spec.pivot);
+        const uv=project(geo.attributes.position);
         geo.setAttribute('uv',uv);
       }
       geometry.set(p,geo);
       const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
+      sources.set(obj,{master:geo,primitive:p,project});
     }
     group.userData.restBox=new T.Box3().setFromObject(group);
   };
@@ -273,7 +292,8 @@ function camera(mode,a,view=viewFrame(),pose={yaw,elevation,zoom}){
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
     const side=mode==='Side',t=side?0:pose.yaw,h=side?0:pose.elevation;
-    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/pose.zoom;
+    const r=(Math.max(span*(tern?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/pose.zoom*(pose.distance??distance);
+    if((pose.distance??distance)>1)c.far=Math.max(c.far,r+2);
     c.position.set(-r*Math.cos(t)*Math.cos(h),spec.pivot+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
     c.lookAt(0,spec.pivot,centre);
   }
@@ -290,7 +310,10 @@ function setModel(){
     const show=active(g.name);
     if(g.visible!==show)key.shadow.needsUpdate=true;
     g.visible=show;
-    if(g.visible)for(const m of g.children)count+=m.geometry.index.count/3;
+    if(g.visible)for(const m of g.children){
+      useDetail(m);
+      count+=m.geometry.index.count/3;
+    }
   }
   const box=new T.Box3();
   for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
@@ -341,6 +364,10 @@ gl?.domElement?.addEventListener('webglcontextlost',()=>{
   // Otherwise a later family change deletes buffers through stale handles.
   // The CPU data and the live/pinned designs survive for the next upload.
   const resources=new Set([inspection,...materials,...panoramas.values()]);
+  for(const {master,reduced} of sources.values()){
+    resources.add(master);
+    if(reduced)resources.add(reduced);
+  }
   for(const livery of liveries.values())resources.add(livery.map);
   for(const group of [root,pinned?.model,floorPlane])group?.traverse(mesh=>{
     if(!mesh.isMesh)return;
@@ -422,6 +449,7 @@ function sync(label,control){
   textureControls();
   $('eco').setAttribute('aria-pressed',eco);
   $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length+Number(badge!=='None'))+' meshes';
+  showDetail();
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
   $('referenceDot').hidden=$('dot').hidden=!['Hip','ADS'].includes(state.modes);
   paintHint();
@@ -454,7 +482,6 @@ function markEdits(){
 }
 function showClip(){
   $('animator').hidden=!player;
-  $('save').textContent=player?'Static GLB ↓':'Export GLB ↓';
   if(!player)return;
   const {name,keys,clips}=player;
   for(const b of $('clips').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===name);
@@ -578,7 +605,34 @@ $('seed').onchange=()=>{
 $('clean').onclick=()=>{wear=0;seed=41;sync("Clean");};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
+function showDetail(){
+  const {triangles,vertices,calls,bytes,original}=geometryStats();
+  $('optimiser').hidden=!Object.hasOwn(profiles,family);
+  const fmt=n=>n.toLocaleString('en-AU');
+  for(const level of levels)$('lod'+level).setAttribute('aria-pressed',detail===level);
+  $('viewDistance').value=distance;
+  $('levelTag').textContent=(detail==='Close'?'Close-up':detail)+' · '+fmt(triangles);
+  $('detailBar').style.width=triangles/original*100+'%';
+  $('detailCost').textContent=fmt(triangles)+' triangles · '+(detail==='Close'?'reference':
+    Math.round((1-triangles/original)*100)+'% saved')+'\n'+fmt(vertices)+' vertices · '+calls+' primitives\n'+
+    fmt(bytes)+' B geometry';
+  $('save').textContent=(detail==='Close'?(player?'Static':'Export'):detail)+' GLB ↓';
+}
+for(const level of levels)$('lod'+level).onclick=()=>{
+  selectDetail(level);sync();
+};
+function previewDistance(value){
+  selectDetail(detail,value);
+  if(['Hip','ADS'].includes(state.modes))state.modes='Side';
+  zoom=1;sync();
+}
+$('viewDistance').onchange=()=>previewDistance(Number($('viewDistance').value));
+$('matchDistance').onclick=()=>{
+  state.modes='Side';
+  previewDistance(distances[levels.indexOf(detail)]);
+};
 function resetView(label){
+  selectDetail('Close',1);
   endBrush();
   modelPaint(false);
   $('textureEditor').hidden=true;
@@ -595,7 +649,7 @@ function saveBlob(blob,name){
 }
 function download(animated){
   saveBlob(new Blob([pack(animated)],{type:'model/gltf-binary'}),
-    animated?designName()+'-Animated.glb':filename());
+    animated?designName()+detailSuffix()+'-Animated.glb':filename());
 }
 $('save').onclick=()=>download(false);
 $('animate').onclick=()=>download(true);
@@ -661,6 +715,7 @@ function caption(prefix,d){
   if(d.accent!=='Factory')parts.push(d.accent);
   if(d.wear)parts.push(d.wear+'% · '+d.seed);
   if(d.texture)parts.push(d.texture.pattern+' · '+d.texture.material);
+  parts.push(prefix==='reference'?pinned.detail:detail);
   $(prefix+'Details').textContent=parts.join(' / ');
 }
 $('compare').onclick=()=>{
@@ -681,7 +736,10 @@ $('compare').onclick=()=>{
   key.shadow.needsUpdate=true;
   sync();
 };
-$('useA').onclick=()=>restoreDesign(pinned.design,'Use A');
+$('useA').onclick=()=>{
+  restoreDesign(pinned.design,'Use A');
+  selectDetail(pinned.detail);sync();
+};
 
 $('savePreset').onclick=()=>{
   const text=JSON.stringify(design(),null,coat?0:2)+'\n';

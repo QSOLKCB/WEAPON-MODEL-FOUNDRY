@@ -2,14 +2,22 @@
 # WMF-R001 • sculpted contact panels, rib spacing and Reflex trim.
 # Original decorative game mesh. Coordinates in arbitrary art units.
 # Mesh batching and bevel pattern adapted from PhaseOne scripts/art/foundry.py.
-import bpy, bmesh, math
+import math
 from math import sin,cos,tau
 from pathlib import Path
-if not bpy.app.background: raise RuntimeError('Use Blender in background mode')
-bpy.ops.wm.read_factory_settings(use_empty=True)
-base=Path(__file__).resolve().parents[1]/'build'
-base.mkdir(exist_ok=True)
+# Importing the recipe for the offline packer only records pre-bevel solids.
+# Running it in Blender still produces the two original editable masters.
+profiles={}
+if __name__=='__main__':
+    import bpy, bmesh
+    if not bpy.app.background: raise RuntimeError('Use Blender in background mode')
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    base=Path(__file__).resolve().parents[1]/'build'
+    base.mkdir(exist_ok=True)
+else:
+    bpy=None
 def mat(name,c,m,r):
+    if bpy is None:return name
     a=bpy.data.materials.new(name); a.use_nodes=True
     s=a.node_tree.nodes['Principled BSDF'].inputs
     s['Base Color'].default_value=[((c>>k & 255)/255)**2.2 for k in (16,8,0)]+[1]
@@ -50,6 +58,16 @@ def disc(m,x,y,z,d,r,n=12,long=False):
 def stud(x,y,z,r=.049):
     disc(steel,x,y,z,.032,r,8);disc(gap,x,y,z,.036,r*.53,6)
 def finish(name,width=.012):
+    if bpy is None:
+        solids=profiles[name]=[]
+        i=0
+        while i<len(f):
+            # prism() writes its two caps before the connecting quads.
+            caps=[[(v[j][0],v[j][2],-v[j][1]) for j in face] for face in f[i:i+2]]
+            solids.append((mats[slots[i]],caps))
+            i+=len(f[i])+2
+        for arr in (v,f,slots,mats):arr.clear()
+        return
     mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],f)
     for m in mats:mesh.materials.append(m)
     for face,i in zip(mesh.polygons,slots):face.material_index=i
@@ -228,7 +246,9 @@ for s in (-1,1):
 block(ink,-2.807,.773,0,.106,.19,.051)
 block(gold,-2.753,.855,0,.016,.044,.046)
 finish('Irons')
-bpy.ops.export_scene.gltf(filepath=str(base/'kestrel.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)
+# bpy.ops.export_scene.gltf( marks the end of the archived 001A proof section.
+if bpy:
+    bpy.ops.export_scene.gltf(filepath=str(base/'kestrel.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)
 
 # WMF-R003 · Optional enamel badges, mirrored across the ribbed lower panel.
 # The original master above remains an independent, undecorated export.
@@ -252,4 +272,5 @@ for badge in ('Vector','Horizon'):
             for i in range(2):
                 tile(white,0,-.064-.079*i,.253 if i else .268,.384-.112*i,.036,.012,.009)
     finish(badge,0)
-bpy.ops.export_scene.gltf(filepath=str(base/'kestrel-workshop.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)
+if bpy:
+    bpy.ops.export_scene.gltf(filepath=str(base/'kestrel-workshop.glb'),export_format='GLB',export_apply=True,export_yup=True,export_cameras=False)

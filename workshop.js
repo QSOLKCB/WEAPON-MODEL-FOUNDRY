@@ -171,7 +171,7 @@ function pinDesign(){
     }
     model.add(clone);
   }
-  return {model,design:design(),frame:viewFrame(),dispose(){
+  return {model,design:design(),detail,frame:viewFrame(),dispose(){
     model.traverse(o=>o.geometry?.dispose());
     for(const m of copies.values())m.dispose();
     for(const map of maps)map.dispose();

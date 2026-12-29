@@ -55,7 +55,8 @@ function releaseCoat(){
 function coatExposure(){
   const mask=new Uint8Array(panelSize),w=panelWidth,h=panelHeight;
   for(const part of root.children)if(part.visible)for(const mesh of part.children){
-    const {attributes:{uv,normal},index}=mesh.geometry;
+    // Bake against the bevelled master even when opening a distant shot first.
+    const {attributes:{uv,normal},index}=sources.get(mesh).master;
     if(!uv)continue;
     for(let i=0;i<index.count;i+=3){
       const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
