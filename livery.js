@@ -64,3 +64,36 @@ function projectCoat(position,minZ,length,pivot){
   }
   return new T.BufferAttribute(uv,2);
 }
+
+// Burnishing follows the sloping bevels on exposed trim and graphite.
+// Cache the mask on this geometry only. Sample in object space so swapping
+// variants, rotating the camera or reordering triangles cannot move a mark.
+function burnish(g,rgb,amount,seed){
+  const {position:p,normal:n}=g.attributes;
+  if(g.userData.seed!==seed){
+    const mask=new Float32Array(p.count);
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      const nx=Math.abs(n.getX(i)),ny=n.getY(i),nz=Math.abs(n.getZ(i));
+      const slope=Math.min(1,4*(1-Math.max(nx,Math.abs(ny),nz)));
+      const exposed=Math.min(1,Math.max(0,.28+ny*.56+nx*.25+y*2));
+      // Stable patches instead of independent random values for split vertices.
+      let h=seed^Math.imul(Math.round(x*80),73856093)^Math.imul(Math.round(y*80),19349663)
+        ^Math.imul(Math.round(z*80),83492791);
+      h=Math.imul(h^(h>>>16),0x45d9f3b);
+      mask[i]=slope*exposed*Math.max(0,(h>>>0)/2147483648-.72);
+    }
+    Object.assign(g.userData,{seed,mask});
+  }
+  // Linear 16-bit RGBA keeps dark tones and four-byte vertex alignment.
+  let color=g.attributes.color;
+  if(!color){
+    color=new T.BufferAttribute(new Uint16Array(4*p.count),4,true);
+    g.setAttribute('color',color);
+  }
+  for(let i=0;i<p.count;i++){
+    const w=Math.min(.85,g.userData.mask[i]*amount/100);
+    color.setXYZW(i,rgb[0]*(1-w)+.65*w,rgb[1]*(1-w)+.62*w,rgb[2]*(1-w)+.55*w,1);
+  }
+  color.needsUpdate=true;
+}

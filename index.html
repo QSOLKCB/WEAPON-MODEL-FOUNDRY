@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Armoury</title>
+<title>Weapon Model Foundry · The Surface Refinery</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
 header,footer,.row,nav,.rail{display:flex;align-items:center;gap:12px}header,footer{padding:0 3vw;justify-content:space-between}header{height:75px;border-bottom:1px solid var(--b)}
@@ -49,6 +50,28 @@ nav button{border:1px solid transparent;background:transparent}nav button[aria-p
 #patterns button[aria-pressed=true]{outline:2px solid var(--a);outline-offset:2px}
 #finish{color:#ffd3bf}
 @media(min-width:781px){aside{gap:15px;padding-block:20px}aside label{margin-bottom:8px}}
+select,#seed{font:13px Arial;color:#e1e8eb;background:#202c32;border:1px solid #47565e;border-radius:5px;padding:8px;min-width:0}
+#lighting{width:100%}#seed{width:78px}#seed:disabled{opacity:.55}
+#amount{color:#ffd3bf}#clean{padding:6px 10px;font-size:12px}
+#treatment{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center}
+input[type=range]{margin:0;height:25px;cursor:pointer}
+#memory{font:11px monospace;letter-spacing:.5px;color:#afc0c9;margin-top:-11px}
+#stats{padding-top:9px}#hint{pointer-events:none}
+@media(min-width:781px){
+  main{min-height:0;align-items:start}
+  section{position:sticky;top:0;height:max(510px,calc(100dvh - 120px))}
+  aside{gap:13px;min-height:100%}
+  aside label{margin-bottom:6px}
+  aside .row button{padding:9px}
+}
+@media(min-width:781px) and (max-width:1470px){section{height:max(490px,calc(100dvh - 116px))}}
+@media(min-width:781px) and (max-width:1200px){section{height:max(450px,calc(100dvh - 190px))}}
+@media(max-width:780px){#stockRow,#memory,#treatment{grid-column:1/-1}#memory{margin:0}}
+@media(max-height:540px) and (orientation:landscape){
+  #families{display:flex;overflow-x:auto}#families button{padding-inline:10px}
+  section{height:100dvh;min-height:310px}#title h1{font-size:24px}nav{bottom:8px}
+  #hint,#title small{display:none}nav button{padding:7px}
+}
 </style><!--
 The MIT License
 
@@ -78,19 +101,27 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–003A</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R001</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <main><section><canvas id="stage" aria-label="Interactive game model"></canvas><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
-<nav id="modes" aria-label="Camera"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
+<nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration</h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
 <div><label>Finish <span id="finish" aria-live="polite"></span></label><div id="swatches" role="group" aria-label="Classic finishes"></div></div>
 <div><label>Patterns · 10</label><div id="patterns" role="group" aria-label="Livery Lab"></div></div>
+<div id="memory"></div>
+<div><label for="wear">Edge wear · <span id="amount"></span></label>
+<div id="treatment"><input type="range" id="wear" min="0" max="100" value="0">
+<input type="number" id="seed" min="0" max="65535" value="41" title="Wear seed" aria-label="Wear seed">
+<button id="clean" title="Remove wear and reset seed">Clean</button></div></div>
 <div id="stockRow"><label>Stock</label><div class="row" id="stock"></div></div>
 <div><label>Sight</label><div class="row" id="optic"></div></div>
 <div><label id="profileLabel">Front profile</label><div class="row" id="front"></div></div>
-<div><label for="sun">Studio light</label><input type="range" min="-160" max="160" value="-36" id="sun"></div>
+<div><div class="row"><label for="lighting">Lighting</label><label><input type="checkbox" id="reflect" style="width:auto"> Reflections</label></div><select id="lighting">
+<option value="Neutral">Neutral studio</option><option value="Warm">Warm industrial</option>
+<option value="Cool">Cool industrial</option><option value="Original">Original · WMF-003A</option>
+</select><input aria-label="Key light angle" type="range" min="-160" max="160" value="-36" id="sun"></div>
 <div id="stats" aria-live="polite">Loading model…</div></aside></main>
 <footer><span id="status">Offline &nbsp; / &nbsp; Preparing scene</span><span>Blender · Three.js &nbsp; / &nbsp; Game art</span></footer>
 <script type="module">
@@ -174,6 +205,39 @@ function projectCoat(position,minZ,length,pivot){
   return new T.BufferAttribute(uv,2);
 }
 
+// Burnishing follows the sloping bevels on exposed trim and graphite.
+// Cache the mask on this geometry only. Sample in object space so swapping
+// variants, rotating the camera or reordering triangles cannot move a mark.
+function burnish(g,rgb,amount,seed){
+  const {position:p,normal:n}=g.attributes;
+  if(g.userData.seed!==seed){
+    const mask=new Float32Array(p.count);
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      const nx=Math.abs(n.getX(i)),ny=n.getY(i),nz=Math.abs(n.getZ(i));
+      const slope=Math.min(1,4*(1-Math.max(nx,Math.abs(ny),nz)));
+      const exposed=Math.min(1,Math.max(0,.28+ny*.56+nx*.25+y*2));
+      // Stable patches instead of independent random values for split vertices.
+      let h=seed^Math.imul(Math.round(x*80),73856093)^Math.imul(Math.round(y*80),19349663)
+        ^Math.imul(Math.round(z*80),83492791);
+      h=Math.imul(h^(h>>>16),0x45d9f3b);
+      mask[i]=slope*exposed*Math.max(0,(h>>>0)/2147483648-.72);
+    }
+    Object.assign(g.userData,{seed,mask});
+  }
+  // Linear 16-bit RGBA keeps dark tones and four-byte vertex alignment.
+  let color=g.attributes.color;
+  if(!color){
+    color=new T.BufferAttribute(new Uint16Array(4*p.count),4,true);
+    g.setAttribute('color',color);
+  }
+  for(let i=0;i<p.count;i++){
+    const w=Math.min(.85,g.userData.mask[i]*amount/100);
+    color.setXYZW(i,rgb[0]*(1-w)+.65*w,rgb[1]*(1-w)+.62*w,rgb[2]*(1-w)+.55*w,1);
+  }
+  color.needsUpdate=true;
+}
+
 // Each family owns its visible parts, paint roles, defaults and framing.
 const shared={
   Basalt:['#50585e','#313941'],Lichen:['#818464','#54593d'],
@@ -254,11 +318,25 @@ const catalogue={
   }
 };
 const state={},scene=new T.Scene();
-let family,spec,doc,bin,data,root,materials,finishes,coatUV;
+let family,spec,doc,bin,data,root,materials,finishes,geometry,wear=0,seed=41;
+const worn=m=>wear>0&&(m.name==='Graphite'||m.name==='ink'||m.name===spec.roles[1]);
+function validate(){
+  for(const [slot,options] of Object.entries(spec.choices))
+    if(!Object.hasOwn(options,state[slot]))throw RangeError('Unknown '+slot);
+  if(!Object.hasOwn(finishes,state.swatches)){
+    const skin=liveries.get(state.swatches);
+    if(!skin)throw RangeError('Unknown finish');
+    const image=skin.map?.image;
+    if(!skin.png?.length||image?.width!==256||image.height!==128||image.data?.length!==131072)
+      throw RangeError('Invalid finish texture');
+  }
+  if(!Number.isInteger(wear)||wear<0||wear>100||!Number.isInteger(seed)||seed<0||seed>65535)
+    throw RangeError('Invalid surface settings');
+}
 const selected=()=>Object.keys(spec.choices).map(k=>state[k]);
 const active=name=>spec.base.includes(name)||selected().includes(name);
 const modelName=()=>family+'-'+spec.series;
-const filename=()=>[modelName(),...selected(),state.swatches].join('-')+'.glb';
+const filename=()=>[modelName(),...selected(),state.swatches].join('-')+(wear?'-Wear'+wear+'-'+seed:'')+'.glb';
 const $=id=>document.getElementById(id);
 function pigment(m){
   const i=spec.roles.indexOf(m.name);
@@ -269,13 +347,21 @@ function pigment(m){
 // Compact each chosen Blender mesh, with fresh indices and four-byte aligned views.
 function surface(m){
   const skin=m.name===spec.roles[0]&&liveries.get(state.swatches);
+  if(!m.name||!m.pbrMetallicRoughness)throw RangeError('Invalid material');
   const pbr={...m.pbrMetallicRoughness,baseColorFactor:[...pigment(m),1]};
+  if(worn(m)){
+    pbr.baseColorFactor=[1,1,1,1]; // The tinted substrate moves into COLOR_0.
+    pbr.roughnessFactor=Math.max(.2,pbr.roughnessFactor-.08*wear/100);
+  }
   if(skin)Object.assign(pbr,{roughnessFactor:skin.roughness,metallicFactor:skin.metalness,baseColorTexture:{index:0}});
+  if(![...pbr.baseColorFactor,pbr.metallicFactor,pbr.roughnessFactor].every(x=>x>=0&&x<=1)||
+      m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
 }
 function pack(){
+  setModel();
   const skin=liveries.get(state.swatches);
-  const j={asset:{version:'2.0',generator:'QSOL-IMC / '+(skin?'WMF-003A':'WMF-002H')+' · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+  const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
   const blocks=[],used=new Map();let length=0;
   function append(bytes,props={}){
     blocks.push([length,bytes]);
@@ -283,6 +369,7 @@ function pack(){
     length=(length+bytes.length+3)&~3;
     return index;
   }
+  if(wear)j.asset.extras={wear,seed};
   if(skin){
     j.images=[{name:state.swatches,mimeType:'image/png',bufferView:append(skin.png)}];
     j.samplers=[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}];
@@ -302,10 +389,14 @@ function pack(){
         used.set(p.material,j.materials.push({...m,doubleSided:false,pbrMetallicRoughness:surface(m)})-1);
       }
       const attributes={POSITION:add(p.attributes.POSITION),NORMAL:add(p.attributes.NORMAL)};
-      if(skin&&coatUV.has(p)){
-        const uv=coatUV.get(p);
+      const {uv,color}=geometry.get(p).attributes;
+      if(skin&&uv){
         const bufferView=append(new Uint8Array(uv.array.buffer),{target:34962});
         attributes.TEXCOORD_0=j.accessors.push({bufferView,componentType:5126,type:'VEC2',count:uv.count})-1;
+      }
+      if(color&&worn(doc.materials[p.material])){
+        const bufferView=append(new Uint8Array(color.array.buffer),{target:34962});
+        attributes.COLOR_0=j.accessors.push({bufferView,componentType:5123,type:'VEC4',normalized:true,count:color.count})-1;
       }
       return {attributes,indices:add(p.indices),material:used.get(p.material)};
     });
@@ -322,10 +413,12 @@ function pack(){
   return out;
 }
 function restore(){
+  wear=0;seed=41;
   for(const key of Object.keys(state))delete state[key];
   Object.assign(state,spec.defaults,{modes:'Orbit'});
 }
 function choose(name){
+  if(!Object.hasOwn(catalogue,name))throw RangeError('Unknown family');
   if(root){
     scene.remove(root);
     root.traverse(obj=>obj.geometry?.dispose());
@@ -349,7 +442,7 @@ function choose(name){
   }
   const bounds=doc.meshes.flatMap(mesh=>mesh.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
   const minZ=Math.min(...bounds.map(a=>a.min[2])),length=Math.max(...bounds.map(a=>a.max[2]))-minZ;
-  coatUV=new Map();
+  geometry=new Map();
   for (const node of doc.nodes){
     const group=new T.Group();root.add(group);group.name=node.name;
     for (const p of doc.meshes[node.mesh].primitives){
@@ -357,9 +450,9 @@ function choose(name){
       geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
       if(doc.materials[p.material].name===spec.roles[0]){
         const uv=projectCoat(geo.attributes.position,minZ,length,spec.pivot);
-        coatUV.set(p,uv);
         geo.setAttribute('uv',uv);
       }
+      geometry.set(p,geo);
       const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
     }
   }
@@ -373,14 +466,50 @@ const key=light(-1,1,0,0xfff1da,3.3);
 key.castShadow=true;key.shadow.mapSize.set(1536,1536);
 Object.assign(key.shadow.camera,{near:.05,far:5,left:-.56,right:.56,top:.56,bottom:-.56});key.shadow.camera.updateProjectionMatrix();
 key.shadow.normalBias=.00032;key.shadow.bias=-.0001;
-light(.9,.8,-.4,0xc6e7ff,4.1);light(-.4,.32,1,0xfff8f3,1.36);
+const rim=light(.9,.8,-.4,0xc6e7ff,4.1),fill=light(-.4,.32,1,0xfff8f3,1.36);
+// Sky, ground, key, rim and camera fill in sRGB. Original is the archived rig.
+const rigs={
+  Original:[0xf4faff,0xc4c9da,0xfff1da,0xc6e7ff,0xfff8f3],
+  Neutral:[0xffffff,0xd1d1d1,0xffffff,0xffffff,0xffffff],
+  Warm:[0xffe2bd,0xc4a692,0xffbc76,0xffd8a6,0xdceaff],
+  Cool:[0xd1e7ff,0x939dc1,0x9acfff,0xc4eaff,0xffdfca]
+};
+// One linear studio panorama for the lifetime of the renderer. Three filters
+// this into a roughness-dependent reflection map on first use.
+let studio=null;
+function softboxes(){
+  const data=new Uint8Array(256*128*4);
+  for(let y=0;y<128;y++)for(let x=0;x<256;x++){
+    const height=Math.sin(Math.PI*((y+.5)/128-.5));
+    const overhead=height>.84;
+    const strip=height>-.12&&height<.68&&((x>9&&x<27)||(x>97&&x<119)||(x>175&&x<207));
+    const level=overhead?210:strip?255:height<0?9:24;
+    data.set([level,level,level,255],4*(256*y+x));
+  }
+  const map=new T.DataTexture(data,256,128);
+  map.mapping=T.EquirectangularReflectionMapping;
+  map.needsUpdate=true;
+  return map;
+}
+function illuminate(name,angle,reflect){
+  const [top,bottom,k,r,f]=rigs[name];
+  scene.environment=name!=='Original'&&reflect?studio:null;
+  scene.environmentIntensity=.62;
+  sky.color.set(top);sky.groundColor.set(bottom);
+  key.color.set(k);rim.color.set(r);fill.color.set(f);
+  const a=angle*Math.PI/180;
+  key.position.set(-Math.cos(a),.91,Math.sin(a));
+  key.shadow.needsUpdate=true;
+}
 let yaw=-.38,elevation=.229,zoom=1,eco=false,preview='Hip',drag=null;
 let centre=0,span=0;
 function camera(mode,a){
   const c=new T.PerspectiveCamera(32,a,.002,12);
   if(mode==='Hip'||mode==='ADS'){
     const ads=mode==='ADS';
-    c.fov=ads?40:58;
+    // Protect a minimum horizontal aperture on a tall viewport.
+    const half=(ads?40:58)*Math.PI/360;
+    c.fov=Math.atan(Math.tan(half)*Math.max(1,(ads?.65:1.05)/a))*360/Math.PI;
     if(ads){c.position.set(0,spec.ads[state.optic],spec.eye);}
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
@@ -392,22 +521,36 @@ function camera(mode,a){
   c.updateProjectionMatrix();c.updateMatrixWorld();return c;
 }
 function setModel(){
+  validate();
   let count=0;
   for(const g of root.children){
-    g.visible=active(g.name);
+    const show=active(g.name);
+    if(g.visible!==show)key.shadow.needsUpdate=true;
+    g.visible=show;
     if(g.visible)for(const m of g.children)count+=m.geometry.index.count/3;
   }
   const box=new T.Box3();
   for(const group of root.children)if(group.visible)box.expandByObject(group);
   const start=box.min.z,end=box.max.z;
   centre=(start+end)/2;span=end-start;
+  for(const [primitive,g] of geometry){
+    const m=doc.materials[primitive.material],enabled=worn(m);
+    const id=enabled?[state.swatches,wear,seed].join('/'):'';
+    if(g.userData.treatment!==id){
+      if(enabled)burnish(g,pigment(m),wear,seed);
+      // Retain allocated attributes until geometry.dispose releases the GPU buffers.
+      g.userData.treatment=id;
+    }
+  }
   materials.forEach((m,i)=>{
     const pbr=surface(doc.materials[i]);
     m.color.fromArray(pbr.baseColorFactor);
     m.metalness=pbr.metallicFactor??1;
     m.roughness=pbr.roughnessFactor??1;
     const map=pbr.baseColorTexture?liveries.get(state.swatches).map:null;
-    if(Boolean(map)!==Boolean(m.map))m.needsUpdate=true;
+    const colors=worn(m);
+    if(Boolean(map)!==Boolean(m.map)||m.vertexColors!==colors)m.needsUpdate=true;
+    m.vertexColors=colors;
     m.map=map;
   });
   return count;
@@ -416,16 +559,28 @@ function setModel(){
 let gl;
 try{
   gl=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+  if(gl.extensions?.has('EXT_color_buffer_float'))studio=softboxes();
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
+  // The key and the parts are static during orbit and spin.
+  key.shadow.autoUpdate=false;
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.21;
 }catch(err){$('status').textContent='WebGL 2 unavailable · GLB export still works';}
+gl?.domElement?.addEventListener('webglcontextlost',()=>{
+  $('status').textContent='WebGL context lost · GLB export still works';
+});
+gl?.domElement?.addEventListener('webglcontextrestored',()=>{
+  key.shadow.needsUpdate=true;update();
+});
 const surfaces=['stage','preview'].map(id=>$(id));
 function draw(canvas,mode){
-  if(!gl)return;
+  if(!gl||gl.getContext?.().isContextLost())return;
   const factor=Math.min(devicePixelRatio,1.75)*(eco?.65:1);
   const w=Math.max(1,Math.round(canvas.clientWidth*factor)),h=Math.max(1,Math.round(canvas.clientHeight*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   gl.setSize(w,h,false);gl.render(scene,camera(mode,w/h));
+  // Complete the shared WebGL buffer before the 2D copy and next resize.
+  // ANGLE/GL otherwise intermittently drops late material draws.
+  gl.getContext?.().finish();
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(gl.domElement,0,0);
 }
 let token=0,prev=0,refresh=true;
@@ -439,7 +594,7 @@ function paint(now){
   prev=now;
   if(refresh){draw(surfaces[1],preview);refresh=false;}
   draw(surfaces[0],state.modes);
-  if(gl)$('status').textContent='Offline  /  WebGL 2  /  '+surfaces[0].width+' × '+surfaces[0].height;
+  if(gl&&!gl.getContext?.().isContextLost())$('status').textContent='Offline  /  WebGL 2  /  '+surfaces[0].width+' × '+surfaces[0].height;
 }
 function sync(){
   const count=setModel();
@@ -449,6 +604,10 @@ function sync(){
   for(const b of $('patterns').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===state.swatches);
   $('variant').textContent=Object.entries(spec.choices).map(([k,map])=>map[state[k]]).join('  /  ');
   $('finish').textContent=state.swatches;
+  $('wear').value=wear;$('amount').textContent=wear+'%';
+  $('seed').value=seed;
+  $('seed').disabled=!wear;
+  $('memory').textContent=liveries.has(state.swatches)?'256 × 128 · 128 KiB RGBA':'No finish texture';
   $('eco').setAttribute('aria-pressed',eco);
   $('stats').textContent=count.toLocaleString('en-AU')+' triangles · '+(spec.base.length+selected().length)+' meshes';
   $('swap').textContent=preview==='Hip'?'HIP → ADS':'ADS → HIP';
@@ -497,14 +656,23 @@ for(const [name,skin] of liveries){
 for(const b of $('modes').querySelectorAll('button')){
   b.onclick=()=>{state.modes=b.dataset.id;zoom=1;sync();};
 }
-$('sun').oninput=()=>{
-  const a=Number($('sun').value)*Math.PI/180;key.position.set(-Math.cos(a),.91,Math.sin(a));update();
+$('reflect').onchange=()=>$('lighting').onchange();
+$('lighting').onchange=$('sun').oninput=()=>{
+  $('reflect').disabled=!studio||$('lighting').value==='Original';
+  illuminate($('lighting').value,Number($('sun').value),$('reflect').checked);update();
 };
+$('wear').oninput=()=>{wear=Number($('wear').value);sync();};
+$('seed').onchange=()=>{
+  const value=$('seed').valueAsNumber;
+  if(Number.isInteger(value)&&value>=0&&value<=65535)seed=value;
+  sync();
+};
+$('clean').onclick=()=>{wear=0;seed=41;sync();};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
 $('reset').onclick=()=>{
   restore();drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
-  $('sun').value=-36;$('sun').oninput();sync();
+  $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync();
 };
 $('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([pack()],{type:'model/gltf-binary'}));
@@ -512,6 +680,11 @@ $('save').onclick=()=>{
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 };
 const stage=surfaces[0];
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea'))return;
+  const mode=$('modes').querySelectorAll('button')[Number(e.key)-1];
+  if(mode)mode.click();
+});
 stage.onpointerdown=e=>{
   if(['Hip','ADS'].includes(state.modes))return;
   stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
