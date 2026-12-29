@@ -1,0 +1,11 @@
+{
+  "format": "wmf-workbench/1",
+  "command": "batch",
+  "items": [
+    {"id": "field", "family": "Kestrel"},
+    {"id": "drift", "family": "Tern", "levels": ["World"], "animated": true,
+      "finish": "Basalt", "seed": 905, "accent": "Glacier",
+      "texture": {"pattern": "Isobar", "ink": "#51ceda", "material": "Enamel"}},
+    {"id": "gilt", "family": "Kingfisher", "levels": ["Distant"], "finish": "Kintsugi", "wear": 45}
+  ]
+}

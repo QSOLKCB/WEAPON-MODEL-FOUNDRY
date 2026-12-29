@@ -1,0 +1,10 @@
+{
+  "format": "wmf-workbench/1",
+  "command": "build",
+  "items": [
+    {"id": "vector", "family": "Kestrel", "parts": {"stock": "PDW", "optic": "Irons", "front": "Sleeve", "badge": "Vector"},
+      "finish": "Kintsugi", "wear": 72, "seed": 905, "accent": "Glacier", "levels": ["Close", "World", "Distant"]},
+    {"id": "halo", "family": "Tern", "animated": true, "levels": ["Close", "World", "Distant"],
+      "texture": {"pattern": "Slipstream", "material": "Alloy", "chips": 21}}
+  ]
+}
