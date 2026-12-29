@@ -1,6 +1,27 @@
 # Weapon Model Foundry roadmap
 
-[Back to the workshop](README.md)
+[Open the workshop](https://qsolkcb.github.io/WEAPON-MODEL-FOUNDRY/) · [Release downloads](README.md#release-downloads) · [Refinement missions](#refinement-missions) · [Authoring guide](art/README.md)
+
+## v2.0.0 — THE ARSENAL
+
+The first public release brings together **23 pull requests**. The first ten built the nine-design workshop and Livery Lab. [PR #11](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/pull/11) set the priorities for twelve refinements, from the Surface Refinery to [Final Qualification](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/pull/23).
+
+[Release build `26cd60f`](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/commit/26cd60fa79ad98a9b0575c8086210de5db332789) · [Build checks](https://github.com/QSOLKCB/WEAPON-MODEL-FOUNDRY/actions/runs/52519412173) · [Qualification report](docs/WMF-R012.md) · [Offline ZIP digest](docs/r012/CANDIDATE.sha256)
+
+| What we checked | Result |
+| --- | --- |
+| Offline workshop | The standalone editor matches the one in the 52-file offline pack. The pack keeps its original R012 review label and SHA-256. |
+| [Configured GLBs](docs/r012/matrix.json) | 2,700 exports across three detail levels, including 720 optional Kestrel badge cases and 180 animated Tern cases. |
+| [Exchange](docs/WMF-R008.md) | 42 files checked in Blender, Three.js and Godot. The Tern pose check passed at 120 Hz in Godot 4.8. |
+| [Art review](README.md#review-the-offline-candidate) | 96 matched captures at two scales. The owner can save decisions against the exact archive digest. |
+
+### Next checks
+
+- [ ] Review all nine originals and both Kestrel stocks. Track the WMF-001A Antigravity source return separately.
+- [ ] Repeat the workshop and export checks on a physical phone with touch and on a second GPU family. Check sustained use and recovery after backgrounding.
+- [ ] Investigate the [Godot 30 and 60 Hz pose errors](docs/WMF-R008.md#animation) and repeat the same animation samples at all three rates.
+
+The longer-term goal is 100 original game props. Review the current nine before expanding the catalogue.
 
 The workshop lets artists inspect, customise and export original game props offline. A different finish or stock counts as a variant of the same model. Kestrel C9, Tern P4, Swift S6, Heron H8, Osprey R7, Puffin P6, Kingfisher K7, Ibis I8 and Peregrine S9 count as nine designs.
 
@@ -8,7 +29,7 @@ The workshop lets artists inspect, customise and export original game props offl
 
 The individual reviews record the limits at each milestone. [WMF-R012](docs/WMF-R012.md) consolidates the current desktop, deployed Pages and import evidence. Owner art approval, physical mobile and another GPU family remain outstanding.
 
-The base catalogue has 40 silhouettes, 200 classic configurations and 400 patterned configurations. Two optional Kestrel badges add 240 part and finish combinations to the preset checks. The next reviews focus on those nine designs. The longer-term catalogue target remains in WMF-007. New finishes, clips and levels of detail do not increase the design count.
+The base catalogue has 40 silhouettes, 200 classic configurations and 400 patterned configurations. Two optional Kestrel badges add 240 part and finish combinations to the preset checks. The next reviews focus on those nine designs. New finishes, clips and levels of detail do not increase the design count.
 
 ### First · Can the artist see the same finish after export?
 
@@ -133,7 +154,7 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 - [x] Prepare matched images of the original and current Kestrel and give the owner an offline review sheet for all nine families.
 - [ ] Record owner decisions for the candidate digest. Resolve any requested changes and rerun the affected evidence.
 - [ ] Repeat on physical mobile with touch and a second physical GPU family. The current desktop offers one NVIDIA GPU. Additional browser engines and emulated viewport sizes do not establish device coverage.
-- [ ] Review the remaining limits and obtain explicit release approval. The proposed v1.0.0 remains unpublished by this mission.
+- [x] Verify the v2.0.0 editor, offline ZIP and export ledger against the recorded R012 digests.
 
 ### Portable designs and reduced models
 
@@ -237,12 +258,13 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 **Acceptance test** — Load the same model in each example, compare orientation and first-person framing, then switch models repeatedly and check that GPU resources are released. Keep each example runnable offline.
 
-## Proposed refinement sequence · v1.0.0 — The Arsenal
+## Refinement missions
 
-WMF-R001 through WMF-R012 cover the twelve refinement reviews. The original identifiers and open acceptance checks remain in force. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+All twelve missions have implementations and recorded checks. Each detailed review above records the limits at that stage.
 
-| Mission | Scope and first acceptance case |
+| Mission | Delivered in v2.0.0 |
 | --- | --- |
+| WMF-R001 · The Surface Refinery | Refined the Kestrel C9 surfaces and compared exported finishes under three lights. Preserved the original geometry for comparison. |
 | WMF-R002 · The Animator | Implemented WMF-004 for Tern P4. Inspect, Idle, Equip and Reload share editable pivots, scrubbing, transition preview and animated GLB alongside static export. |
 | WMF-R003 · The Workshop | Implemented WMF-005 with compatible cosmetics, portable JSON presets, undo and redo, comparison, history and reproducible saved designs. |
 | WMF-R004 · The Texture Foundry | Implemented coat painting, procedural Satin, Enamel and Alloy finishes, original patterns, decals, masks and embedded colour and material maps. |
@@ -253,7 +275,7 @@ WMF-R001 through WMF-R012 cover the twelve refinement reviews. The original iden
 | WMF-R009 · The Arsenal | Implemented searchable inventory, rendered previews, artwork credits, tags, favourites, catalogue backups and multi-design ZIP export for WMF-007. |
 | WMF-R010 · The Integration Engine | Implemented WMF-008 offline clients and checked orientation, framing, materials, clips and disposal. Verified selected RailShooterLab, PhaseOne, FPSJS and VANILLAJS interfaces. |
 | WMF-R011 · The Agent Workbench | Implemented the offline Bun SDK, versioned commands, procedural generation, editable Blender masters, inspection and illustrated batches. |
-| WMF-R012 · The Final Qualification | Implemented offline candidate verification, the full export ledger, desktop checks and owner review tools. Artistic acceptance, additional devices and release approval remain open. |
+| WMF-R012 · The Final Qualification | Implemented offline candidate verification, the full export ledger, desktop checks and owner review tools. Owner art review and further device testing remain open. |
 
 ## Evidence for each release
 

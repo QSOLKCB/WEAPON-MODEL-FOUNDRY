@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="20" viewBox="0 0 134 20" role="img" aria-label="GLB checks 2,700">
+  <title>GLB checks 2,700</title>
+  <rect width="134" height="20" rx="3" fill="#ffd083"/>
+  <path fill="#263641" d="M3 0H83l-6 20H3Q0 20 0 17V3Q0 0 3 0Z"/>
+  <g font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle">
+    <text x="39" y="14" fill="#fff">GLB checks</text>
+    <text x="108" y="14" fill="#11191d" font-weight="bold">2,700</text>
+  </g>
+</svg>
