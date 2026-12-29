@@ -45,7 +45,7 @@ export function audit(T,g){
 }
 
 const source=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script type="module">')[1].split('// UI')[0];
-const app=await load(source+'\nexport {T,catalogue,choose,root,setModel,state,pack,panels,materials,filename,camera,liveries,surface};export function treatment(w,s){wear=w;seed=s;}');
+const app=await load(source+'\nexport {T,catalogue,choose,root,setModel,state,pack,panels,materials,filename,camera,liveries,surface,design,applyDesign};export function treatment(w,s){wear=w;seed=s;}');
 const {T,catalogue,choose,state,setModel,pack,panels}=app;
 const inventory={};
 for(const [family,spec] of Object.entries(catalogue)){
@@ -126,6 +126,24 @@ for(const [family,spec] of Object.entries(catalogue)){
 }
 assert.equal(total,600);
 console.log(total,'exports vs original groups and geometry, 80 wear round trips');
+
+// Optional badges are created on first selection. Audit them independently
+// of the original group manifest above, including the mirrored backs.
+choose('Kestrel');
+for(const badge of ['Vector','Horizon']){
+  const d=app.design();
+  d.parts.badge=badge;
+  app.applyDesign(d);
+  const group=app.root.getObjectByName(badge);
+  let count=0;
+  for(const mesh of group.children){
+    const {seams,flatUV}=audit(T,mesh.geometry);
+    assert.equal(seams+flatUV,0,badge+'/'+mesh.material.name);
+    count+=mesh.geometry.index.count/3;
+  }
+  assert(group.visible&&count>0&&count<500);
+  console.log(badge,count,'triangles, closed geometry');
+}
 
 // Corrupt only isolated geometry or temporary test state.
 function fixture(change){

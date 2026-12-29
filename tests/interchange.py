@@ -1,4 +1,4 @@
-"""Independent import. Run in Blender, optionally passing -- DIR LAB3D_BINARY."""
+"""Independent import. Pass -- DIR LAB3D_BINARY or -- --presets [LAB3D_BINARY]."""
 from collections import Counter
 from pathlib import Path
 import hashlib
@@ -10,7 +10,8 @@ import zlib
 import bpy
 
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-folder = Path(args[0] if args else 'build/after').resolve()
+presets = args[:1] == ['--presets']
+folder = Path('build/presets' if presets else args[0] if args else 'build/after').resolve()
 
 
 def close(a, b, delta=1e-5):
@@ -37,13 +38,15 @@ def decode(png):
     return b''.join(palette[k*3:k*3+3]+b'\xff' for i,k in enumerate(rows) if i%257)
 
 
-def verify(path):
+def verify(path, badge_triangles=None):
     source = path.read_bytes()
     size = struct.unpack_from('<I',source,12)[0]
     doc = json.loads(source[20:20+size])
     blob = source[28+size:]
     assert doc['buffers'] == [{'byteLength':len(blob)}]
-    assert doc['scenes']==[dict(nodes=list(range(8)))] and doc['scene']==0
+    parts = set('Body Grip Magazine Fore Bridge'.split())
+    parts.update(['PDW','Irons','Sleeve',path.stem] if badge_triangles else ['Field','Reflex','Short'])
+    assert doc['scenes']==[dict(nodes=list(range(len(parts))))] and doc['scene']==0
     def view(index):
         v = doc['bufferViews'][index]
         return blob[v['byteOffset']:v['byteOffset']+v['byteLength']]
@@ -57,7 +60,14 @@ def verify(path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     assert bpy.ops.import_scene.gltf(filepath=str(path))=={'FINISHED'}
     objects = {o.name:o for o in bpy.context.scene.objects}
-    assert set(objects)==set('Body Grip Magazine Fore Short Bridge Field Reflex'.split())
+    assert set(objects)==parts
+    if badge_triangles:
+        badge = objects[path.stem].data
+        assert len(badge.loop_triangles)==badge_triangles
+        assert {m.name for m in badge.materials}=={'Graphite','Titanium','Recess','Signal','Stencil'}
+        assert badge.color_attributes.active_color and len(doc['images'])==1
+        signal = bpy.data.materials['Signal'].node_tree.nodes['Principled BSDF']
+        close(signal.inputs['Base Color'].default_value,[0.05448028,0.69387176,1,1])
     coords, count = [], 0
     normal_error = color_error = 0
     # Compare oriented triangles with their material, preserving corner attributes
@@ -156,5 +166,9 @@ def verify(path):
     print('Verified',path.name,len(coords),count,bounds)
 
 
-for finish in ('Dune','Kintsugi','Dune-worn','Kintsugi-worn'):
-    verify(folder/(finish+'.glb'))
+if presets:
+    verify(folder/'Vector.glb',248)
+    verify(folder/'Horizon.glb',456)
+else:
+    for finish in ('Dune','Kintsugi','Dune-worn','Kintsugi-worn'):
+        verify(folder/(finish+'.glb'))
