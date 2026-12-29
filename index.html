@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weapon Model Foundry · The Surface Refinery</title>
+<title>Weapon Model Foundry · The Animator</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{--a:#ff7748;--mut:#a9b4ba;--b:#344046;background:#11171b;color:#f2f3ed;margin:0;font:14px Arial,sans-serif}
@@ -72,6 +72,21 @@ input[type=range]{margin:0;height:25px;cursor:pointer}
   section{height:100dvh;min-height:310px}#title h1{font-size:24px}nav{bottom:8px}
   #hint,#title small{display:none}nav button{padding:7px}
 }
+#animator{grid-column:1/-1;border-block:1px solid var(--b);padding:12px 0}
+#animator .row{gap:5px}#animator button{padding:8px 3px;font-size:12px}
+#animator label{margin:0}#animator small{color:#ffd3bf}
+#clips{margin:9px 0 5px}#clips button[aria-pressed=true]{color:#ffd3bf;border-color:#93482e;background:#38271f}
+#clock,#editor output{font:12px monospace;font-variant-numeric:tabular-nums;color:#ccdbe1}
+#ticks{position:relative;height:7px;margin:0 8px}
+#ticks i{position:absolute;background:#92a8b1;width:2px;height:5px}
+#transport{margin:5px 0 10px}#transport #animate{flex:2.2;color:#ffd3bf;border-color:#93482e}
+#transport #play{background:var(--a);color:#171516;border-color:var(--a)}
+#clips button.edited{box-shadow:inset 0 -3px var(--a)}
+#undoClip:disabled{opacity:.5;cursor:default}
+#editor summary{cursor:pointer;color:#b3c4cd;font-size:12px}
+#editor .row{margin-top:8px}#editor label{display:grid;grid-template-columns:56px 1fr 48px;align-items:center;gap:6px;margin-top:5px}
+#editor output{text-align:right}#poseKey{flex:2}
+@media(max-width:780px){aside:has(#animator:not([hidden])) #mini{grid-column:1/-1;max-height:145px;justify-self:center;width:min(100%,260px)}}
 </style><!--
 The MIT License
 
@@ -101,13 +116,28 @@ Original WMF art and code, QSOL-IMC, Apache-2.0.
 <body><header><div class="row brand"><i class="mark"></i>Weapon Model Foundry</div>
 <div id="families" role="group" aria-label="Model">
 <button data-id="Kestrel">01 · Kestrel C9</button><button data-id="Tern">02 · Tern P4</button><button data-id="Swift">03 · Swift S6</button><button data-id="Heron">04 · Heron H8</button><button data-id="Osprey">05 · Osprey R7</button><button data-id="Puffin">06 · Puffin P6</button><button data-id="Kingfisher">07 · Kingfisher K7</button><button data-id="Ibis">08 · Ibis I8</button><button data-id="Peregrine">09 · Peregrine S9</button>
-</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R001</span><button id="save" class="primary">Export GLB ↓</button></div></header>
+</div><div class="row"><span class="mono">QSOL-IMC &nbsp; / &nbsp; WMF–R002</span><button id="save" class="primary">Export GLB ↓</button></div></header>
 <main><section><canvas id="stage" aria-label="Interactive game model"></canvas><div id="title"><small id="category"></small><h1><b id="family"></b> <span id="series"></span></h1><div class="mono" id="variant"></div></div>
 <div id="actions"><button id="eco" aria-pressed="false">65% scale</button><button id="reset">Reset</button></div>
 <i id="dot" hidden></i><div class="rail" id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
 <nav id="modes" aria-label="Camera (keys 1–5)"><button data-id="Orbit">Orbit</button><button data-id="Side">Side</button><button data-id="Hip">Hip</button><button data-id="ADS">ADS</button><button data-id="Spin">Spin ↻</button></nav></section>
 <aside><h2>Configuration</h2>
 <div id="mini"><canvas id="preview" aria-label="Live game preview"></canvas><button id="swap">HIP ⇄ ADS</button></div>
+<div id="animator" hidden>
+<div class="row"><small>Animator</small><span id="clock"></span></div>
+<div class="row" id="clips" role="group" aria-label="Presentation clip">
+<button data-id="Inspect">Inspect</button><button data-id="Idle">Idle ↻</button><button data-id="Equip">Equip</button><button data-id="Reload">Reload</button>
+</div>
+<input type="range" min="0" step="0.001" value="0" id="timeline" aria-label="Time in seconds"><div id="ticks" aria-hidden="true"></div>
+<div class="row" id="transport"><button id="play">Play</button><button id="rest" title="Return to the static pose">Rest</button>
+<button id="animate" title="Export all four clips with this configuration">Animated GLB ↓</button></div>
+<details id="editor"><summary>Edit key poses</summary>
+<div class="row"><select id="poseKey" aria-label="Key pose"></select><button id="undoClip">Reset clip</button></div>
+<label>Pitch<input type="range" id="pitch" min="-20" max="20" step="0.01"><output for="pitch" id="pitchValue"></output></label>
+<label>Yaw<input type="range" id="turn" min="-60" max="60" step="0.01"><output for="turn" id="turnValue"></output></label>
+<label>Roll<input type="range" id="roll" min="-45" max="45" step="0.01"><output for="roll" id="rollValue"></output></label>
+<label>Hinge<input type="range" id="hinge" min="-60" max="0" step="0.1"><output for="hinge" id="hingeValue"></output></label>
+</details></div>
 <div><label>Finish <span id="finish" aria-live="polite"></span></label><div id="swatches" role="group" aria-label="Classic finishes"></div></div>
 <div><label>Patterns · 10</label><div id="patterns" role="group" aria-label="Livery Lab"></div></div>
 <div id="memory"></div>
@@ -238,6 +268,148 @@ function burnish(g,rgb,amount,seed){
   color.needsUpdate=true;
 }
 
+const motionSource={"format": "wmf-motion/1", "pivots": {"Tern_Wrist": [0, -0.078, 0.108], "Tern_Hinge": [0, -0.016, -0.202]}, "columns": ["seconds", "x", "y", "z", "pitch", "yaw", "roll", "hinge"], "clips": {"Inspect": [[0, 0, 0, 0, 0, 0, 0, 0], [0.28, 0.008, -0.009, 0.012, -2, 4, -6, 0], [0.86, -0.092, 0.025, -0.06, 6, -43, 24, 0], [1.16, -0.104, 0.031, -0.07, 7, -47, 29, -5], [1.6, -0.102, 0.029, -0.07, 5, -46, 21, -19], [1.95, -0.098, 0.024, -0.067, 4, -43, -8, -19], [2.34, -0.082, 0.024, -0.06, 3, -36, -21, 0], [2.91, 0.004, -0.004, -0.003, -1, 2, 2, 0], [3.2, 0, 0, 0, 0, 0, 0, 0]], "Idle": [[0, 0, 0, 0, 0, 0, 0, 0], [1.15, 0.001, 0.001, -0.002, 0.1, -0.16, 0.6, 0], [2, 0.0006, 0.0005, -0.003, 0.05, 0.1, 0.3, 0], [3, -0.001, -0.002, 0.001, -0.2, 0.2, -0.4, 0], [4, 0, 0, 0, 0, 0, 0, 0]], "Equip": [[0, 0.043, -0.043, 0.036, -12, 10, -22, 0], [0.18, 0.028, -0.024, 0.008, -7, 7, -15, 0], [0.48, -0.004, 0.009, -0.012, 3, -1, 4, 0], [0.65, 0.001, -0.002, 0.001, -0.6, 0, -1, 0], [0.8, 0, 0, 0, 0, 0, 0, 0]], "Reload": [[0, 0, 0, 0, 0, 0, 0, 0], [0.36, -0.042, 0.026, -0.03, 9, -24, 17, 0], [0.55, -0.078, 0.029, -0.05, 12, -40, 28, -13], [0.78, -0.081, 0.027, -0.06, 10, -42, 31, -54], [1.04, -0.082, 0.03, -0.06, 11, -43, 32, -50], [1.27, -0.061, 0.021, -0.05, 6, -29, 24, 0], [1.39, -0.055, 0.028, -0.04, 8, -25, 20, 0], [1.81, 0.003, -0.004, 0.002, -1, 1, -2, 0], [2, 0, 0, 0, 0, 0, 0, 0]]}};
+// WMF-R002 · Tern rigid animation. Offsets in metres, angles in degrees.
+// Shape-preserving Hermite tangents ease into holds without overshooting them.
+function bakeMotion(rows){
+  if(rows.length<2||rows.length>128||rows[0][0]!==0||rows.at(-1).slice(1).some(Boolean))
+    throw RangeError('Expected timed poses ending at rest');
+  for(const [i,row] of rows.entries()){
+    if(row.length!==8||!row.every(Number.isFinite)||row[0]>60||
+        (i&&row[0]-rows[i-1][0]<.001)||row.slice(1,4).some(x=>Math.abs(x)>1)||
+        row.slice(4).some(x=>Math.abs(x)>180))throw RangeError('Invalid motion key');
+  }
+  const slopes=rows.map((row,i)=>row.map((x,k)=>{
+    if(!i||i===rows.length-1)return 0;
+    const a=rows[i-1],b=rows[i+1];
+    const left=(x-a[k])/(row[0]-a[0]),right=(b[k]-x)/(b[0]-row[0]);
+    return left*right>0?2*left*right/(left+right):0;
+  }));
+  const times=[],positions=[],rotations=[],hinges=[];
+  const rad=Math.PI/180;
+  function sample([t,x,y,z,pitch,yaw,roll,hinge]){
+    times.push(t);
+    positions.push(x,y,z);
+    const q=new T.Quaternion().setFromEuler(new T.Euler(pitch*rad,yaw*rad,roll*rad,'YXZ'));
+    rotations.push(...q.toArray());
+    hinges.push(Math.sin(hinge*rad/2),0,0,Math.cos(hinge*rad/2));
+  }
+  // Keep each authored time exactly once. Both viewers use these float32 keys.
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i],dt=b[0]-a[0],steps=Math.ceil(dt*24);
+    for(let j=0;j<steps;j++){
+      const u=j/steps,v=1-u;
+      sample(a.map((x,k)=>k===0?x+dt*u:
+        x+(b[k]-x)*u*u*(3-2*u)+dt*u*v*(v*slopes[i-1][k]-u*slopes[i][k])));
+    }
+  }
+  sample(rows.at(-1));
+  const tracks=[
+    new T.VectorKeyframeTrack('Tern_Wrist.position',times,positions),
+    new T.QuaternionKeyframeTrack('Tern_Wrist.quaternion',times,rotations),
+    new T.QuaternionKeyframeTrack('Tern_Hinge.quaternion',times,hinges)
+  ];
+  const [offset,wrist,hinge]=tracks.map(track=>track.createInterpolant());
+  return {tracks,duration:rows.at(-1)[0],at(t){
+    t=Math.fround(t);
+    return {
+      offset:new T.Vector3().fromArray(offset.evaluate(t)),
+      wrist:new T.Quaternion().fromArray(wrist.evaluate(t)).normalize(),
+      hinge:new T.Quaternion().fromArray(hinge.evaluate(t)).normalize()
+    };
+  }};
+}
+const wristPivot=new T.Vector3(...motionSource.pivots.Tern_Wrist);
+const hingePivot=new T.Vector3(...motionSource.pivots.Tern_Hinge);
+function newPlayer(){
+  const keys=structuredClone(motionSource.clips);
+  const clips=Object.fromEntries(Object.entries(keys).map(([name,rows])=>[name,bakeMotion(rows)]));
+  return {keys,clips,name:'Inspect',time:0,playing:false,previous:null,blend:null,pose:clips.Inspect.at(0)};
+}
+let player=null;
+function poseModel(pose){
+  player.pose=pose;
+  // Fold the two pivot nodes into the existing workshop groups. The static
+  // mesh data, paint projection and camera target all stay in bind space.
+  function turn(group,pivot,q){
+    group.quaternion.copy(q);
+    group.position.copy(pivot).applyQuaternion(q).negate().add(pivot);
+  }
+  turn(root,wristPivot,pose.wrist);
+  root.position.add(pose.offset);
+  for(const g of root.children)if(Object.hasOwn(spec.choices.front,g.name))turn(g,hingePivot,pose.hinge);
+  key.shadow.needsUpdate=true;
+}
+function seekMotion(name,seconds,playing=false){
+  if(!player||!Object.hasOwn(player.clips,name)||!Number.isFinite(seconds))throw RangeError('Invalid clip or time');
+  const clip=player.clips[name],time=T.MathUtils.clamp(seconds,0,clip.duration);
+  Object.assign(player,{name,time,playing,previous:null,blend:null});
+  poseModel(clip.at(time));
+}
+function selectMotion(name){
+  const {playing,pose}=player;
+  seekMotion(name,0,playing);
+  if(playing){
+    player.blend={from:pose,elapsed:0};
+    poseModel(pose);
+  }
+}
+function advanceMotion(now){
+  const p=player,clip=p.clips[p.name];
+  let dt=Math.max(0,(now-(p.previous??now))/1000);
+  p.previous=now;
+  if(p.blend){
+    const {from}=p.blend;
+    p.blend.elapsed+=dt;
+    const u=T.MathUtils.smoothstep(p.blend.elapsed,0,.18);
+    const pose=clip.at(0);
+    pose.offset.lerp(from.offset,1-u);
+    pose.wrist.slerp(from.wrist,1-u);
+    pose.hinge.slerp(from.hinge,1-u);
+    poseModel(pose);
+    if(p.blend.elapsed<.18)return;
+    dt=p.blend.elapsed-.18;
+    p.blend=null;
+  }
+  p.time+=dt;
+  if(p.name==='Idle')p.time%=clip.duration;
+  else if(p.time>=clip.duration){
+    p.playing=false;
+    p.time=clip.duration;
+  }
+  poseModel(clip.at(p.time));
+}
+
+// Core glTF TRS only. Pivots are editable empties on import in Blender.
+function appendMotion(j,append){
+  if(!player)throw RangeError('No rig for this family');
+  const parts=j.scenes[0].nodes,front=parts.find(i=>j.nodes[i].name===state.front);
+  const wrist=j.nodes.length,hinge=wrist+1;
+  for(const i of parts)j.nodes[i].translation=(i===front?hingePivot:wristPivot).clone().negate().toArray();
+  j.nodes.push({name:'Tern_Wrist',translation:wristPivot.toArray(),children:[...parts.filter(i=>i!==front),hinge]},
+    {name:'Tern_Hinge',translation:hingePivot.clone().sub(wristPivot).toArray(),children:[front]});
+  j.scenes[0].nodes=[wrist];
+  j.asset.generator='QSOL-IMC / WMF-R002 · '+modelName();
+  function floats(array,type,width){
+    const bufferView=append(new Uint8Array(array.buffer,array.byteOffset,array.byteLength));
+    const a={bufferView,type,componentType:5126,count:array.length/width};
+    if(type==='SCALAR')Object.assign(a,{min:[array[0]],max:[array.at(-1)]});
+    return j.accessors.push(a)-1;
+  }
+  j.animations=Object.entries(player.clips).map(([name,{tracks}])=>{
+    const input=floats(tracks[0].times,'SCALAR',1);
+    const samplers=tracks.map(({values},i)=>{
+      const output=i?floats(values,'VEC4',4):
+        floats(values.map((v,k)=>v+wristPivot.getComponent(k%3)),'VEC3',3);
+      return {input,output,interpolation:'LINEAR'};
+    });
+    const channels=[wrist,wrist,hinge].map((node,sampler)=>({
+      sampler,target:{node,path:sampler?'rotation':'translation'}
+    }));
+    return {name,samplers,channels};
+  });
+}
+
 // Each family owns its visible parts, paint roles, defaults and framing.
 const shared={
   Basalt:['#50585e','#313941'],Lichen:['#818464','#54593d'],
@@ -358,7 +530,7 @@ function surface(m){
       m.alphaMode&&m.alphaMode!=='OPAQUE')throw RangeError('Invalid opaque material');
   return pbr;
 }
-function pack(){
+function pack(animated=false){
   setModel();
   const skin=liveries.get(state.swatches);
   const j={asset:{version:'2.0',generator:'QSOL-IMC / WMF-R001 · '+modelName()},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
@@ -403,6 +575,7 @@ function pack(){
     j.scenes[0].nodes.push(j.nodes.length);
     j.nodes.push({name:n.name,mesh:j.meshes.push({name:mesh.name,primitives})-1});
   }
+  if(animated)appendMotion(j,append);
   j.buffers.push({byteLength:length});
   const bytes=new TextEncoder().encode(JSON.stringify(j)),size=(bytes.length+3)&~3;
   const out=new Uint8Array(28+size+length), v=new DataView(out.buffer);
@@ -413,6 +586,8 @@ function pack(){
   return out;
 }
 function restore(){
+  player=family==='Tern'?newPlayer():null;
+  if(player&&root)poseModel(player.pose);
   wear=0;seed=41;
   for(const key of Object.keys(state))delete state[key];
   Object.assign(state,spec.defaults,{modes:'Orbit'});
@@ -427,6 +602,7 @@ function choose(name){
   family=name;
   spec=catalogue[name];
   finishes=spec.finishes;
+  root=null;
   restore();
   data=models[name];
   const len=new DataView(data.buffer).getUint32(12,true);
@@ -455,6 +631,7 @@ function choose(name){
       geometry.set(p,geo);
       const obj=new T.Mesh(geo,materials[p.material]);obj.castShadow=obj.receiveShadow=true;group.add(obj);
     }
+    group.userData.restBox=new T.Box3().setFromObject(group);
   }
 }
 choose('Kestrel');
@@ -507,14 +684,15 @@ function camera(mode,a){
   const c=new T.PerspectiveCamera(32,a,.002,12);
   if(mode==='Hip'||mode==='ADS'){
     const ads=mode==='ADS';
-    // Protect a minimum horizontal aperture on a tall viewport.
+    // Tern needs room for the full turn even at portrait aspect ratios.
     const half=(ads?40:58)*Math.PI/360;
-    c.fov=Math.atan(Math.tan(half)*Math.max(1,(ads?.65:1.05)/a))*360/Math.PI;
+    const aperture=player?(ads?1.65:1.42):(ads?.65:1.05);
+    c.fov=Math.atan(Math.tan(half)*Math.max(1,aperture/a))*360/Math.PI;
     if(ads){c.position.set(0,spec.ads[state.optic],spec.eye);}
     else {c.position.set(...spec.hip[0]);c.lookAt(...spec.hip[1]);}
   }else{
     const side=mode==='Side',t=side?0:yaw,h=side?0:elevation;
-    const r=(Math.max(span*1.21/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
+    const r=(Math.max(span*(player?1.38:1.21)/a,spec.fit)/(2*Math.tan(c.fov*Math.PI/360))+.055)/zoom;
     c.position.set(-r*Math.cos(t)*Math.cos(h),spec.pivot+r*Math.sin(h),centre+r*Math.sin(t)*Math.cos(h));
     c.lookAt(0,spec.pivot,centre);
   }
@@ -530,7 +708,7 @@ function setModel(){
     if(g.visible)for(const m of g.children)count+=m.geometry.index.count/3;
   }
   const box=new T.Box3();
-  for(const group of root.children)if(group.visible)box.expandByObject(group);
+  for(const group of root.children)if(group.visible)box.union(group.userData.restBox);
   const start=box.min.z,end=box.max.z;
   centre=(start+end)/2;span=end-start;
   for(const [primitive,g] of geometry){
@@ -561,7 +739,7 @@ try{
   gl=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
   if(gl.extensions?.has('EXT_color_buffer_float'))studio=softboxes();
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
-  // The key and the parts are static during orbit and spin.
+  // Camera-only moves can reuse the shadow. Every new pose invalidates it.
   key.shadow.autoUpdate=false;
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.21;
 }catch(err){$('status').textContent='WebGL 2 unavailable · GLB export still works';}
@@ -590,6 +768,12 @@ function update(both=true){
 }
 function paint(now){
   token=0;
+  if(player?.playing){
+    advanceMotion(now);
+    showTime();
+    refresh=true;
+    if(player.playing)update();
+  }
   if(state.modes==='Spin'){yaw+=Math.min(.08,(now-prev)/1000)*.48;update(false);}
   prev=now;
   if(refresh){draw(surfaces[1],preview);refresh=false;}
@@ -615,6 +799,88 @@ function sync(){
   $('hint').textContent=({Hip:'First person   /   Hip',ADS:'First person   /   Sight picture',Spin:'Drag to stop',Side:'Side profile   ·   Scroll to zoom'})[state.modes]||'Drag to orbit   ·   Scroll to zoom';
   update();
 }
+function showTime(){
+  const {name,time,playing,clips}=player,duration=clips[name].duration;
+  $('clock').textContent=player.blend?'Blending…':time.toFixed(2)+' / '+duration.toFixed(2)+' s';
+  $('timeline').max=duration;
+  $('timeline').value=time;
+  $('play').textContent=playing?'Pause':'Play';
+}
+const angles=['pitch','turn','roll','hinge'];
+function showAngles(){
+  const row=player.keys[player.name][Number($('poseKey').value)];
+  angles.forEach((id,i)=>{
+    $(id).value=row[4+i];
+    $(id+'Value').textContent=row[4+i]+'°';
+  });
+}
+function markEdits(){
+  for(const b of $('clips').querySelectorAll('button')){
+    const id=b.dataset.id;
+    const changed=JSON.stringify(player.keys[id])!==JSON.stringify(motionSource.clips[id]);
+    b.classList.toggle('edited',changed);
+    if(id===player.name)$('undoClip').disabled=!changed;
+  }
+}
+function showClip(){
+  $('animator').hidden=!player;
+  $('save').textContent=player?'Static GLB ↓':'Export GLB ↓';
+  if(!player)return;
+  const {name,keys,clips}=player;
+  for(const b of $('clips').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===name);
+  markEdits();
+  $('poseKey').replaceChildren();
+  $('ticks').replaceChildren();
+  keys[name].forEach(([time],i)=>{
+    const tick=document.createElement('i');
+    tick.style.left=100*time/clips[name].duration+'%';
+    $('ticks').appendChild(tick);
+    // Protect the rest keys and loop seam.
+    if((!i&&name!=='Equip')||i===keys[name].length-1)return;
+    const option=document.createElement('option');
+    option.value=i;
+    option.textContent='Key '+(i+1)+' · '+time.toFixed(2)+' s';
+    $('poseKey').appendChild(option);
+  });
+  $('poseKey').value=Math.floor(keys[name].length/2);
+  showAngles();
+  showTime();
+}
+for(const b of $('clips').querySelectorAll('button')){
+  b.onclick=()=>{
+    selectMotion(b.dataset.id);
+    showClip();update();
+  };
+}
+$('play').onclick=()=>{
+  if(player.time>=player.clips[player.name].duration)seekMotion(player.name,0);
+  player.playing=!player.playing;
+  player.previous=null;
+  showTime();update();
+};
+function scrub(time){
+  seekMotion(player.name,time);
+  showTime();update();
+}
+$('timeline').oninput=()=>scrub(Number($('timeline').value));
+$('rest').onclick=()=>scrub(player.name==='Equip'?player.clips.Equip.duration:0);
+$('poseKey').onchange=()=>{showAngles();scrub(player.keys[player.name][Number($('poseKey').value)][0]);};
+$('editor').ontoggle=()=>{if(player&&$('editor').open)$('poseKey').onchange();};
+angles.forEach((id,i)=>{
+  $(id).oninput=()=>{
+    const {name,keys,clips}=player;
+    const row=keys[name][Number($('poseKey').value)];
+    row[4+i]=Number($(id).value);
+    clips[name]=bakeMotion(keys[name]);
+    markEdits();showAngles();scrub(row[0]);
+  };
+});
+$('undoClip').onclick=()=>{
+  const {name,keys,clips}=player;
+  keys[name]=structuredClone(motionSource.clips[name]);
+  clips[name]=bakeMotion(keys[name]);
+  markEdits();$('poseKey').onchange();
+};
 function configure(){
   $('category').textContent=spec.category;
   $('family').textContent=family.toUpperCase();
@@ -627,7 +893,7 @@ function configure(){
       if(b.dataset.id===family)return;
       choose(b.dataset.id);
       configure();
-      $('reset').onclick();
+      resetView();
     };
   }
   for(const k of ['stock','optic','front','swatches']){
@@ -670,15 +936,19 @@ $('seed').onchange=()=>{
 $('clean').onclick=()=>{wear=0;seed=41;sync();};
 $('eco').onclick=()=>{eco=!eco;sync();};
 $('swap').onclick=()=>{preview=preview==='Hip'?'ADS':'Hip';sync();};
-$('reset').onclick=()=>{
-  restore();drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
+function resetView(){
+  $('editor').open=false;showClip();
+  drag=null;zoom=1;yaw=-.38;elevation=.229;eco=false;preview='Hip';
   $('reflect').checked=false;$('lighting').value='Neutral';$('sun').value=-36;$('sun').oninput();sync();
-};
-$('save').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([pack()],{type:'model/gltf-binary'}));
-  const a=document.createElement('a');a.href=url;a.download=filename();
+}
+$('reset').onclick=()=>{restore();resetView();};
+function download(animated){
+  const url=URL.createObjectURL(new Blob([pack(animated)],{type:'model/gltf-binary'}));
+  const a=document.createElement('a');a.href=url;a.download=animated?filename().replace('.glb','-Animated.glb'):filename();
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-};
+}
+$('save').onclick=()=>download(false);
+$('animate').onclick=()=>download(true);
 const stage=surfaces[0];
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea'))return;
@@ -703,7 +973,7 @@ stage.addEventListener('wheel',e=>{
 },{passive:false});
 window.addEventListener('resize',()=>update());
 configure();
-$('reset').onclick();
+resetView();
 
 </script>
 </body></html>

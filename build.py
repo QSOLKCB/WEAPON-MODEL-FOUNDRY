@@ -1,5 +1,7 @@
 """Compile the offline workshop from a Blender master and local Three.js."""
 import base64
+import json
+import math
 from pathlib import Path
 import sys
 from art.livery import collection
@@ -10,6 +12,21 @@ build.mkdir(exist_ok=True)
 
 def encode(path):
     return base64.b64encode(path.read_bytes()).decode('ascii')
+
+def motion():
+    source = json.loads((root / 'art/tern-motion.json').read_text())
+    if (source['format'] != 'wmf-motion/1' or
+            source['columns'] != 'seconds x y z pitch yaw roll hinge'.split() or
+            set(source['pivots']) != {'Tern_Wrist', 'Tern_Hinge'} or
+            set(source['clips']) != {'Inspect', 'Idle', 'Equip', 'Reload'}):
+        raise ValueError('Unexpected Tern rig or clip layout')
+    for point in source['pivots'].values():
+        if len(point) != 3 or not all(math.isfinite(v) and abs(v) < 1 for v in point):
+            raise ValueError('Invalid pivot')
+    for name, keys in source['clips'].items():
+        if name != 'Equip' and any(keys[0][1:]):
+            raise ValueError(f'{name} must start at rest')
+    return 'const motionSource=' + json.dumps(source, allow_nan=False) + ';\n' + (root / 'motion.js').read_text()
 
 def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', heron=build/'heron.glb',
              osprey=build/'osprey.glb', puffin=build/'puffin.glb', kingfisher=build/'kingfisher.glb',
@@ -28,6 +45,7 @@ def assemble(model, target, tern=build/'tern.glb', swift=build/'swift.glb', hero
         ('PEREGRINEBASE', encode(peregrine)),
         ('/* PANELS */', 'const panels=' + collection() + ';'),
         ('/* LIVERY */', (root / 'livery.js').read_text()),
+        ('/* MOTION */', motion()),
         ('/* MODEL */', (root / 'app.js').read_text()),
         ('</head>', '<!--\n' + (root / 'vendor/three-LICENSE.txt').read_text() +
          '\nOriginal WMF art and code, QSOL-IMC, Apache-2.0.\n-->\n</head>'),
