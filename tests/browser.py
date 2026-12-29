@@ -82,6 +82,13 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.inner_text('#finish')=='Porcelain'
         assert '4,900' in page.inner_text('#stats')
         capture(tag+'-tern')
+        page.locator('#timeline').fill('1.6')
+        capture(tag+'-inspect')
+        with page.expect_download() as event:
+            page.click('#animate')
+        assert event.value.suggested_filename=='Tern-P4-Halo-Sweep-Porcelain-Animated.glb'
+        motion=event.value.path().read_bytes()
+        page.click('#rest')
         page.click('#swap')
         for mode in ('Side','Hip','ADS'):
             select('modes',mode)
@@ -104,7 +111,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         assert page.is_visible('#stockRow')
         assert page.inner_text('#finish')=='Dune'
         assert '21,796' in page.inner_text('#stats')
-        return data
+        return data,motion
     def swift(tag):
         select('families','Swift')
         assert page.is_hidden('#stockRow')
@@ -204,7 +211,7 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         page.context.set_offline(True)
         served_skin=patterns('served')
         served=export()
-        served_tern=tern("served")
+        served_tern,served_motion=tern("served")
         served_swift=swift("served")
         served_heron=heron("served")
         served_osprey=osprey("served")
@@ -237,7 +244,8 @@ with sync_playwright() as p, TemporaryDirectory() as directory:
         actual=export()
         assert actual==served==(out/'expected.glb').read_bytes()
         (out/'browser.glb').write_bytes(actual)
-        downloaded=tern('offline')
+        downloaded,motion=tern('offline')
+        assert motion==served_motion
         assert downloaded==served_tern==(out/'expected-tern.glb').read_bytes()
         (out/'browser-tern.glb').write_bytes(downloaded)
         downloaded=swift('offline')
