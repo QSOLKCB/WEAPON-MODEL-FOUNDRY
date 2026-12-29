@@ -3,20 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {profilesFor} from './profiles.mjs';
 import {load} from '../tests/load.mjs';
 import {readAsset} from './src/asset.js';
 
 const read=file=>fs.readFileSync(file,'utf8');
 const source=read('index.html').split('<script type="module">')[1].split('// UI')[0];
 const app=await load(source+`export {choose,catalogue,applyDesign,selectDetail,pack,viewRig,defaultView,originals};`);
-const profiles={},samples={};
-for(const [family,spec] of Object.entries(app.catalogue)){
-  const rigs={};
-  for(const optic of Object.keys(spec.choices.optic))
-    rigs[optic]=app.viewRig({spec,optic},app.defaultView());
-  const slots=[...spec.base.map(k=>[k]),...Object.values(spec.choices).map(Object.keys)];
-  profiles[family+'-'+spec.series]={slots,parts:[...slots.flat(),...(spec.badges??[])],rigs};
-}
+const profiles=profilesFor(app),samples={};
 function addSample(design,detail,label,animated=false){
   app.applyDesign(design,true);
   app.selectDetail(detail);

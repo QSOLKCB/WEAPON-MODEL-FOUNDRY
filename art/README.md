@@ -2,6 +2,12 @@
 
 [Workshop](../README.md) · [Measurements](../docs/WMF-R001.md)
 
+## Agent Workbench masters
+
+Run the [build example](../workbench/requests/build.json) with the [Workbench CLI](../workbench/README.md#rebuilding-from-source) for editable Blender files. Each master contains all interchangeable parts. Hide the alternatives before judging silhouettes or using a master for a render. The [generator](../workbench/rebuild.py) runs the trusted recipes in a temporary tree. It saves Kestrel directly from the generated scene. For the eight profile families it saves the generator’s re-imported master. Both paths contain editable meshes with the bevels applied.
+
+Keep the Python and profile JSON for procedural edits. Keep the emitted preset for finish, wear, strokes and Tern key edits. The configured GLBs combine the selected parts, materials and optional motion. Their inspection profile excludes raw masters. The preview shows the selected geometry at rest. It cannot verify clip timing or the first-person sight picture.
+
 ## Check an export in a client
 
 Open the same GLB in the [three offline examples](../README.md#try-the-integration-clients). In Studio, check negative space and accent boundaries. In Hip and ADS, compare the optic position at both scales. Use the same clip and timestamp to compare animated Tern. A screen-space match can hide a missing pattern. The [Kingfisher close comparison](../docs/WMF-R010.md#the-missing-gold-seam) shows why the UV stream matters.

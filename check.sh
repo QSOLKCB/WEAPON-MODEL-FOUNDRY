@@ -33,6 +33,9 @@ python3 build.py
 "$runtime" tests/arsenal.mjs
 "$runtime" examples/build.mjs
 "$runtime" tests/integration.mjs
+"$runtime" tests/workbench.mjs
+"$runtime" tests/workbench.mjs --build
+blend tests/workbench_blender.py | grep "Workbench import"
 (cd examples && sha256sum -c SHA256SUMS)
 python3 tests/arsenal.py
 (cd build/exchange && sha256sum -c ../../docs/r008/ZIP-SHA256SUMS)

@@ -112,9 +112,19 @@ Use the current [livery sheet](docs/Liveries.png) and the Kestrel C9 Field / Ref
 
 **Open limits.** The examples read the current Foundry GLB subset and use default camera rigs. Shading differs between clients. The host checks exercise selected modules in isolation. Full-game integration, driver memory profiling, other browsers and GPU families, physical mobile, visible windows, deployed Pages and artistic acceptance remain open.
 
-### Next · WMF-R011 · The Agent Workbench
+### Eleventh · Can a tool reproduce an artist’s export?
 
-Propose versioned JSON commands for procedural asset creation, headless Blender builds, inspection and batch export. Document the SDK and evaluate a Rust CLI only where justified.
+**WMF-R011 · The Agent Workbench** implements the [versioned command interface and SDK](workbench/README.md). See the [offline review sheet](docs/r011/review.jpg) and [engineering report](docs/WMF-R011.md).
+
+- [x] Discover compatible parts and validate complete batches. Generate and inspect all 600 base configurations. Match the 31 historical GLB hashes.
+- [x] Build all nine masters headlessly, reopen the editable Blender files and check 39 final GLBs. Keep source and preset hashes separate.
+- [x] Load the three sample presets in the offline workshop. Match four downloaded GLBs, including Tern animation, and compare the previews to independently projected silhouettes.
+
+**Open limits.** The SDK handles the installed catalogue and configured Foundry GLBs. Blender 5.0.1 produced different Close and World geometry on the two example designs. Use 4.3.2 for the reference build. Editable Blender files have no byte reproducibility guarantee. Bun already runs the shared generator, so a separate Rust CLI is deferred.
+
+### Next · WMF-R012 · The Final Qualification
+
+Propose the release-wide artistic, interoperability, adversarial, hardware, performance and documentation review. Physical mobile, other GPU families, visible-window comparisons, deployed Pages and owner acceptance remain open. No release is implied by the implementation checks.
 
 ### Portable designs and reduced models
 
@@ -220,7 +230,7 @@ Provide small example clients for Three.js, FPSJS and native WebGL 2. Document o
 
 ## Proposed refinement sequence · v1.0.0 — The Arsenal
 
-WMF-R001 through WMF-R010 cover the first ten reviews. WMF-R011 and WMF-R012 remain proposals. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
+WMF-R001 through WMF-R011 cover the first eleven reviews. WMF-R012 remains a proposal. They complement the original identifiers and their open acceptance checks. Prioritise the nine current designs before the long-term target of 100 original props. Count each design once, regardless of finishes, interchangeable parts, levels of detail or animation variants.
 
 | Mission | Scope and first acceptance case |
 | --- | --- |
@@ -233,7 +243,7 @@ WMF-R001 through WMF-R010 cover the first ten reviews. WMF-R011 and WMF-R012 rem
 | WMF-R008 · The Interchange | Implemented portable projects and checked static and animated GLBs, maps, orientation and playback in Blender, Three.js, Godot and 3DLab. |
 | WMF-R009 · The Arsenal | Implemented searchable inventory, rendered previews, artwork credits, tags, favourites, catalogue backups and multi-design ZIP export for WMF-007. |
 | WMF-R010 · The Integration Engine | Implemented WMF-008 offline clients and checked orientation, framing, materials, clips and disposal. Verified selected RailShooterLab, PhaseOne, FPSJS and VANILLAJS interfaces. |
-| WMF-R011 · The Agent Workbench | Versioned JSON interfaces, procedural asset generation, headless Blender builds, inspection, batch export and SDK documentation. Evaluate a Rust CLI only if justified. |
+| WMF-R011 · The Agent Workbench | Implemented the offline Bun SDK, versioned commands, procedural generation, editable Blender masters, inspection and illustrated batches. |
 | WMF-R012 · The Final Qualification | Conduct artistic review, adversarial and geometry testing, interoperability and performance benchmarks, hardware checks, documentation and release preparation. |
 
 ## Evidence for each release
