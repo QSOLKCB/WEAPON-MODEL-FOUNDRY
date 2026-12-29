@@ -1,0 +1,32 @@
+{
+  "format": "wmf-matrix/1",
+  "workshopSHA256": "32d7790086596babcd054fb21f43a61f81cf2863c1930ac1f7051de132d41cbd",
+  "counts": {
+    "classic": 600,
+    "patterned": 1200,
+    "badged": 720,
+    "animated": 180
+  },
+  "maxima": {
+    "Close": {
+      "triangles": 22956,
+      "primitives": 47,
+      "vertices": 25940,
+      "bytes": 827408
+    },
+    "World": {
+      "triangles": 10772,
+      "primitives": 47,
+      "vertices": 16626,
+      "bytes": 530728
+    },
+    "Distant": {
+      "triangles": 7944,
+      "primitives": 47,
+      "vertices": 13562,
+      "bytes": 439000
+    }
+  },
+  "exports": 2700,
+  "matrixSHA256": "0f18022cf185f492d2c4988be63a01d2f053deabecee1621b2de5b429bc25052"
+}
